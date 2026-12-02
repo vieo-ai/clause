@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -eu
 
 # Accept from environment if already set by cx.sh, or parse positional flags
 VERSION="${VERSION:-}"
