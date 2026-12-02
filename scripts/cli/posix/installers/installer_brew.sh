@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -eu
 
 # Accept from parent environment or parse positional flags
 VERSION="${VERSION:-}"
