@@ -1,0 +1,109 @@
+name: "🏛️ Epic"
+description: "A large body of work tied to user or business needs, often spanning multiple sprints or CCEFS Stages."
+title: "🏛️ Epic: <Macro milestone or stage title>"
+labels: ["Status: 📋 Backlog"]
+type: Epic
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### 🏛️ ClauseOS Macro Initiative / Stage Epic
+        Use this form to specify major architectural milestones, full CCEFS Stages, or cross-cutting multi-repository initiatives across the `vieo-ai` ecosystem. Epics serve as the root parent nodes in GitHub's native relational hierarchy.
+
+  - type: input
+    id: strategic-goal
+    attributes:
+      label: Strategic Objective & Moat
+      description: State the high-level capability, sovereign architecture milestone, or commercial advantage delivered.
+      placeholder: "e.g., [Stage 1]: Bootstrapping the Clause (.cx) Language & cxc Multi-Target Compiler"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: ccefs-stage
+    attributes:
+      label: CCEFS Curriculum Stage Alignment
+      description: Select the formal Track 1 CCEFS Stage governing this epic.
+      options:
+        - "Stage 0: Sealing the Hermetic Bare-Metal Userland (.home/ Substrate)"
+        - "Stage 1: Compiler Construction (packages/clause/ cxc Core & AST)"
+        - "Stage 2: Distributed Orchestrator & MaaS (clause_jet & HashiStack)"
+        - "Stage 3: Real-Time Transmedia Engine (DSP, Kazoo & Membrane)"
+        - "Stage 4: Autonomous Virtual Enterprise (.apm/ & Agent Swarms)"
+        - "Stage 5: Open-Core Production Release & Ecosystem Hardening"
+        - "Cross-Cutting Ecosystem Governance & Infrastructure"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: primary-pillar
+    attributes:
+      label: Primary Operational Department / Pillar
+      description: Primary architectural domain responsible for steward leadership.
+      options:
+        - "Area: 🧱 Substrate & Boot"
+        - "Area: 🧬 Compiler (cxc)"
+        - "Area: 🐝 BEAM & Orchestrator"
+        - "Area: ☁️ Infra & MaaS"
+        - "Area: 🐯 TIGAH & AI"
+        - "Area: 🏢 Virtual Enterprise"
+        - "Area: 🎛️ Transmedia & Telecom"
+        - "Area: 🔌 Plugins & Toolchains"
+        - "Area: 🐚 CLI & DX"
+        - "Area: 🛡️ Security"
+        - "Area: 🧪 CI-CD & Tests"
+        - "Area: 📖 Docs & Curriculum"
+    validations:
+      required: true
+
+  - type: textarea
+    id: architectural-context
+    attributes:
+      label: Architectural Context & Core Principles
+      description: Detail the first-principles engineering rationale, Fowler/GoF/Laravel/JUCE Quad Model synthesis, and non-negotiable boundaries.
+      placeholder: "Explain why this macro initiative is necessary, how it eliminates accidental complexity, and what SSOT specifications govern it."
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope-breakdown
+    attributes:
+      label: 🗺️ Child Features & Multi-Repo Scope Breakdown
+      description: Decompose this Epic into discrete child Features and Tasks across ecosystem repositories.
+      placeholder: |
+        - [ ] Child Feature 1 (`vieo-ai/clause`): Implement Pratt expression parser and Logos lexer.
+        - [ ] Child Feature 2 (`vieo-ai/craft-sound`): Wire zero-allocation lock-free ring buffers.
+        - [ ] Child Feature 3 (`vieo-ai/site`): Author Stage lesson verification cards and portal SSG pages.
+    validations:
+      required: true
+
+  - type: textarea
+    id: milestone-acceptance-gates
+    attributes:
+      label: 🏁 Milestone Acceptance Gates & Release Criteria
+      description: Define the holistic criteria required to formally declare this Epic completed and cut the corresponding SemVer release tag.
+      placeholder: |
+        - End-to-end multi-platform integration tests pass across Windows, Linux, and macOS.
+        - Automated CI matrix confirms 0 regressions and 100% hermetic isolation.
+        - CCEFS lesson deliverables certified by deterministic verification cards.
+    validations:
+      required: true
+
+  - type: textarea
+    id: risk-ledger
+    attributes:
+      label: ⚠️ Risk, Security & Dependency Ledger
+      description: Disclose any upstream toolchain dependencies, hardware acceleration requirements, or architectural risks.
+      placeholder: "e.g., Upstream Gleam core sync points, AMD Strix Halo ROCm driver constraints, air-gap offline gating."
+    validations:
+      required: false
+
+  - type: input
+    id: target-cadence
+    attributes:
+      label: Target SemVer Release Envelope
+      description: Pinned version envelope or milestone tag.
+      placeholder: "e.g., v0.9.0-dev.1 or v1.0.0-rc1"
+    validations:
+      required: false
