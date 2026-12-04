@@ -1,0 +1,68 @@
+name: "🔹 Sub-task"
+description: "The smallest piece of work, breaking tasks into manageable actions or atomic test assertions."
+title: "🔹 Sub-task: <Atomic action description>"
+labels: ["Status: 📋 Backlog"]
+type: Sub-task
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### 🔹 ClauseOS Atomic Sub-task Execution Unit
+        Use this form to specify atomic, single-action sub-tasks that decompose a parent `📋 Task` or `🐛 Bug` into deterministic checklist steps. Sub-tasks represent focused, single-commit operations.
+
+  - type: input
+    id: parent-issue
+    attributes:
+      label: Parent Issue Reference
+      description: Specify the issue number or URL of the parent Task or Bug.
+      placeholder: "e.g., Fixes part of #42 or Parent Task: #105"
+    validations:
+      required: true
+
+  - type: textarea
+    id: atomic-action
+    attributes:
+      label: Atomic Implementation Action
+      description: Describe the exact, surgical modification to be executed.
+      placeholder: "e.g., In `scripts/cli/nu/commands/pkg/add.nu`, update line 30 to delegate to `pkg:scoop` instead of bare `scoop`."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: action-category
+    attributes:
+      label: Action Category
+      description: Classify the nature of this atomic unit.
+      options:
+        - "Code Implementation / Surgical Patch"
+        - "Test Assertion / CI Gate Addition"
+        - "Configuration & TOML Manifest Hydration"
+        - "Script & Tooling Adapter Patch"
+        - "Documentation / ADR Surgical Diff"
+        - "Packaging / Subtree Synchronization"
+    validations:
+      required: true
+
+  - type: textarea
+    id: verification-assertion
+    attributes:
+      label: 🧪 Binary Verification Assertion
+      description: State the deterministic check or command that proves this atomic step is satisfied.
+      placeholder: |
+        - Command: `cx pkg:add scoop:7zip --target core`
+        - Assertion: Verify `mod.nu` resolves `commands/pkg/scoop.nu` and returns exit code `0`.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: expected-turnaround
+    attributes:
+      label: Expected Turnaround Time
+      description: Estimated developer or autonomous agent execution horizon.
+      options:
+        - "Immediate (< 30 minutes / single commit)"
+        - "Short (1–2 hours)"
+        - "Half Day (< 4 hours)"
+    validations:
+      required: true
