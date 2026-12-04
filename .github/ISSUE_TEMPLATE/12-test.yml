@@ -1,0 +1,108 @@
+name: "🧪 Test"
+description: "A test issue or request test enhancements across systems, integration, or CI verification gates."
+title: "🧪 Test: <Test suite name or enhancement scope>"
+labels: ["Area: 🧪 CI-CD & Tests", "Status: 📋 Backlog"]
+type: Test
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        # **🧪 ClauseOS Test Specification & Enhancement Request**
+        Use this form to define new deterministic verification suites, request test harness enhancements, or specify invariant validation gates for ClauseOS. *(Note: To report an unexpected failure in an existing test, use the `🧪 Failing Test / CI Gate` template).*
+
+  - type: dropdown
+    id: test-category
+    attributes:
+      label: Test Category & Purpose
+      description: Select the primary objective of this test specification.
+      options:
+        - "New Test Suite Design (Scaffold new verification module)"
+        - "Test Suite Hardening & Edge-Case Coverage"
+        - "Hermeticity & State Isolation Assertion (.home/ jail)"
+        - "Regression Test Addition (Prevent recurrence of audited defect)"
+        - "Performance Benchmark & Real-Time DSP Latency Gate"
+        - "Hardware Matrix Assertion (APU / NPU / GPU probes)"
+        - "CI/CD Pipeline Matrix Enhancement (.github/workflows/)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: target-subsystem
+    attributes:
+      label: Target Subsystem Under Test
+      description: Select the subsystem or runtime plane verified by this test.
+      options:
+        - "Area: 🧱 Substrate & Boot (cx.bat / cx.ps1 / cx.sh)"
+        - "Area: 🧬 Compiler (cxc) & Grammar Passes"
+        - "Area: 🐝 BEAM & clause_jet Supervision Trees"
+        - "Area: ☁️ Infra & MaaS (clause-pulumi / cx vm)"
+        - "Area: 🐯 TIGAH AI & Local Model Hub ($HF_HOME)"
+        - "Area: 🏢 Virtual Enterprise & Harness Projections"
+        - "Area: 🎛️ Transmedia & DSP (oximedia / nih-plug / Craft)"
+        - "Area: 🔌 Plugins & Toolchains (Lua adapters / Scoop / Brew)"
+        - "Area: 🐚 CLI & Polyglot Command Router (Nushell)"
+        - "Area: 🛡️ Security & OS Sandboxing (Landlock / Seatbelt)"
+        - "Area: 🧪 CI-CD & Offline Verification Suites"
+        - "Area: 📖 Docs & Curriculum Assertions"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: target-platform
+    attributes:
+      label: Target Platform & Runner Environment
+      description: Select the execution platform where this test must be verified.
+      options:
+        - "Target: 🪟 Windows (x64 / PowerShell 7)"
+        - "Target: 🐧 Linux (x64/arm64 / gnu/musl)"
+        - "Target: 🍏 macOS (Apple Silicon / Intel)"
+        - "Target: ⚡ Hardware / APU (Strix Halo ROCm / XDNA2 NPU)"
+        - "Multi-Platform CI Matrix (All runners required)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: test-objective
+    attributes:
+      label: Test Objective & Invariant Under Test
+      description: Describe the architectural invariant, contract boundary, or performance SLO that this test enforces.
+      placeholder: "e.g., Assert that compiling a .cx module with @external(rust) lowers to zero heap allocations in the audio process block and generates valid DirtyScheduler NIF bindings."
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed-implementation
+    attributes:
+      label: Proposed Test Implementation & Invocations
+      description: Detail the test script location, test framework assertions, commands, or fixtures to be created.
+      placeholder: |
+        - File: `tests/system/test_stage2_orchestrator.nu`
+        - Command: `clause test` or `cargo test --offline --package clause-core`
+        - Assertion logic:
+          ```nushell
+          assert ($result.exit_code == 0) "[Orchestrator Failure] Task FSM failed state transition"
+          ```
+    validations:
+      required: true
+
+  - type: textarea
+    id: success-criteria
+    attributes:
+      label: ✅ Success Criteria & Pass Conditions
+      description: Define the concrete pass/fail threshold, exit code, and expected diagnostic output.
+      placeholder: |
+        - Exit code: `0`
+        - Coverage threshold: 100% of branch conditions in module
+        - Maximum execution time / latency ceiling: < 50ms for CLI turns
+    validations:
+      required: true
+
+  - type: textarea
+    id: related-defects
+    attributes:
+      label: 🔗 Related Defects & Audit Traceability
+      description: Reference any related issues, defect ledger entries (e.g., DEF-01, DEF-08), or ADRs.
+      placeholder: "Relates to DEF-03 (Uncomment CI tests) | Enforces ADR 0001 (Zero-leak .home/)"
+    validations:
+      required: false
