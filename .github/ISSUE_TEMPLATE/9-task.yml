@@ -1,0 +1,129 @@
+name: "📋 Task"
+description: "A specific piece of work, discrete vertical slice, or implementation deliverable."
+title: "📋 Task: <Short description>"
+labels: ["Status: 📋 Backlog"]
+type: Task
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### 📋 ClauseOS Task Work Order
+        Use this form to specify a discrete, self-contained work unit or vertical slice adhering to **Curriculum-Driven Development (CDD)** standards. Every task must terminate in an observable, binary verification gate (`cx test` / `cargo test --offline` exit code `0`).
+
+  - type: input
+    id: summary
+    attributes:
+      label: Task Summary & Objective
+      description: A concise statement of what this work unit accomplishes.
+      placeholder: "e.g., Implement quote-normalized edit_file in packages/clause/ with mtime staleness guards"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: subsystem
+    attributes:
+      label: Architectural Subsystem (The Canonical Pillars)
+      description: Select the ClauseOS architectural pillar governing this task.
+      options:
+        - "Area: 🧱 Substrate & Boot"
+        - "Area: 🧬 Compiler (cxc)"
+        - "Area: 🐝 BEAM & Orchestrator"
+        - "Area: ☁️ Infra & MaaS"
+        - "Area: 🐯 TIGAH & AI"
+        - "Area: 🏢 Virtual Enterprise"
+        - "Area: 🎛️ Transmedia & Telecom"
+        - "Area: 🔌 Plugins & Toolchains"
+        - "Area: 🐚 CLI & DX"
+        - "Area: 🛡️ Security"
+        - "Area: 🧪 CI-CD & Tests"
+        - "Area: 📖 Docs & Curriculum"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: target-platform
+    attributes:
+      label: Target Platform & Silicon Backend
+      description: Select the execution platform or runtime target for this task.
+      options:
+        - "Target: 🪟 Windows"
+        - "Target: 🐧 Linux"
+        - "Target: 🍏 macOS"
+        - "Target: ⚡ Hardware / APU"
+        - "Multi-Platform (Universal Substrate)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: technical-context
+    attributes:
+      label: Technical Context & Impacted Files
+      description: Identify exact file paths, crate modules, or configuration files touched by this task.
+      placeholder: |
+        - Target Files: `packages/clause/crates/clause-core/...`
+        - Architectural Rationale: Aligns with ADR 0011 / Module 1.2 Pratt expression parsing.
+        - Interfaces/Contracts: `@external(rust, ...)` crate import boundary.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: ✅ Acceptance Criteria
+      description: List the discrete, observable conditions that must be satisfied for completion.
+      placeholder: |
+        - [ ] AST parser recognizes `tool` and `agent` grammar tokens without syntax ambiguity.
+        - [ ] Memory allocations on DSP hotpaths assert zero heap mutations in audio process blocks.
+        - [ ] Regression coverage added to `tests/system/` asserting exit code 0.
+    validations:
+      required: true
+
+  - type: textarea
+    id: definition-of-done
+    attributes:
+      label: 📌 Definition of Done (Deterministic Verification Gate)
+      description: Define the exact test assertions and PR checks required to retire this work unit.
+      placeholder: |
+        - `clause test` (`tests/system/run_all.nu`) returns exit code `0`.
+        - `cargo test --offline` passes across all workspace crates.
+        - Zero writes outside `.home/` verified via `test_hermeticity.nu`.
+        - PR title conforms to Conventional Commits for deterministic SemVer changelog generation.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: effort
+    attributes:
+      label: Effort Sizing (Fibonacci Story Points)
+      description: Estimated complexity and implementation runway.
+      options:
+        - "Size: 🪶 XS (1 pt — Trivial patch / 1-line fix)"
+        - "Size: 🏷️ S (2 pts — Focused fix / test assertion)"
+        - "Size: 📄 M (3 pts — Self-contained module / command)"
+        - "Size: 📦 L (5 pts — Substrate / compiler pass)"
+        - "Size: 🐘 XL (8 pts — Major subsystem vertical slice)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority Level
+      description: Organizational urgency and release impact.
+      options:
+        - "Priority: ⚡ Medium (Standard milestone deliverable)"
+        - "Priority: 🔥 High (Active runway blocker / high impact)"
+        - "Priority: 🌋 Critical (Halts boot / breaks confinement)"
+        - "Priority: ☕ Low (Polish, cleanup, deferred optimization)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: parent-link
+    attributes:
+      label: 🔗 Parent Epic / Feature Link
+      description: Reference the parent Epic, CCEFS Module, or tracking issue.
+      placeholder: "Part of #<epic_number> | Relates to Module 0.3"
+    validations:
+      required: false
