@@ -1,47 +1,83 @@
-name: "✨➕ Enhancement Request"
-description: "Suggest an enhancement for this project. Improve an existing feature."
-title: "✨➕ Enhancement: <Short description>"
-labels: ["Type: Enhancement"]
-
+name: ✨➕ Enhancement Request
+description: Suggest an optimization, refactor, or improvement to an existing ClauseOS feature.
+title: '✨➕ Enhancement: <Short description>'
+labels:
+- ✨ enhancement
+- 'Status: 📋 Backlog'
+type: Feature
 body:
-  - type: markdown
-    attributes:
-      value: |
-        # **✨➕ Enhancement Request**
-        Use this form to suggest improvements or enhancements for existing features.
+- type: markdown
+  attributes:
+    value: '# **✨➕ Enhancement Request**
 
-  - type: textarea
-    id: related-problem
-    attributes:
-      label: Is your enhancement request related to a problem? Please describe.
-      description: A clear and concise description of the problem (e.g., "I'm always frustrated when [...]").
-      placeholder: Describe the problem here.
+      Use this form to propose performance optimizations, DX improvements, or architectural refactors for existing ClauseOS capabilities.'
+- type: dropdown
+  id: pillar
+  attributes:
+    label: Canonical Architectural Pillar
+    description: Select the ClauseOS pillar this enhancement improves.
+    options:
+    - 'Area: 🧱 Substrate & Boot'
+    - 'Area: 🧬 Compiler (cxc)'
+    - 'Area: 🐝 BEAM & Orchestrator'
+    - 'Area: ☁️ Infra & MaaS'
+    - 'Area: 🐯 TIGAH & AI'
+    - 'Area: 🏢 Virtual Enterprise'
+    - 'Area: 🎛️ Transmedia & Telecom'
+    - 'Area: 🔌 Plugins & Toolchains'
+    - 'Area: 🐚 CLI & DX'
+    - 'Area: 🛡️ Security'
+    - 'Area: 🧪 CI-CD & Tests'
+    - 'Area: 📖 Docs & Curriculum'
+  validations:
+    required: true
+- type: dropdown
+  id: target-platform
+  attributes:
+    label: Target Platform
+    options:
+    - 'Target: ⚡ Multi-Platform'
+    - 'Target: 🪟 Windows'
+    - 'Target: 🐧 Linux'
+    - 'Target: 🍏 macOS'
+    - 'Target: ⚡ Hardware / APU'
+    - 🌐 Upstream / 3rd Party
+  validations:
+    required: true
+- type: textarea
+  id: related-problem
+  attributes:
+    label: Is your enhancement request related to a problem? Please describe.
+    description: Describe the current limitation, bottleneck, or accidental complexity.
+    placeholder: Describe the current behavior and why it needs improvement.
+  validations:
+    required: true
+- type: textarea
+  id: desired-solution
+  attributes:
+    label: Describe the solution you'd like
+    description: A clear and concise description of the desired improvement.
+    placeholder: Describe the refactored behavior or optimization here.
+  validations:
+    required: true
+- type: textarea
+  id: alternatives-considered
+  attributes:
+    label: Describe alternatives you've considered
+    description: Any alternative approaches evaluated.
+    placeholder: Describe any alternative approaches here.
+- type: textarea
+  id: additional-context
+  attributes:
+    label: Additional context
+    description: Benchmark numbers, target files, or ADR references.
+    placeholder: Provide additional details here.
+- type: markdown
+  attributes:
+    value: '---
 
-  - type: textarea
-    id: desired-solution
-    attributes:
-      label: Describe the solution you'd like
-      description: A clear and concise description of what you want to happen.
-      placeholder: Describe the desired enhancement here.
+      **Please Note:**
 
-  - type: textarea
-    id: alternatives-considered
-    attributes:
-      label: Describe alternatives you've considered
-      description: A clear and concise description of any alternative solutions or features you've considered.
-      placeholder: Describe any alternative approaches here.
+      - Ensure you''ve searched open and closed issues before submitting.
 
-  - type: textarea
-    id: additional-context
-    attributes:
-      label: Additional context
-      description: Add any other context or additional information about the enhancement.
-      placeholder: Provide additional details here.
-
-  - type: markdown
-    attributes:
-      value: |
-        ---
-        **Please Note:**
-        - Ensure you’ve searched open and closed issues before submitting.
-        - Review our Rules of Conduct in `.github/CODE_OF_CONDUCT.md`.
+      - Review our [Code of Conduct](../CODE_OF_CONDUCT.md) and [Contributing Guidelines](../CONTRIBUTING.md).'
