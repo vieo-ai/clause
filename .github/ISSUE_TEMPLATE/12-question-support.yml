@@ -1,35 +1,48 @@
-name: "❓ Question or Support Request"
-description: "Questions and requests for support."
-title: "❓ Question: <Short description>"
-labels: ["Type: Question"]
-
+name: ❓ Question or Support Request
+description: Ask questions about ClauseOS architecture, setup, CCEFS curriculum, or troubleshooting.
+title: '❓ Question: <Short description>'
+labels:
+- ❓ question
+- 'Status: 📋 Backlog'
 body:
-  - type: markdown
-    attributes:
-      value: |
-        # **❓ Question or Support Request**
+- type: markdown
+  attributes:
+    value: '# **❓ Question or Support Request**
 
-        Please describe your question or ask for support below.
+      Before posting, please check the root `README.md`, `docs/ccefs/`, and `docs/adr/` ledgers.'
+- type: dropdown
+  id: pillar
+  attributes:
+    label: Related Architectural Pillar (Optional)
+    options:
+    - 'Area: 🧱 Substrate & Boot'
+    - 'Area: 🧬 Compiler (cxc)'
+    - 'Area: 🐝 BEAM & Orchestrator'
+    - 'Area: ☁️ Infra & MaaS'
+    - 'Area: 🐯 TIGAH & AI'
+    - 'Area: 🏢 Virtual Enterprise'
+    - 'Area: 🎛️ Transmedia & Telecom'
+    - 'Area: 🔌 Plugins & Toolchains'
+    - 'Area: 🐚 CLI & DX'
+    - 'Area: 🛡️ Security'
+    - 'Area: 🧪 CI-CD & Tests'
+    - 'Area: 📖 Docs & Curriculum'
+  validations:
+    required: false
+- type: textarea
+  id: question-or-support
+  attributes:
+    label: Describe your question or ask for support
+    description: A clear and concise description of what you are trying to accomplish or clarify.
+    placeholder: Provide a detailed description of your question, environment, and any relevant `cx doctor` output.
+  validations:
+    required: true
+- type: markdown
+  attributes:
+    value: '---
 
-  - type: textarea
-    id: question-or-support
-    attributes:
-      label: Describe your question or ask for support
-      description: A clear and concise description of what your doubt is.
-      placeholder: Provide a detailed description of your question or the support you need.
+      **Please Note:**
 
-  - type: markdown
-    attributes:
-      value: |
-        <!--📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛
+      - Search open and closed issues before submitting a duplicate question.
 
-        Oh, hi there! 😄
-
-        Before posting any questions or asking for support, first read the project's README.md file and
-        (if there is any) the WIKI pages or any other additional documentation that might be listed
-        in the project's README.md file.
-
-        To expedite issue processing, please search open and closed issues before submitting a new one.
-        Please read our Rules of Conduct at this repository's `.github/CODE_OF_CONDUCT.md`
-
-        📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛📛-->
+      - Review our [Code of Conduct](../CODE_OF_CONDUCT.md) and [Support Guide](../SUPPORT.md).'
