@@ -1,78 +1,131 @@
-name: "🐛 Bug Report"
-description: "Report an issue to help the project improve."
-title: "🐛 Bug: <Short description>"
-labels: ["Status: Backlog"]
+name: 🐛 Bug Report
+description: Report a runtime defect, hermeticity leak, or broken command to help improve ClauseOS.
+title: '🐛 Bug: <Short description>'
+labels:
+- 🐛 bug
+- 'Status: 📋 Backlog'
 type: Bug
-
 body:
-  - type: markdown
-    attributes:
-      value: |
-        # **🐛 Bug Report**
-        Use this form to provide details about the issue.
+- type: markdown
+  attributes:
+    value: '# **🐛 Bug Report**
 
-  - type: textarea
-    id: describe-bug
-    attributes:
-      label: Describe the bug
-      description: A clear and concise description of what the bug is.
-      placeholder: Provide a description of the issue here.
+      Use this form to report functional defects, Stage 0/1 boot errors, `.home/` confinement leaks, or CLI regressions.'
+- type: dropdown
+  id: pillar
+  attributes:
+    label: Affected Canonical Pillar
+    description: Select the ClauseOS subsystem where the defect occurs.
+    options:
+    - 'Area: 🧱 Substrate & Boot'
+    - 'Area: 🧬 Compiler (cxc)'
+    - 'Area: 🐝 BEAM & Orchestrator'
+    - 'Area: ☁️ Infra & MaaS'
+    - 'Area: 🐯 TIGAH & AI'
+    - 'Area: 🏢 Virtual Enterprise'
+    - 'Area: 🎛️ Transmedia & Telecom'
+    - 'Area: 🔌 Plugins & Toolchains'
+    - 'Area: 🐚 CLI & DX'
+    - 'Area: 🛡️ Security'
+    - 'Area: 🧪 CI-CD & Tests'
+    - 'Area: 📖 Docs & Curriculum'
+  validations:
+    required: true
+- type: dropdown
+  id: target-platform
+  attributes:
+    label: Target Platform
+    options:
+    - 'Target: ⚡ Multi-Platform'
+    - 'Target: 🪟 Windows'
+    - 'Target: 🐧 Linux'
+    - 'Target: 🍏 macOS'
+    - 'Target: ⚡ Hardware / APU'
+    - 🌐 Upstream / 3rd Party
+  validations:
+    required: true
+- type: dropdown
+  id: severity
+  attributes:
+    label: Severity
+    options:
+    - 'Severity: 🔍 Trivial'
+    - 'Severity: ⚠️ Minor'
+    - 'Severity: 💥 Major'
+    - 'Severity: 🚨 Blocker'
+  validations:
+    required: true
+- type: textarea
+  id: describe-bug
+  attributes:
+    label: Describe the bug
+    description: A clear and concise description of what the bug is.
+    placeholder: Provide a clear description of the defect and any error output.
+  validations:
+    required: true
+- type: dropdown
+  id: is-regression
+  attributes:
+    label: Is this a regression?
+    description: Did this behavior work in an earlier commit or release tag (e.g., v0.8.0-dev.10, v0.9.0-dev.1)?
+    options:
+    - 'Yes'
+    - 'No'
+    - Not Sure
+  validations:
+    required: true
+- type: textarea
+  id: steps-to-reproduce
+  attributes:
+    label: Steps to reproduce
+    description: Provide exact step-by-step instructions to reproduce the issue.
+    placeholder: '1. Run `.\cx.ps1` or `./cx.sh`
 
-  - type: dropdown
-    id: is-regression
-    attributes:
-      label: Is this a regression?
-      description: Did this behavior used to work in a previous version?
-      options:
-        - "Yes"
-        - "No"
-        - Not Sure
-    validations:
-      required: true
+      2. Execute `cx ...`
 
-  - type: textarea
-    id: steps-to-reproduce
-    attributes:
-      label: Steps to reproduce
-      description: Provide step-by-step instructions to reproduce the issue.
-      placeholder: "1. Step one\n2. Step two\n3. Step three"
+      3. Observe failure output'
+  validations:
+    required: true
+- type: textarea
+  id: expected-behavior
+  attributes:
+    label: Expected behavior
+    description: A clear and concise description of what you expected to happen.
+    placeholder: Describe the expected outcome here.
+  validations:
+    required: true
+- type: textarea
+  id: environment
+  attributes:
+    label: Your environment
+    description: Provide details about your OS, shell, ClauseOS tag/commit, and hardware backend.
+    placeholder: '- OS: [e.g., Windows 11 x64 / Ubuntu 24.04 LTS / macOS 15 arm64]
 
-  - type: textarea
-    id: expected-behavior
-    attributes:
-      label: Expected behavior
-      description: A clear and concise description of what you expected to happen.
-      placeholder: Describe the expected outcome here.
+      - Shell: [e.g., Nushell 0.116.1 / PowerShell 7.4 / POSIX dash]
 
-  - type: textarea
-    id: media-proof
-    attributes:
-      label: Media proof
-      description: If applicable, add screenshots or videos to help explain your problem.
-      placeholder: Provide a link to media or describe media attachments.
+      - ClauseOS Tag / SHA: [e.g., v0.9.0-dev.1 / 2a8cc8b]
 
-  - type: textarea
-    id: environment
-    attributes:
-      label: Your environment
-      description: Provide details about your environment (e.g., OS, Node version, npm version).
-      placeholder: |
-        - OS: [e.g. Ubuntu 20.04 / Windows 10]
-        - Node version: [e.g. 16.x]
-        - npm version: [e.g. 8.x]
-        - Browser: [e.g. Chrome 91]
+      - Hardware / APU: [e.g., AMD Strix Halo ROCm / XDNA2 NPU / CUDA / CPU]'
+  validations:
+    required: true
+- type: textarea
+  id: media-proof
+  attributes:
+    label: Diagnostic Logs / Media Proof
+    description: Paste `cx doctor` / `cx test` logs or attach screenshots.
+    placeholder: Paste diagnostic output or media links here.
+- type: textarea
+  id: additional-context
+  attributes:
+    label: Additional context
+    description: Add any other context, affected file paths, or audit references.
+    placeholder: Provide additional details here.
+- type: markdown
+  attributes:
+    value: '---
 
-  - type: textarea
-    id: additional-context
-    attributes:
-      label: Additional context
-      description: Add any other context or information about the problem.
-      placeholder: Provide additional details here.
+      **Please Note:**
 
-  - type: markdown
-    attributes:
-      value: |
-        ---
-        **Please Note:**
-        - Ensure you’ve searched open and closed issues before submitting.
-        - Review our Rules of Conduct in `.github/CODE_OF_CONDUCT.md`.
+      - Ensure you''ve searched open and closed issues before submitting.
+
+      - Review our [Code of Conduct](../CODE_OF_CONDUCT.md) and [Contributing Guidelines](../CONTRIBUTING.md).'
