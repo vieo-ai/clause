@@ -1,47 +1,84 @@
-name: "✨ Feature Request"
-description: "Suggest an idea or possible new feature for this project."
-title: "✨ Feature: <Short description>"
-labels: ["Type: Feature"]
-
+name: ✨ Feature Request
+description: Suggest a new subsystem capability, command, or language feature for ClauseOS.
+title: '✨ Feature: <Short description>'
+labels:
+- ✨ enhancement
+- 'Status: 📋 Backlog'
+type: Feature
 body:
-  - type: markdown
-    attributes:
-      value: |
-        # **✨ Feature Request**
-        Use this form to suggest a new idea or feature for the project.
+- type: markdown
+  attributes:
+    value: '# **✨ Feature Request**
 
-  - type: textarea
-    id: related-problem
-    attributes:
-      label: Is your feature request related to a problem? Please describe.
-      description: A clear and concise description of the problem (e.g., "I'm always frustrated when [...]").
-      placeholder: Describe the problem or need here.
+      Use this form to propose a new subsystem capability, CLI command, or Clause (`.cx`) / TIGAH feature.'
+- type: dropdown
+  id: pillar
+  attributes:
+    label: Canonical Architectural Pillar
+    description: Select the primary ClauseOS pillar governing this feature.
+    options:
+    - 'Area: 🧱 Substrate & Boot'
+    - 'Area: 🧬 Compiler (cxc)'
+    - 'Area: 🐝 BEAM & Orchestrator'
+    - 'Area: ☁️ Infra & MaaS'
+    - 'Area: 🐯 TIGAH & AI'
+    - 'Area: 🏢 Virtual Enterprise'
+    - 'Area: 🎛️ Transmedia & Telecom'
+    - 'Area: 🔌 Plugins & Toolchains'
+    - 'Area: 🐚 CLI & DX'
+    - 'Area: 🛡️ Security'
+    - 'Area: 🧪 CI-CD & Tests'
+    - 'Area: 📖 Docs & Curriculum'
+  validations:
+    required: true
+- type: dropdown
+  id: target-platform
+  attributes:
+    label: Target Platform
+    description: Select the primary execution platform or silicon target.
+    options:
+    - 'Target: ⚡ Multi-Platform'
+    - 'Target: 🪟 Windows'
+    - 'Target: 🐧 Linux'
+    - 'Target: 🍏 macOS'
+    - 'Target: ⚡ Hardware / APU'
+    - 🌐 Upstream / 3rd Party
+  validations:
+    required: true
+- type: textarea
+  id: related-problem
+  attributes:
+    label: Is your feature request related to a problem? Please describe.
+    description: A clear and concise description of the architectural gap or developer friction.
+    placeholder: Describe the problem or missing capability here.
+  validations:
+    required: true
+- type: textarea
+  id: desired-solution
+  attributes:
+    label: Describe the solution you'd like
+    description: A clear and concise description of the desired behavior, syntax, or CLI surface.
+    placeholder: Describe the ideal solution and how it integrates with config/env/*.toml, cxc, or .apm/.
+  validations:
+    required: true
+- type: textarea
+  id: alternatives-considered
+  attributes:
+    label: Describe alternatives you've considered
+    description: Outline alternative designs or trade-offs evaluated.
+    placeholder: Describe any alternative approaches here.
+- type: textarea
+  id: additional-context
+  attributes:
+    label: Additional context & SSOT references
+    description: Add relevant ADRs (`docs/adr/`), CCEFS modules (`docs/ccefs/`), or design notes.
+    placeholder: e.g., Aligns with ADR 0011 and CCEFS Module 1.2.
+- type: markdown
+  attributes:
+    value: '---
 
-  - type: textarea
-    id: desired-solution
-    attributes:
-      label: Describe the solution you'd like
-      description: A clear and concise description of what you want to happen.
-      placeholder: Describe the ideal solution here.
+      **Please Note:**
 
-  - type: textarea
-    id: alternatives-considered
-    attributes:
-      label: Describe alternatives you've considered
-      description: A clear and concise description of any alternative solutions or features you've considered.
-      placeholder: Describe any alternative approaches here.
+      - Ensure you''ve searched open and closed issues before submitting.
 
-  - type: textarea
-    id: additional-context
-    attributes:
-      label: Additional context
-      description: Add any other context or additional information about the request.
-      placeholder: Provide additional details here.
-
-  - type: markdown
-    attributes:
-      value: |
-        ---
-        **Please Note:**
-        - Ensure you’ve searched open and closed issues before submitting.
-        - Review our Rules of Conduct in `.github/CODE_OF_CONDUCT.md`.
+      - Review our [Code of Conduct](../CODE_OF_CONDUCT.md) and [Contributing Guidelines](../CONTRIBUTING.md).'
