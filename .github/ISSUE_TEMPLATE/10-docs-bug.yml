@@ -1,54 +1,75 @@
-name: "📚 Documentation or README.md issue report"
-description: "Report an issue in the project's documentation or README.md file."
-title: "📚 Docs: <Short description>"
-labels: ["Documentation"]
-
+name: 📚 Documentation Issue Report
+description: Report specification drift, broken links, or inaccuracies in docs, ADRs, or README.md.
+title: '📚 Docs: <Short description>'
+labels:
+- 📚 documentation
+- 'Area: 📖 Docs & Curriculum'
+- 'Status: 📋 Backlog'
+type: Bug
 body:
-  - type: markdown
-    attributes:
-      value: |
-        # **📚 Documentation Issue Report**
-        Use this form to report an issue in the documentation or README.md files.
+- type: markdown
+  attributes:
+    value: '# **📚 Documentation Issue Report**
 
-  - type: textarea
-    id: describe-bug
-    attributes:
-      label: Describe the bug
-      description: A clear and concise description of what the issue is.
-      placeholder: Provide a description of the issue here.
+      Use this form to report specification drift against `06-clauseos-source-bundle.md`, broken links, or inaccuracies in ADRs, CCEFS modules, or README files.'
+- type: dropdown
+  id: doc-tier
+  attributes:
+    label: Affected Documentation Tier
+    description: Select the documentation area containing the issue.
+    options:
+    - CCEFS Curriculum Specs (docs/ccefs/00–04+)
+    - Architecture Decision Records (docs/adr/adr_001–013)
+    - Root Ledgers (README.md / TASK.md / CHANGELOG.md)
+    - GitHub Governance (.github/CONTRIBUTING.md / templates / settings.yml)
+    - Plugin Docs (plugins/cx-*/README.md)
+    - Portal / MkDocs (mkdocs.yml / llms.txt / vieo.ai)
+  validations:
+    required: true
+- type: textarea
+  id: describe-bug
+  attributes:
+    label: Describe the documentation issue
+    description: A clear and concise description of the inaccuracy, drift, or missing detail.
+    placeholder: e.g., Section X still references retired seaxc instead of cxc...
+  validations:
+    required: true
+- type: textarea
+  id: steps-to-reproduce
+  attributes:
+    label: File Path & Location
+    description: Provide exact file path, section header, or line numbers.
+    placeholder: '1. Open `docs/adr/adr_006-micro-instance-virtualization.md`
 
-  - type: textarea
-    id: steps-to-reproduce
-    attributes:
-      label: Steps to reproduce
-      description: Provide steps to reproduce the issue.
-      placeholder: "1. Step one\n2. Step two\n3. Step three"
+      2. Inspect lines 1–33'
+  validations:
+    required: true
+- type: textarea
+  id: desired-solution
+  attributes:
+    label: Describe the solution you'd like
+    description: A clear and concise description of the desired correction.
+    placeholder: Provide details of the surgical diff or update.
+  validations:
+    required: true
+- type: textarea
+  id: media-proof
+  attributes:
+    label: Media proof
+    description: If applicable, add screenshots or rendered page links.
+    placeholder: Provide a link to media or describe media attachments.
+- type: textarea
+  id: additional-context
+  attributes:
+    label: Additional context
+    description: Add any SSOT references or audit findings.
+    placeholder: Provide additional details here.
+- type: markdown
+  attributes:
+    value: '---
 
-  - type: textarea
-    id: media-proof
-    attributes:
-      label: Media proof
-      description: If applicable, add screenshots or videos to help explain the problem.
-      placeholder: Provide a link to media or describe media attachments.
+      **Please Note:**
 
-  - type: textarea
-    id: desired-solution
-    attributes:
-      label: Describe the solution you'd like
-      description: A clear and concise description of the desired resolution or changes.
-      placeholder: Provide details of the solution.
+      - Ensure you''ve searched open and closed issues before submitting.
 
-  - type: textarea
-    id: additional-context
-    attributes:
-      label: Additional context
-      description: Add any other context or information about the problem.
-      placeholder: Provide additional details here.
-
-  - type: markdown
-    attributes:
-      value: |
-        ---
-        **Please Note:**
-        - Ensure you’ve searched open and closed issues before submitting.
-        - Review our Rules of Conduct in `.github/CODE_OF_CONDUCT.md`.
+      - Review our [Code of Conduct](../CODE_OF_CONDUCT.md).'
