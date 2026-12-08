@@ -1,5 +1,5 @@
 # ==============================================================================
-# CARRIER OS - HERMETIC KERNEL BASE MANIFEST
+# CLAUSE OS - HERMETIC KERNEL BASE MANIFEST
 # ==============================================================================
 
 [bootstrap.packages]

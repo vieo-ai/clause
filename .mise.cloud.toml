@@ -1,5 +1,5 @@
 # ==============================================================================
-# CARRIER OS - CLOUD CONTROL PLANE & INFRASTRUCTURE OVERLAY (MISE_ENV=cloud)
+# CLAUSE OS - CLOUD CONTROL PLANE & INFRASTRUCTURE OVERLAY (MISE_ENV=cloud)
 # ==============================================================================
 
 [bootstrap.packages]
