@@ -1,39 +1,60 @@
 # Summary
 
-<!-- Provide a concise summary of what changed and why. -->
-<!-- Ensure the PR title follows Conventional Commits: feat:, fix:, refactor:, docs:, test:, chore: -->
+<!-- Provide a concise summary of what changed, why, and the problem it solves. -->
+<!-- PR Title MUST follow Conventional Commits: feat:, fix:, refactor:, docs:, test:, chore:, perf:, ci: -->
 
--
+- 
 
-## Related Issues
+## Related Issues & Project Dispatch
 
-<!-- Link any issues resolved by this PR using closing keywords (e.g., Fixes #123, Closes #456). -->
+<!-- Link issues resolved or advanced by this PR. Using `Fixes #` / `Closes #` automatically -->
+<!-- transitions linked issues to `In review` and `Done` via GitHub two-way Project sync. -->
 
 - Fixes #
+- Part of # (Parent Epic / Feature, if applicable)
 
 ---
 
-## Affected Subsystems & Target Platforms
+## Type of Change
 
 <!-- Check all that apply -->
 
-**Subsystems:**
+- [ ] ✨ `feat:` New feature or subsystem capability
+- [ ] 🐛 `fix:` Bug fix or defect remediation
+- [ ] ♻️ `refactor:` Code restructuring without changing external behavior
+- [ ] 📚 `docs:` Documentation, ADRs, or CCEFS curriculum synchronization
+- [ ] 🧪 `test:` Adding or hardening verification suites and CI gates
+- [ ] 🛡️ `security:` Hermeticity, sandboxing, or vulnerability remediation
+- [ ] 🔧 `chore:` / `ci:` Build, dependency pin (`toml_pin.nu`), or workflow maintenance
+- [ ] 💥 Breaking change (requires migration notes in **Risk & Rollback** below)
 
-- [ ] Stage 0 / 1 Substrate & Boot (`cx.bat`, `cx.ps1`, `cx.sh`, `config/env/*.toml`, `.clause.toml`)
-- [ ] Polyglot CLI & Nushell Control Plane (`scripts/cli/nu/`, `scripts/cli/{pwsh,posix}/`)
-- [ ] First-Party Mise Plugins (`plugins/cx-*`, `.mise.*.toml`)
-- [ ] Compiler & Runtime (`compiler/seaxc/`, `packages/clause_cli/`, `packages/carrier_jet/`, `services/orchestrator/`)
-- [ ] Infrastructure, MaaS & Micro-VMs (`ops/`, `cx vm`)
-- [ ] TIGAH AI Coprocessors & Virtual Enterprise (`.enterprise/`, `40-ml-hub.toml`)
-- [ ] Documentation, ADRs & CCEFS Curriculum (`docs/`, `README.md`, `CONTRIBUTING.md`)
-- [ ] CI/CD & Verification Suites (`tests/`, `.github/`)
+---
 
-**Target Platforms:**
+## Affected Subsystems (`Area:` Pillars) & Target Platforms
 
-- [ ] Windows (`x64` / PowerShell 7 / Patched Scoop / WSL2)
-- [ ] Linux (`x64` / `arm64` / POSIX / Landlock / Bubblewrap)
-- [ ] macOS (`Apple Silicon` / `Intel` / Confined Brew / Seatbelt / Lima)
-- [ ] Hardware Accelerator (`Strix Halo / ROCm`, `XDNA2 NPU`, `CUDA`, `Metal`)
+<!-- Check all that apply — aligned 1:1 with .github/settings.yml labels -->
+
+**Subsystems (`Area:`):**
+
+- [ ] 🧱 **Substrate & Boot** (`cx.bat`, `cx.ps1`, `cx.sh`, `.home/`, `config/env/*.toml`, `.clause.toml`)
+- [ ] 🧬 **Compiler (`cxc`)** (`packages/clause/`, `.cx` frontend, AST/macros, `--target rust|beam|client`)
+- [ ] 🐝 **BEAM & Orchestrator** (`packages/clause_jet/`, OTP 29, `tools/ring/`, Nomad/Consul/Vault)
+- [ ] ☁️ **Infra & MaaS** (`crates/clause-pulumi/`, `ops/`, Pixiecore/Packer iPXE, `cx vm`)
+- [ ] 🐯 **TIGAH & AI** (`packages/tigah/`, `config/env/40-ml-hub.toml`, `$HF_HOME`, 1B–7B SLMs)
+- [ ] 🏢 **Virtual Enterprise** (`apm.yml`, `.apm/`, MCP/A2A protocols, harness projections)
+- [ ] 🎛️ **Transmedia & Telecom** (`oximedia`, `nih-plug`, `Craft` suites, Kazoo/Kamailio, Membrane)
+- [ ] 🔌 **Plugins & Toolchains** (`plugins/cx-*`, `.mise.*.toml`, sterilized Scoop, confined Brew)
+- [ ] 🐚 **CLI & DX** (`scripts/cli/nu/`, `scripts/cli/{pwsh,posix}/`, `Lustre`/`Shore`/`O2K`)
+- [ ] 🛡️ **Security** (Zero-leak `.home/` hardening, Vault leases, Landlock/Seatbelt/Bubblewrap)
+- [ ] 🧪 **CI-CD & Tests** (`tests/system/`, `tests/env/`, `.github/workflows/`)
+- [ ] 📖 **Docs & Curriculum** (`docs/adr/`, `docs/ccefs/`, `README.md`, `TASK.md`, `.github/`)
+
+**Target Platforms (`Target:`):**
+
+- [ ] 🪟 **Windows** (`x64` / PowerShell 7 / Patched Scoop / WSL2)
+- [ ] 🐧 **Linux** (`x64` / `arm64` / POSIX `sh` / Landlock / Bubblewrap)
+- [ ] 🍏 **macOS** (`Apple Silicon` / `Intel` / Confined Brew / Seatbelt / Lima)
+- [ ] ⚡ **Hardware / APU** (`AMD Strix Halo / ROCm`, `XDNA2 NPU`, `CUDA`, `Metal`)
 
 ---
 
@@ -41,16 +62,29 @@
 
 <!-- All non-documentation PRs must pass deterministic offline gates inside the ClauseOS sandbox -->
 
-- [ ] **Conventional Commit Title:** PR title uses a valid prefix (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`).
-- [ ] **Zero-Leak Confinement:** All state, caches, binaries, and logs remain strictly inside `.home/` and resolve through `config/env/*.toml` SSOT variables (zero host registry, global `$PATH`, or dotfile mutations).
-- [ ] **Systems Verification Gate:** `clause test` (`tests/system/run_all.nu`) passes cleanly.
-- [ ] **Cross-Shell Invariant Gate:** `pwsh tests/env/run_tests.ps1` passes cleanly (if environment, bootloader, or shell scripts were touched).
-- [ ] **Regression Coverage:** Added or updated automated test assertions covering new behavior and boundary/failure cases.
+- [ ] **Conventional Commit Title:** PR title uses a valid prefix (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`) for SemVer changelog generation.
+- [ ] **Zero-Leak Confinement (`ADR 0001`):** All state, caches, binaries, and logs remain strictly inside `.home/` and resolve through `config/env/*.toml` SSOT variables (zero host registry, global `$PATH`, or dotfile mutations).
+- [ ] **SSOT Nomenclature:** Uses canonical ClauseOS paths (`packages/clause/`, `packages/clause_jet/`, `crates/clause-pulumi/`, `apm.yml`, `.apm/`) with zero retired or phantom directory references.
+- [ ] **Systems Verification Gate:** `cx test` (`tests/system/run_all.nu`) passes offline with exit code `0`.
+- [ ] **Cross-Shell Invariant Gate:** `pwsh tests/env/run_tests.ps1` and/or `./tests/env/run_test.sh` pass cleanly (required if `config/env/*.toml`, bootloaders, or shell scripts changed).
+- [ ] **Rust / Compiler Gate (if applicable):** `cargo test --offline` passes; real-time DSP hotpaths assert zero heap allocations.
+- [ ] **Regression Coverage:** Added or updated automated test assertions covering new behavior and failure/boundary cases.
 
 ---
 
-## Evidence & Additional Context
+## Risk & Rollback
 
-<!-- Paste relevant `clause doctor` / `clause test` output, benchmark metrics, or architectural notes. -->
+<!-- Note any breaking changes, toolchain pin updates, or how to revert cleanly if a gate regresses. -->
 
--
+- **Blast Radius / Breaking Changes:** None / _Describe here_
+- **Rollback Plan:** `git revert <sha>` (or revert `.mise.*.toml` pin)
+
+---
+
+## Evidence & Diagnostic Output
+
+<!-- Paste `cx boot:check` / `cx test` output, `cargo test --offline` summary, or benchmark metrics. -->
+
+```text
+
+```
