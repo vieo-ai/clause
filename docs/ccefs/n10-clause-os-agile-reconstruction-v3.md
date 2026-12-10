@@ -1,6 +1,6 @@
-# ClauseOS Agile Reconstruction & Backlog Specification (Form-Compliant v2)
+# ClauseOS Agile Reconstruction & Backlog Specification (Form-Compliant v3)
 
-**Artifact Designation:** `docs/ccefs/n10-clause-os-agile-reconstruction-v2.md`  
+**Artifact Designation:** `docs/ccefs/n10-clause-os-agile-reconstruction-v3.md`  
 **Classification:** Track 1 CCEFS Ground-Truth Sprint, Milestone, Epic, Story & Task Registry  
 **Governance Hierarchy:** Supreme Single Source of Truth (SSOT) Protocol (`06` $\rightarrow$ `05` $\rightarrow$ `00`–`04` $\rightarrow$ `a`–`t`)  
 **Validation Status:** **100% Verified** against `.github/ISSUE_TEMPLATE/01–12*.yml` and `.github/settings.yml` (`settings-v3.yml`)
@@ -106,6 +106,7 @@ By triangulating the live codebase (`06-clauseos-source-bundle.md`), forensic au
 * **Architectural Context & Core Principles (`architectural-context`):** Governs tags `v0.1.0-milestone.3` (`1d71819`) through `v0.1.0-milestone.5` (`501bafd`). Implements `ADR 0001` and `ADR 0004` (`;` vs `:` PATH delimiter discipline and macOS `/var` vs `/private/var` canonicalization).
 * **Child Features & Multi-Repo Scope Breakdown (`scope-breakdown`):**
   * [x] Story 2.1: Zero-Leak `.home/` Profile Confinement & KnownFolder/XDG Redirection
+  * [x] Bug 2.2: Cross-Shell Delimiter Bleed & macOS Symlink Divergence
 * **Milestone Acceptance Gates & Release Criteria (`milestone-acceptance-gates`):** `tests/system/test_hermeticity.nu` passes with exit code `0`, confirming `$env.HOME` and `$env.USERPROFILE` point strictly inside `.home/`.
 
 #### 📝 User Story 2.1: Zero-Leak `.home/` Profile Confinement & KnownFolder/XDG Redirection
@@ -119,8 +120,24 @@ By triangulating the live codebase (`06-clauseos-source-bundle.md`), forensic au
 * **So that... (`benefit`):** No dotfiles, caches, or registry entries leak into host user profiles.
 * **Acceptance Criteria (`acceptance-criteria`):**
   * Windows KnownFolders (`AppData\Local`, `AppData\Roaming`) and POSIX XDG anchors (`.local`, `.config`, `.cache`) redirect to `.home/`.
-  * Root `.gitconfig` and `.ssh` are isolated; cross-shell PATH delimiters (`;` vs `:`) and macOS `/private/var` symlinks are normalized.
-  * Closed by commits `90843fca`, `26c0a28b`, `d25d29b8`, `328eb6d6`, `6ddde493`, `a9f80ea0`, `501bafdb`.
+  * Root `.gitconfig` and `.ssh` are isolated inside `.home/`.
+  * Closed by commits `90843fca`, `26c0a28b`, `d25d29b8`, `328eb6d6`, `6ddde493`.
+
+#### 🐛 Bug 2.2: Cross-Shell Delimiter Bleed & macOS Symlink Divergence
+
+* **Template:** `08-bug-report.yml` | **Org Type:** `Bug` | **Parent:** Epic 2.0
+* **Issue Title:** `🐛 Bug: Cross-Shell Delimiter Bleed & macOS Symlink Divergence`
+* **Labels:** `🐛 bug`, `Status: ✅ Done`, `Area: 🧱 Substrate & Boot`, `Target: 🍏 macOS`, `Target: 🐧 Linux`, `Priority: 🔥 High`, `Severity: 💥 Major`, `Size: 🏷️ S`
+* **Affected Canonical Pillar (`pillar`):** `Area: 🧱 Substrate & Boot`
+* **Target Platform (`target-platform`):** `Target: ⚡ Multi-Platform`
+* **Severity (`severity`):** `Severity: 💥 Major`
+* **Describe the bug (`describe-bug`):** POSIX colons (`:`) broke Windows `PATH` parsing when Mise shims were injected cross-shell, and macOS `/var` $\rightarrow$ `/private/var` symlinks caused `test_hermeticity.nu` path equality assertions to fail.
+* **Is this a regression? (`is-regression`):** `No`
+* **Steps to reproduce (`steps-to-reproduce`):**
+  1. Boot `cx.ps1` / `cx.sh` and inspect `$env.PATH` delimiter splitting across Windows and POSIX shells.
+  2. Run `tests/system/test_hermeticity.nu` on macOS where `/var` resolves to `/private/var`.
+* **Expected behavior (`expected-behavior`):** Platform-aware delimiter injection (`;` on Windows, `:` on POSIX), defensive two-pass entry splitting in `env.nu` and `test_hermeticity.nu`, and canonical `path expand` symlink resolution on macOS. Closed by commits `a9f80ea0`, `26d47ba9`, `0ee86088` (Locked in `v0.1.0-milestone.5` `501bafdb`).
+* **Your environment (`environment`):** Windows 11 x64, Ubuntu Linux, macOS Darwin (`v0.1.0-milestone.5`).
 
 ---
 
