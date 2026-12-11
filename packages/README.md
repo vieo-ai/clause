@@ -1,12 +1,14 @@
-# `packages` — Internal Subsystem Modules & Libraries
+# `packages` — Monorepo Core Packages & Language Runtimes
 
-> **Subsystem Role:** Monorepo Internal Package Space
+> **Subsystem Role:** Compiler, BEAM Control Plane & AI Runtime Workspaces
 
-The `packages` directory contains domain-specific libraries, custom Gleam/Python actors, and shared system code utilized across ClauseOS services.
+The `packages` directory houses the core Clause (`.cx`) compiler fork, the Erlang/OTP 29 mission control runtime, and the TIGAH agent runtime.
 
 ---
 
-## Directory Function
+## Target Layout
 
-* **Gleam Background Actors:** Houses type-safe Gleam services running on the BEAM VM for cluster monitoring and automated quorum promotion.
-* **Utility Modules:** Shared helper scripts, custom CLI extensions, and API client bindings.
+* **`packages/clause/` (`cxc`):** Upstream-clean fork of `gleam-lang/gleam` with Monkey-X multi-target emitters (`--target rust`, `--target beam`, `--target client`).
+* **`packages/clause_jet/`:** Erlang/OTP 29 distributed actor runtime and `jet_sap` schema repair engine.
+* **`packages/tigah/`:** TIGAH agent runtime, MCP/A2A routers, and local SLM bindings.
+* **`packages/clause_site/`:** Lustre SSG documentation & Vieo.ai curriculum portal.
