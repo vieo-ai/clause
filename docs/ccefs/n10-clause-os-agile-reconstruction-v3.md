@@ -390,7 +390,7 @@ By triangulating the live codebase (`06-clauseos-source-bundle.md`), forensic au
 * **Architectural Context & Core Principles (`architectural-context`):** Synthesizes `05-source-bundle-audit-report.md`, `n01-scoop-path-audit`, `15-investigation-report-cx-pkg-refactor-clauseos.md`, and `21-github-issues-batch3-defect-remediation-v2.md`.
 * **Child Features & Multi-Repo Scope Breakdown (`scope-breakdown`):**
   * [ ] `DEF-01` (`08-bug-report.yml`): Refactor `env.nu` to consume compiled TOML environment variables
-  * [ ] `DEF-02` (`10-docs-bug.yml`): Restore canonical WSL2/Lima micro-VM specification in `adr_006`
+  * [x] `DEF-02` (`10-docs-bug.yml`): Restore canonical WSL2/Lima micro-VM specification in `adr_006` *(Resolved on disk in `06`)*
   * [ ] `DEF-03` (`09-failing-test.yml`): Re-enable automated CI test execution in `ci.yml`
   * [ ] `DEF-04` (`09-failing-test.yml`): Update `test_stage1.nu` path assertions to probe `MISE_INSTALLS_DIR`
   * [ ] `DEF-05` (`09-failing-test.yml`): Strip literal citation markers from `test_env.nu` and `test_env.sh`
