@@ -1,9 +1,6 @@
 name: 💥 Failing Test / CI Gate
 description: Report failing verification suites (cx test, run_tests.ps1), plugin tests, or CI jobs.
 title: '💥 Failing Test: <Short description>'
-labels:
-- 'Area: 🧪 CI-CD & Tests'
-- 'Status: 📋 Backlog'
 type: Bug
 body:
 - type: markdown

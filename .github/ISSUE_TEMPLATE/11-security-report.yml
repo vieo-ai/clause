@@ -1,10 +1,6 @@
 name: 🛡️ Security Report
 description: Report a sandbox escape, host registry leak, or security vulnerability.
 title: '🛡️ Security: <Short description>'
-labels:
-- 'Area: 🛡️ Security'
-- 'Status: 📋 Backlog'
-- 'Priority: 🌋 Critical'
 type: Bug
 body:
 - type: markdown

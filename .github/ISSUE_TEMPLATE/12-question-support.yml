@@ -1,9 +1,6 @@
 name: ❓ Question or Support Request
 description: Ask questions about ClauseOS architecture, setup, CCEFS curriculum, or troubleshooting.
 title: '❓ Question: <Short description>'
-labels:
-- ❓ question
-- 'Status: 📋 Backlog'
 body:
 - type: markdown
   attributes:

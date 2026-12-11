@@ -32,7 +32,7 @@
 
 ## Affected Subsystems (`Area:` Pillars) & Target Platforms
 
-<!-- Check all that apply — aligned 1:1 with .github/settings.yml labels -->
+<!-- Check all that apply — aligned 1:1 with Organization Area & Target Issue Fields -->
 
 **Subsystems (`Area:`):**
 

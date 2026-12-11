@@ -1,7 +1,6 @@
 name: "🔹 Sub-task"
 description: "The smallest piece of work, breaking tasks into manageable actions or atomic test assertions."
 title: "🔹 Sub-task: <Atomic action description>"
-labels: ["Status: 📋 Backlog"]
 type: Sub-task
 
 body:

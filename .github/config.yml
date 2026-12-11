@@ -43,7 +43,6 @@ todo:
   autoAssign: false
   blobLines: 10
   caseSensitive: false
-  label: 'Status: Backlog'
   reopenClosed: true
 
 # ------------------------------------------------------------------------------
@@ -52,13 +51,7 @@ todo:
 stale:
   daysUntilStale: 45
   daysUntilClose: 14
-  exemptLabels:
-    - 'Priority: Critical'
-    - 'Severity: Blocker'
-    - 'Status: In Progress'
-    - 'Status: Blocked'
-    - 'Area: Docs & Curriculum'
-  staleLabel: 'Status: Backlog'
+  exemptLabels: []
   markComment: >
     This issue or pull request has had no activity for 45 days. If it is still relevant to the active
     ClauseOS (`v0.9.0-dev.x`) runway, please comment with an update or reproduction log; otherwise it will close automatically in 14 days.

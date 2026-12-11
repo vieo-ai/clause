@@ -1,9 +1,6 @@
 name: ✨ Feature Request
 description: Suggest a new subsystem capability, command, or language feature for ClauseOS.
 title: '✨ Feature: <Short description>'
-labels:
-- ✨ enhancement
-- 'Status: 📋 Backlog'
 type: Feature
 body:
 - type: markdown

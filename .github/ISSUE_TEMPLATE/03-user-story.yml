@@ -1,8 +1,6 @@
 name: 📝 User Story
 description: Create a Scrum-style user story with acceptance criteria and deterministic Definition of Done.
 title: '📝 User Story: <Short description>'
-labels:
-- 'Status: 📋 Backlog'
 type: Feature
 assignees: []
 body:

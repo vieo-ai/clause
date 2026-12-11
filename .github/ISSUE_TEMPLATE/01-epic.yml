@@ -1,7 +1,6 @@
 name: "🏛️ Epic"
 description: "A large body of work tied to user or business needs, often spanning multiple sprints or CCEFS Stages."
 title: "🏛️ Epic: <Macro milestone or stage title>"
-labels: ["Status: 📋 Backlog"]
 type: Epic
 
 body:

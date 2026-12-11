@@ -1,7 +1,6 @@
 name: "🧪 Test"
 description: "A test issue or request test enhancements across systems, integration, or CI verification gates."
 title: "🧪 Test: <Test suite name or enhancement scope>"
-labels: ["Area: 🧪 CI-CD & Tests", "Status: 📋 Backlog"]
 type: Test
 
 body:

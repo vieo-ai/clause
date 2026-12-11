@@ -1,9 +1,6 @@
 name: ✨➕ Enhancement Request
 description: Suggest an optimization, refactor, or improvement to an existing ClauseOS feature.
 title: '✨➕ Enhancement: <Short description>'
-labels:
-- ✨ enhancement
-- 'Status: 📋 Backlog'
 type: Feature
 body:
 - type: markdown

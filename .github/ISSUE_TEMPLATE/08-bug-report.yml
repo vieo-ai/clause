@@ -1,9 +1,6 @@
 name: 🐛 Bug Report
 description: Report a runtime defect, hermeticity leak, or broken command to help improve ClauseOS.
 title: '🐛 Bug: <Short description>'
-labels:
-- 🐛 bug
-- 'Status: 📋 Backlog'
 type: Bug
 body:
 - type: markdown

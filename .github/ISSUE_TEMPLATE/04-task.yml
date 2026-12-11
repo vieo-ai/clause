@@ -1,7 +1,6 @@
 name: "📋 Task"
 description: "A specific piece of work, discrete vertical slice, or implementation deliverable."
 title: "📋 Task: <Short description>"
-labels: ["Status: 📋 Backlog"]
 type: Task
 
 body:

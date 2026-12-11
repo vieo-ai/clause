@@ -1,10 +1,6 @@
 name: 📚 Documentation Issue Report
 description: Report specification drift, broken links, or inaccuracies in docs, ADRs, or README.md.
 title: '📚 Docs: <Short description>'
-labels:
-- 📚 documentation
-- 'Area: 📖 Docs & Curriculum'
-- 'Status: 📋 Backlog'
 type: Bug
 body:
 - type: markdown
