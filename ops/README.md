@@ -8,8 +8,8 @@ The `ops` directory houses Pulumi infrastructure-as-code stacks, Nomad job specs
 
 ## Directory Function
 
-* **Cloud Bursting Engine:** Contains Pulumi code (TypeScript/Python) to provision external compute resources across cloud providers.
-* **Local & Remote Cluster Specs:** Manages Nomad job definitions and Consul network topology specs for both local seed node and remote cloud deployments.
+* **Cloud Bursting Engine:** Works alongside `crates/clause-pulumi/` (`catapult`) to provision external compute resources from `.cx` `infra` declarations.
+* **Local & Remote Cluster Specs:** Manages Nomad, Consul, and Vault HCL configurations (`ops/config/`) and Packer golden rootfs templates (`ops/packer/`).
 
 ---
 
@@ -17,8 +17,8 @@ The `ops` directory houses Pulumi infrastructure-as-code stacks, Nomad job specs
 
 ```text
 ops/
-├── consul/     # Service mesh configurations and Raft join rules
-├── nomad/      # Job specs for application workloads & daemons
-├── pulumi/     # Infrastructure stack definitions (AWS, Hetzner, Bare Metal)
-└── vault/      # Cryptographic policies and unseal parameters
+├── config/     # Hermetic Nomad, Consul, and Vault HCL configs bound to .home/
+├── jobs/       # Nomad job specs (raw_exec workers, batch runs, k3s)
+├── packer/     # Packer templates for in-memory golden rootfs images
+└── stacks/     # Pulumi infrastructure stack definitions
 ```
