@@ -55,7 +55,7 @@ Reconciling the BEAM Microkernel topology, the `cJAG` (*Carrier, Jet, Air, Groun
 │   `Open Stage Control / O2K` (Tactile Touch Glass) & `Portable VS Code` (`cx-vscode`)    │
 │ • Single-Channel HITL Operator Gateway (`capcom`) & Live `squawk` Telemetry Wall         │
 ├──────────────────────────────────────────────────────────────────────────────────────────┤
-│ LAYER 5: AUTONOMOUS VIRTUAL ENTERPRISE & COMMERCIAL CARTRIDGES (`.enterprise/` & `.apm/`) │
+│ LAYER 5: AUTONOMOUS VIRTUAL ENTERPRISE & COMMERCIAL CARTRIDGES (`.apm/` & `apm.yml`)     │
 │ • Board (`constitution.toml`), C-Suite (`ceo`/`cto`/`cpo`), & Core Departments           │
 │ • Optional Commercial Vertical Cartridges (`ADR 0007` — HIPAA, FinTech, Legacy ERP)      │
 ├──────────────────────────────────────────────────────────────────────────────────────────┤
@@ -92,7 +92,7 @@ Reconciling the BEAM Microkernel topology, the `cJAG` (*Carrier, Jet, Air, Groun
 
 ### 3.1 Domain Boundary Rule (`ADR 0007` Compliance)
 
-ClauseOS and `cxc` are strictly scoped to **9 canonical carrier, transmedia, systems, and AI pillars**. Generic consumer verticals (e.g., retail/bakery packs) and regulated non-carrier industries (Healthcare/HIPAA, Legal, Retail Finance) are **explicitly excluded** from `cxc`'s core grammar and standard library; where needed, they live strictly as optional commercial `.enterprise/` / `.apm/` cartridges built *on top* of ClauseOS.
+ClauseOS and `cxc` are strictly scoped to **9 canonical carrier, transmedia, systems, and AI pillars**. Generic consumer verticals (e.g., retail/bakery packs) and regulated non-carrier industries (Healthcare/HIPAA, Legal, Retail Finance) are **explicitly excluded** from `cxc`'s core grammar and standard library; where needed, they live strictly as optional commercial `.apm/` cartridges built *on top* of ClauseOS.
 
 ### 3.2 Complete 9-Pillar Lexicon Matrix
 
@@ -353,4 +353,4 @@ pub fn deploy_stack(stack_name: String, graph: InfraGraph) -> Result(StackOutput
 | **Phase 2: Tier 1 Grammar & Static Domain Guards** | Add Tier 1 declarations (`kernel`, `service_provider`, `infra`, `provider`, `agent`, `gateway`, `trunk`, `bridge`, `dialplan`, `bus`, `rack`, `patchbay`, `split`, `stage`, `mcr`, `headend`, `airgap`, `sortie`) and compile-time checks (`split` = 100%, sample-rate parity, `@airgap` egress check) in `clause-core`. | `cargo test --offline` passes parser & static analyzer probes (`compile_ok` / `compile_fail`). |
 | **Phase 3: Monkey-X `Target::Rust` Emitter (`backend/rust.rs`)** | Implement `backend/rust.rs` + `clause-runtime` lowering `bus`/`rack` to `oximedia`/`nih-plug`, `infra` to `crates/clause-pulumi`, `agent` to `Ractor` actors, and `@external(rust, ...)` direct crate calls. | `cxc build --target rust` and `cxc run --target rust` compile and execute a multi-pillar `.cx` module inside `${CLAUSE_CACHE_DIR}/build/rust/`. |
 | **Phase 4: BEAM Backplane & `RinG` Integration (`backend/erlang.rs`)** | Extend `backend/erlang.rs` to lower `agent`, `dialplan`, `service_provider`, `mcr`, and `headend` into OTP `gen_statem` supervision trees wired to `packages/clause_jet` and `tools/ring` DirtyScheduler NIFs. | `cxc run --target beam` boots a supervised OTP node executing live `dialplan` + `studio` + `infra` actors under `cx test`. |
-| **Phase 5: Polyglot Loop & `ADR 0011` Reconciliation** | Wire `scripts/cli/nu/commands/build.nu`, `test.nu`, and `boot.nu` (`packages/clause_jet/build/erlang-shipment/entrypoint.{ps1,sh}`) across `packages/*` and synchronize `docs/adr/adr_011-seax-language-transpiler-agent-directory.md`. | `cx build` and `cx test` execute end-to-end across Windows, Linux, and macOS with 100% hermeticity. |
+| **Phase 5: Polyglot Loop & `ADR 0011` Reconciliation** | Wire `scripts/cli/nu/commands/build.nu`, `test.nu`, and `boot.nu` (`packages/clause_jet/build/erlang-shipment/entrypoint.{ps1,sh}`) across `packages/*` and synchronize `docs/adr/adr_011-clause-language-transpiler-agent-directory.md`. | `cx build` and `cx test` execute end-to-end across Windows, Linux, and macOS with 100% hermeticity. |
