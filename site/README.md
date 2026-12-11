@@ -16,6 +16,6 @@ The `site` directory contains compiled static HTML documentation, build artifact
 ## Usage
 
 ```bash
-# Build documentation into the /clause/site directory
-just docs-build
+# Build documentation into site/ via MkDocs
+mkdocs build
 ```
