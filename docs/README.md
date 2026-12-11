@@ -1,21 +1,13 @@
 # `docs` — System Documentation Source
 
-> **Subsystem Role:** Technical Documentation & Architecture Reference Source
+> **Subsystem Role:** Technical Documentation, ADRs & CCEFS Curriculum SSOT
 
-The `docs` directory contains Markdown source files used to build the official ClauseOS site and developer guides via MkDocs.
+The `docs` directory contains Architecture Decision Records (`adr/`), the Track 1 CCEFS curriculum specifications (`ccefs/`), and repository audit records.
 
 ---
 
 ## Directory Function
 
-* **Architecture Specifications:** Deep dives into profile confinement, the single-driver model, and OS primitive mappings.
-* **CLI Command Reference:** Complete documentation for `clause pkg`, `clause cloud`, and `just` targets.
-* **Deployment Guides:** Step-by-step guides for seed node initialization, Pulumi cloud bursting, and cluster detachment.
-
----
-
-## Key Files
-
-* `index.md`: Main portal page for documentation.
-* `architecture/`: OS primitive mappings and kernel design notes.
-* `guides/`: Quick start and operational execution guides.
+* **Architecture Decision Records (`docs/adr/`):** Canonical ADRs (`adr_001`–`adr_013`) governing `.home/` confinement, toolchain orchestration, `cxc`, `RinG`, and `TIGAH`.
+* **CCEFS Curriculum & Governance (`docs/ccefs/`):** Master specifications (`00`–`24`, `n10`) and research governance records.
+* **Audits (`docs/audits/`):** Forensic defect ledgers and repository verification reports.
