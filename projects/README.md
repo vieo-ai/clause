@@ -8,5 +8,5 @@ The `projects` directory is the default location for user projects, code reposit
 
 ## Directory Function
 
-* **Workspace Isolation:** Ensures all code, git clones, and build artifacts generated during daily work remain fully contained inside `/clause/projects`.
+* **Workspace Isolation:** Ensures all code, git clones, and build artifacts generated during daily work remain fully contained inside `${CLAUSE_PROJECT_ROOT}/projects`.
 * **IDE Root Target:** Serves as the primary workspace folder when launching Portable VS Code from ClauseOS.
