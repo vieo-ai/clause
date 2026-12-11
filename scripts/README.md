@@ -8,8 +8,8 @@ The `scripts` directory contains the executable command routers and Nushell modu
 
 ## Directory Function
 
-* **Command Routing:** Defines structured Nushell commands (e.g., `clause pkg install`, `clause cloud up`) as clean, typed function modules.
-* **Lifecycle Hooks:** Automates Stage 1 hydration, environment synchronization, and cluster orchestration routines.
+* **Command Routing:** Defines structured Nushell commands (e.g., `cx pkg:add`, `cx plugin pull`, `cx test`) as clean, typed function modules.
+* **Bootstrap Installers:** Provisions `pwsh`, `nu`, `mise`, sterilized `scoop`, confined `brew`, and `wsl` strictly inside `.home/`.
 
 ---
 
@@ -17,10 +17,12 @@ The `scripts` directory contains the executable command routers and Nushell modu
 
 ```text
 scripts/
-└── console/
-    └── nu/
-        ├── commands/
-        │   ├── pkg.nu      # Package hydration & driver router
-        │   └── cloud.nu    # Cloud bursting & detachment router
-        └── mod.nu          # Root module entry point
+└── cli/
+    ├── nu/
+    │   ├── commands/       # Subcommands (pkg/, banner.nu, boot_check.nu, bundle.nu, plugin.nu, test.nu)
+    │   ├── config/         # Nushell config.nu & env.nu
+    │   ├── core/           # boot.nu & toml_pin.nu
+    │   └── mod.nu          # Root command router
+    ├── posix/installers/   # POSIX Stage 0/1 installers (installer_*.sh)
+    └── pwsh/installers/    # Windows Stage 0/1 installers (installer_*.ps1)
 ```
