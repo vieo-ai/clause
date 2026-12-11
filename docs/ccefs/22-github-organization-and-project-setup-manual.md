@@ -36,7 +36,7 @@ This document articulates two complete, parallel provisioning paths:
 │                                                                                                  │
 │   ORGANIZATION RUNTIME: `vieo-ai` (or Enterprise Tenant)                                          │
 │   ├── Native Issue Types: Epic ──▶ Feature ──▶ Task / Bug ──▶ Sub-task                           │
-│   └── Organization Custom Fields: Priority, Effort, Target Platform, Area (9 Pillars)            │
+│   └── Organization Issue Fields (linked read-only to Project): Area, Priority, Target, Triage, Effort, Start Date, Target Date │
 │                                           │                                                      │
 │                                           ▼                                                      │
 │   MASTER PROJECT TEMPLATE: `clauseos-scrum-template` (Project v2)                                │
@@ -109,55 +109,12 @@ Synchronization relies on exact lexical parity between Project columns and nativ
 
 ---
 
-### 2.3 Universal Organization Project Custom Fields
+### 2.3 Universal Organization Issue Fields (Linked Read-Only into Master Project)
 
-These fields must be created at the Organization Project level:
+These fields are defined at the **Organization Issue Fields** level (`Organization Settings -> Issue fields`) and linked **read-only** into the master Project (SSW Agile template with two-way native Status sync). Repository `.github/settings.yml` sets `labels: []`, reserving repo labels strictly for project-specific tags not provided by the Organization:
 
-#### Field 1: `Priority` (Single Select)
-
-* **Critical (`b60205`):** Blocks Stage 0/1 boot, violates `.home/` sandboxing, or halts release CI gate.
-* **High (`d93f0b`):** High-impact defect or milestone deliverable for active v0.9.0-dev runway.
-* **Medium (`fbca04`):** Standard feature deliverable or non-blocking defect.
-* **Low (`0e8a16`):** Cosmetic, typo, or non-critical DX refinement.
-
-#### Field 2: `Effort` (Single Select / Sizing)
-
-* **`XS` (1 pt):** Trivial patch, version pin bump, or single-line config fix.
-* **`S` (2 pts):** Focused bug fix, test assertion update, or isolated helper function.
-* **`M` (3 pts):** Self-contained module, new CLI command, or `cx-*` plugin update.
-* **`L` (5 pts):** Cross-platform substrate implementation or core compiler AST pass.
-* **`XL` (8 pts):** Multi-module architectural milestone or full subsystem vertical slice.
-
-#### Field 3: `Area / Subsystem` (Single Select — The 9 Canonical Pillars)
-
-* **`Substrate & Boot` (`6600ff`):** Stage 0 microkernel bootloaders (`cx.bat`/`cx.ps1`/`cx.sh`), `.home/` jail, and `config/env/*.toml` SSOT.
-* **`Compiler (cxc)` (`5319e7`):** Clause (`.cx`) frontend, AST/macros, and multi-target emitters in `packages/clause/`.
-* **`BEAM & Orchestrator` (`7057ff`):** OTP 29 backplane, `packages/clause_jet/`, RinG dirty-scheduler FFI, and HashiStack.
-* **`Infra & MaaS` (`0052cc`):** Native Rust Pulumi IaC, Pixiecore + Packer iPXE MaaS, and `cx vm` micro-VMs.
-* **`TIGAH & AI` (`1d76db`):** Local neural coprocessors (Lemonade, FastFlowLM, InferSSD), `$HF_HOME` hub, 1B–7B SLMs.
-* **`Virtual Enterprise` (`0e8a16`):** Root `apm.yml`, `.apm/` packages, MCP/A2A protocols, and harness projection.
-* **`Transmedia & Telecom` (`884488`):** Zero-alloc audio/video DSP (`oximedia`, `nih-plug`), Kazoo SIP switching, and Membrane playout.
-* **`Plugins & Toolchains` (`006b75`):** First-party Lua Mise adapters (`plugins/cx-*`), sterilized Scoop, and confined Brew.
-* **`CLI & DX` (`f5d0a9`):** Nushell command router (`scripts/cli/nu/`) and Flight Deck UIs (Lustre/Shore/O2K).
-* **`Security & Sandboxing` (`b58e00`):** Zero-leak sandbox hardening, Vault dynamic leases, OS MAC sandboxes (Landlock/Seatbelt).
-* **`CI-CD & Tests` (`f9d0c4`):** Offline verification gates (`cx test`, `run_all.nu`, `run_tests.ps1`) and CI workflows.
-* **`Docs & Curriculum` (`d876e3`):** ADRs (`docs/adr/`), Track 1 CCEFS modules (`docs/ccefs/`), and `vieo.ai` portal.
-
-#### Field 4: `Target Platform` (Single Select)
-
-* **`Windows` (`AEB1C2`):** Windows 10/11 (x64 MSVC), PowerShell 7 Stage 0/1, Patched Scoop, or WSL2.
-* **`Linux` (`AEB1C2`):** Linux (x64/arm64 gnu/musl), POSIX Stage 0, Landlock/Bubblewrap, or bare-metal MaaS.
-* **`macOS` (`AEB1C2`):** macOS (Apple Silicon/Intel), confined Homebrew, Seatbelt, or Lima micro-VMs.
-* **`Hardware / APU` (`AEB1C2`):** Hardware backends (AMD Strix Halo / ROCm, XDNA2 NPU, NVIDIA CUDA, Apple Metal).
-* **`Multi-Platform` (`AEB1C2`):** Universal substrate or language frontend agnostic to host OS.
-
-#### Field 5: `Sprint` (Native Iteration)
-
-* Two-week rolling cycles with automatic iteration cadence.
-
-#### Fields 6 & 7: `Start Date` & `Target Date` (Native Calendar Dates)
-
-* Plotted dynamically on the Release Roadmap view.
+* **`Triage` (Single Select — replaces repo `Severity:` labels):** `Blocker`, `Major`, `Minor`, `Trivial` (plus triage intake state).
+* **`Effort` (Single Select — replaces repo `Size:` labels):** `XS`, `S`, `M`, `L`, `XL`.
 
 ---
 
@@ -169,7 +126,7 @@ These fields must be created at the Organization Project level:
 ├──────────────────────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                                  │
 │   [ LEVEL 1: TASK SPECIFICATION & INGESTION ]                                                    │
-│   • Issue Form / API Payload: Type (Epic, Feature, Task, Bug) + Pillar Area + Target Platform    │
+│   • Issue Form / API Payload: Type (Epic, Feature, Task, Bug) + Pillar Area │
 │   • SSOT Grounding: Deterministic Acceptance Criteria + Binary Verification Gate Requirement     │
 │                                           │                                                      │
 │                                           ▼                                                      │
@@ -194,7 +151,7 @@ These fields must be created at the Organization Project level:
 
 When an engineering organization configures its repositories, project fields, and status state machines to this specification, **GitHub undergoes a qualitative phase change**: it ceases to be a passive bug tracker and becomes a **natural, distributed agile orchestration engine and task dispatch backplane for autonomous AI agents**.
 
-In an autonomous virtual enterprise, managing multi-agent swarms does not require building proprietary job queues, custom Redis brokers, or brittle dashboard middleware. By leveraging GitHub's native issue boards, organization custom fields, and the November 23, 2026 two-way synchronization engine, the entire development lifecycle becomes an autonomous, audited, human-in-the-loop dispatch floor.
+In an autonomous virtual enterprise, managing multi-agent swarms does not require building proprietary job queues, custom Redis brokers, or brittle dashboard middleware. By leveraging GitHub's native issue boards, organization issue fields, and the November 23, 2026 two-way synchronization engine, the entire development lifecycle becomes an autonomous, audited, human-in-the-loop dispatch floor.
 
 ---
 
@@ -203,7 +160,7 @@ In an autonomous virtual enterprise, managing multi-agent swarms does not requir
 Any carrier-grade distributed orchestration system requires five fundamental primitives: a **Task Specification**, a **Priority Queue**, an **Atomic Claim Lock**, a **Dead-Letter Queue (DLQ)**, and a **Verification/Retire Gate**. GitHub natively supplies all five:
 
 1. **Job Specification (Native Issues):**  
-   Issues created as `Task` or `Bug` serve as self-contained work units. They bundle markdown context, reproduction traces, target platform flags, and the explicit Definition of Done.
+   Issues created as `Task` or `Bug` serve as self-contained work units. They bundle markdown context, reproduction traces, and the explicit Definition of Done.
 2. **Priority Queue & Scheduling (Org Project Board):**  
    The Organization Project board acts as the centralized priority queue. Autonomous agents query the queue sorted by `Priority` (`Critical` $\rightarrow$ `High` $\rightarrow$ `Medium` $\rightarrow$ `Low`) and `Effort`, immediately dequeuing the highest-impact tasks committed to the active sprint.
 3. **Atomic Claim Lock & Anti-Collision Engine (Assignee + Status):**  
@@ -321,22 +278,18 @@ Follow these steps sequentially to configure the organization manually in the Gi
 4. Drag `Triage` to the very top of the list so it precedes `Backlog`.
 5. Save changes.
 
-### Step 1.4: Add Organization Custom Fields
+### Step 1.4: Configure Organization Issue Fields
 
-1. In Project Settings $\rightarrow$ **Fields** $\rightarrow$ Click **New field**:
-   * **Field Name:** `Priority` | **Type:** Single select $\rightarrow$ Add: `Critical` (Red), `High` (Orange), `Medium` (Yellow), `Low` (Green).
-2. Click **New field**:
-   * **Field Name:** `Effort` | **Type:** Single select $\rightarrow$ Add: `XS`, `S`, `M`, `L`, `XL`.
-3. Click **New field**:
-   * **Field Name:** `Area` | **Type:** Single select $\rightarrow$ Add the 12 Canonical Pillars detailed in §2.3.
-4. Click **New field**:
-   * **Field Name:** `Target Platform` | **Type:** Single select $\rightarrow$ Add: `Windows`, `Linux`, `macOS`, `Hardware / APU`, `Multi-Platform`.
-5. Click **New field**:
-   * **Field Name:** `Sprint` | **Type:** Iteration $\rightarrow$ Configure 2-week rolling iterations starting on Monday.
-6. Click **New field**:
-   * **Field Name:** `Start Date` | **Type:** Date.
-7. Click **New field**:
-   * **Field Name:** `Target Date` | **Type:** Date.
+These fields are now defined at the **Organization Issue Fields** level (`Organization Settings -> Issue fields`) and linked **read-only** into the master Project (SSW Agile template with two-way native Status sync). Repository `.github/settings.yml` sets `labels: []`, reserving repo labels strictly for project-specific tags not provided by the Organization:
+
+* **`Triage` (Single Select — replaces repo `Severity:` labels):** `Blocker`, `Major`, `Minor`, `Trivial` (plus triage intake state).
+* **`Effort` (Single Select — replaces repo `Size:` labels):** `XS`, `S`, `M`, `L`, `XL`.
+* **`Area` (Single Select — The 9 Canonical Pillars):** Substrate & Boot, Compiler (cxc), BEAM & Orchestrator, Infra & MaaS, TIGAH & AI, Virtual Enterprise, Transmedia & Telecom, Plugins & Toolchains, CLI & DX, Security & Sandboxing, CI-CD & Tests, Docs & Curriculum.
+* **`Priority` (Single Select):** Critical, High, Medium, Low.
+* **`Start Date` (Date):** Native calendar date field.
+* **`Target Date` (Date):** Native calendar date field.
+
+Note: `Target Platform`, `Sprint`, and other legacy fields are no longer part of the organization schema and should be removed from existing configurations.
 
 ### Step 1.5: Build and Save the 5 Master Cockpit Views
 
@@ -348,29 +301,29 @@ Return to the main Project view to establish the 5 pre-configured lenses:
 * **Layout:** Board.
 * **Group by:** `Status`.
 * **Columns Visible:** Show only `Todo`, `In Progress`, `In Review`, and `Done` (Hide `Triage` and `Backlog`).
-* **Filter bar:** Enter `Sprint:@current -Status:Triage -Status:Backlog`.
-* **Card fields visible:** Select `Priority`, `Area`, `Effort`, `Target Platform`, `Assignees`.
+* **Filter bar:** Enter `-Status:Triage -Status:Backlog`.
+* **Card fields visible:** Select `Priority`, `Area`, `Effort`, `Assignees`.
 
 #### View 2: 📋 Backlog & Planning Matrix
 
 * Click `+ New view` $\rightarrow$ Select **Table** $\rightarrow$ Rename to `📋 Backlog & Planning`.
-* **Group by:** `Sprint`.
+* **Group by:** `Status`.
 * **Sort by:** `Priority` (Descending), then `Effort` (Ascending).
-* **Fields visible:** Title, `Status`, `Priority`, `Effort`, `Area`, `Target Platform`, `Target Date`, `Assignees`.
+* **Fields visible:** Title, `Status`, `Priority`, `Effort`, `Area`, `Target Date`, `Assignees`.
 
 #### View 3: 🛡️ Triage & Quarantine Station
 
 * Click `+ New view` $\rightarrow$ Select **Table** $\rightarrow$ Rename to `🛡️ Triage Station`.
 * **Filter bar:** Enter `Status:Triage`.
 * **Sort by:** `Priority` (Descending), then Updated Date (Newest first).
-* **Fields visible:** Title, `Repository`, `Priority`, `Target Platform`, `Area`, Updated Date.
+* **Fields visible:** Title, `Repository`, `Priority`, `Area`, Updated Date.
 
 #### View 4: 🗺️ Master 9-Pillar Matrix
 
 * Click `+ New view` $\rightarrow$ Select **Table** $\rightarrow$ Rename to `🗺️ 9-Pillar Matrix`.
 * **Group by:** `Area`.
 * **Sort by:** `Status` (Ascending).
-* **Fields visible:** Title, `Repository`, `Status`, `Priority`, `Effort`, `Target Platform`, `Assignees`.
+* **Fields visible:** Title, `Repository`, `Status`, `Priority`, `Effort`, `Assignees`.
 
 #### View 5: ⏱️ Release Cadence Roadmap
 
@@ -493,25 +446,7 @@ def main [org_name: string = "vieo-ai"] {
     }'
     let a_res = (gh api graphql -f query=$area_mutation | from json)
 
-    # 6. Add Custom Single-Select Field: Target Platform
-    print "   • Adding field: Target Platform..."
-    let platform_mutation = $'mutation {
-        createProjectV2Field(input: {
-            projectId: "($proj_id)",
-            dataType: SINGLE_SELECT,
-            name: "Target Platform",
-            singleSelectOptions: [
-                { name: "Windows", color: GRAY, description: "Windows 10/11 x64 MSVC" },
-                { name: "Linux", color: GRAY, description: "Linux x64/arm64 gnu/musl" },
-                { name: "macOS", color: GRAY, description: "macOS Apple Silicon/Intel" },
-                { name: "Hardware / APU", color: GRAY, description: "Strix Halo ROCm / NPU" },
-                { name: "Multi-Platform", color: GRAY, description: "Universal agnostic code" }
-            ]
-        }) { projectV2Field { ... on ProjectV2SingleSelectField { id name } } }
-    }'
-    let pl_res = (gh api graphql -f query=$platform_mutation | from json)
-
-    # 7. Add Native Date Fields
+    # 6. Add Native Date Fields
     print "   • Adding field: Start Date & Target Date..."
     let start_date_mutation = $'mutation {
         createProjectV2Field(input: { projectId: "($proj_id)", dataType: DATE, name: "Start Date" }) { projectV2Field { ... on ProjectV2Field { id } } }
