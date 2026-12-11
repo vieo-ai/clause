@@ -19,7 +19,7 @@ PLUGIN = { -- luacheck: ignore
     license = "Apache-2.0",
 
     -- Optional: Plugin homepage
-    homepage = "https://github.com/vieo-ai/mise-fastflowlm",
+    homepage = "https://github.com/vieo-ai/cx-fastflowlm",
 
     -- Optional: Legacy version files this plugin can parse
     -- legacyFilenames = {
