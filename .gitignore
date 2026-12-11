@@ -32,4 +32,4 @@ git-history.csv
 .archive/
 .home/
 
-packages/
+#packages/
