@@ -8,9 +8,9 @@ The `tests` directory houses test suites, boot checks, and isolation verificatio
 
 ## Directory Function
 
-* **Bootloader Testing:** Validates that Stage 0 launchers (`clause.ps1`, `clause.sh`) correctly isolate `$HOME` and `$USERPROFILE`.
+* **Bootloader Testing:** Validates that Stage 0 launchers (`cx.ps1`, `cx.sh`) correctly isolate `$HOME` and `$USERPROFILE`.
 * **Hermeticity Verification:** Asserts that no tool installs, temp files, or configurations escape into host system paths during execution.
-* **CLI & Command Routing Tests:** Ensures Nushell command routers (`scripts/console/nu/commands/*.nu`) and Just tasks execute cleanly.
+* **CLI & Environment Tests:** Ensures `config/env/*.toml` symbol expansion and Nushell command routers (`scripts/cli/nu/`) execute cleanly.
 
 ---
 
@@ -18,7 +18,6 @@ The `tests` directory houses test suites, boot checks, and isolation verificatio
 
 ```text
 tests/
-├── bootloader/     # Tests for clause.ps1 and clause.sh environment confinement
-├── integration/    # System package hydration and Mise driver tests
-└── cloud/          # Mock cloud bursting and detachment verification
+├── env/            # Cross-shell environment invariant tests (run_tests.ps1, test_env.*)
+└── system/         # Automated Stage 0, Stage 1 & hermeticity suites (run_all.nu)
 ```
