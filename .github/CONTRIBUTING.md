@@ -54,7 +54,7 @@ You can invoke tests either **from outside** the workbench via the Stage 0 entry
 ```nushell
 # 1. Run the ClauseOS systems & hermeticity assertion suite (tests/system/run_all.nu)
 clause test
-# (Or from outside the workbench: .\start.bat test  |  ./start.sh test)
+# (Or from outside the workbench: .\cx.bat test  |  ./cx.sh test)
 
 # 2. Run cross-shell environment invariant tests (PowerShell, Nushell, POSIX sh)
 pwsh tests/env/run_tests.ps1
