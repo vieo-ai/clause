@@ -19,7 +19,7 @@ PLUGIN = { -- luacheck: ignore
     license = "apache-2.0",
 
     -- Optional: Plugin homepage
-    homepage = "https://github.com/vieo-ai/mise-unsloth",
+    homepage = "https://github.com/vieo-ai/cx-unsloth",
 
     -- Optional: Legacy version files this plugin can parse
     -- legacyFilenames = {
