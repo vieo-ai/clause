@@ -9,6 +9,8 @@ code = "https://github.com/vieo-ai/cx-vscode.git"
 unsloth = "https://github.com/vieo-ai/cx-unsloth.git"
 comfyui = "https://github.com/vieo-ai/cx-comfyui.git"
 inferssd = "https://github.com/vieo-ai/cx-inferssd.git"
+gitkraken = "https://github.com/vieo-ai/cx-gitkraken.git"
+kepler = "https://github.com/vieo-ai/cx-kepler.git"
 
 [bootstrap.packages]
 # Linux Host C/C++ Build Dependencies (BEAM Compilation Prereqs)
@@ -57,3 +59,5 @@ inferssd = "v0.1.4"
 
 # --- DEVELOPMENT ENVIRONMENT & UTILITIES ---
 code = "1.144.1"
+kepler = "latest"
+gitkraken = "latest"
