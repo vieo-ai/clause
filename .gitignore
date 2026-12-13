@@ -27,6 +27,7 @@ bootstrap.txt
 .env
 .mise.local.toml
 git-history.csv
+lefthook.yml
 
 # User-specific files
 .archive/
