@@ -1,3 +1,16 @@
+[project]
+name        = "ClauseOS"
+slug        = "clause"
+cli         = "cx"
+edition     = "enterprise" # "community" (Clause) | "enterprise" (ClauseOS)
+version     = "0.9.0-dev.2"
+channel     = "dev"        # "dev" | "rc" | "stable"
+steward     = "Vieo"
+org         = "vieo-ai"
+repo        = "https://github.com/vieo-ai/clause"
+license     = "Apache-2.0 OR MIT"
+description = "Bare-metal hermetic operating substrate, Clause (.cx) language, and TIGAH sovereign AI & transmedia orchestration platform."
+
 [bootstrap]
 mise = "2026.10.15"
 nu   = "0.116.1"
