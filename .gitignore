@@ -28,6 +28,7 @@ bootstrap.txt
 .mise.local.toml
 git-history.csv
 lefthook.yml
+.webui_secret_key
 
 # User-specific files
 .archive/
