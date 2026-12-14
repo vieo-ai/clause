@@ -7,6 +7,6 @@
 
 [settings]
 auto_install = false
-experimental = false
+experimental = true
 legacy_version_file = false
 github_attestations = false
