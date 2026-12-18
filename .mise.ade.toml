@@ -1,0 +1,22 @@
+# ==============================================================================
+# CLAUSE OS - ADE, EDITORS & WORKSPACE TOOLS (MISE_ENV=ade)
+# ==============================================================================
+
+[settings]
+experimental = true
+
+[plugins]
+code      = "https://github.com/vieo-ai/cx-vscode.git"
+gitkraken = "https://github.com/vieo-ai/cx-gitkraken.git"
+kepler    = "https://github.com/vieo-ai/cx-kepler.git"
+coder     = "https://github.com/vieo-ai/cx-coder.git"
+
+[tools]
+code      = "1.144.1"
+gitkraken = "latest"
+kepler    = "latest"
+coder     = "latest"
+
+[daemons.coder]
+run = "coder server --address 127.0.0.1:7080"
+ready_http = "http://127.0.0.1:7080/api/v2/buildinfo"
