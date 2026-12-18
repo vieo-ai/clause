@@ -1,5 +1,5 @@
 # ==============================================================================
-# CLAUSE OS - HERMETIC PATHS BASE MANIFEST
+# CLAUSE OS - HERMETIC PATHS BASE MANIFEST (MISE_ENV=paths)
 # ==============================================================================
 
 [env]
