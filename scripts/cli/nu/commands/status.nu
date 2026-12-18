@@ -81,4 +81,11 @@ export def main [] {
         }
     })
     print ($svc_rows | table -e)
+
+    print "\n[3] Mise Daemon Supervisor:"
+    try {
+        ^mise daemons status
+    } catch {
+        print "   (mise daemons unavailable — verify mise >= 2026.12.x and experimental = true)"
+    }
 }
