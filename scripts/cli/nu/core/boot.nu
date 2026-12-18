@@ -18,7 +18,7 @@ def get-jet-entrypoint [] {
 }
 
 # 2. Global CLI Router Function ('clause' command)
-export def --env clause [cmd: string = "", ...args: string] {
+export def --env --wrapped clause [cmd: string = "", ...args: string] {
     let project_root = $env.CLAUSE_PROJECT_ROOT
     let mod_nu = ($project_root | path join "scripts" "cli" "nu" "mod.nu")
     let nu_bin = $nu.current-exe
