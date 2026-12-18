@@ -2,9 +2,6 @@
 # CLAUSE OS - LOCAL AI, WORKFLOWS & AGENT HARNESSES (MISE_ENV=agents)
 # ==============================================================================
 
-[settings]
-experimental = true
-
 [plugins]
 lemonade   = "https://github.com/vieo-ai/cx-lemonade.git"
 fastflowlm = "https://github.com/vieo-ai/cx-fastflowlm.git"
