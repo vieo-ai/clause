@@ -16,7 +16,7 @@ MISE_INSTALLS_DIR           = "${MISE_DATA_DIR}/installs"
 MISE_ENV                    = "paths,bootstrap,sdk,agents,ade,cloud"
 MISE_YES                    = "1"
 MISE_NOT_FOUND_AUTO_INSTALL = "0"
-MISE_EXPERIMENTAL           = "0"
+MISE_EXPERIMENTAL           = "1"
 
 # Fallback space-delimited list of plugin engines verified after Stage 2
 CLAUSE_REQUIRED_ENGINES     = "comfyui lemonade code fastflowlm unsloth"
