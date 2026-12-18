@@ -5,6 +5,9 @@
 [bootstrap.packages]
 "brew:lima" = "latest"
 
+[tools]
+pitchfork = "latest"
+
 [settings]
 auto_install = false
 experimental = true
