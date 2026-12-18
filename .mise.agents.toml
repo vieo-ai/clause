@@ -1,0 +1,58 @@
+# ==============================================================================
+# CLAUSE OS - LOCAL AI, WORKFLOWS & AGENT HARNESSES (MISE_ENV=agents)
+# ==============================================================================
+
+[settings]
+experimental = true
+
+[plugins]
+lemonade   = "https://github.com/vieo-ai/cx-lemonade.git"
+fastflowlm = "https://github.com/vieo-ai/cx-fastflowlm.git"
+unsloth    = "https://github.com/vieo-ai/cx-unsloth.git"
+comfyui    = "https://github.com/vieo-ai/cx-comfyui.git"
+inferssd   = "https://github.com/vieo-ai/cx-inferssd.git"
+open-webui = "https://github.com/vieo-ai/cx-open-webui.git"
+n8n        = "https://github.com/vieo-ai/cx-n8n.git"
+qdrant     = "https://github.com/vieo-ai/cx-qdrant.git"
+
+[tools]
+# --- LOCAL INFERENCE, FINE-TUNING & DIFFUSION ---
+lemonade   = "2026.44.1"
+fastflowlm = "1.0.9"
+inferssd   = "v0.1.4"
+unsloth    = "2026.10.9"
+comfyui    = "v0.43.0"
+
+# --- LOCAL AI UI, AUTOMATION & VECTOR SEARCH ---
+open-webui = "latest"
+n8n        = "latest"
+qdrant     = "latest"
+
+# --- VIRTUAL ENTERPRISE & AGENT HARNESSES ---
+apm                            = "v0.33.0"
+"npm:@gitkraken/gk"            = "latest"
+"npm:@opencode/cli"            = "latest"
+"npm:@openai/codex"            = "latest"
+"npm:@anthropic-ai/claude-code" = "latest"
+
+# --- DECLARATIVE LOCAL AI DAEMONS (mise daemons / pitchfork) ---
+[daemons.lemonade]
+run = "lemonade-server serve --port 13305 --host 127.0.0.1"
+ready_http = "http://127.0.0.1:13305/v1/models"
+
+[daemons.inferssd]
+run = "inferssd serve --port 13306 --host 127.0.0.1"
+ready_http = "http://127.0.0.1:13306/v1/models"
+
+[daemons.open-webui]
+depends = ["lemonade", "inferssd"]
+run = "open-webui serve --host 127.0.0.1 --port 8080"
+ready_http = "http://127.0.0.1:8080"
+
+[daemons.n8n]
+run = "n8n start"
+ready_http = "http://127.0.0.1:5678/healthz"
+
+[daemons.qdrant]
+run = "qdrant"
+ready_http = "http://127.0.0.1:6333/readyz"
