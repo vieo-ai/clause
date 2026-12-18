@@ -19,7 +19,7 @@ def resolve-command-script [commands_dir: string, cmd: string, ext: string] {
     ($commands_dir | path join $"($flat_rel).($ext)")
 }
 
-def main [cmd?: string, ...args: string] {
+def --wrapped main [cmd?: string, ...args: string] {
     if ($cmd | is-empty) or ($cmd == "list") or ($cmd == "--help") or ($cmd == "-h") {
         show-help
         return
