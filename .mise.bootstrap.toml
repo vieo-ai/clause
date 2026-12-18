@@ -1,0 +1,41 @@
+# ==============================================================================
+# CLAUSE OS - HOST BUILD TOOLCHAINS & OS DEPENDENCIES (MISE_ENV=bootstrap)
+# ==============================================================================
+
+[bootstrap.packages]
+# Linux Host C/C++ Build Dependencies (BEAM / Native Compilation Prereqs)
+"apt:build-essential" = "latest"
+"apt:gcc"             = "latest"
+"apt:g++"             = "latest"
+"apt:make"            = "latest"
+"apt:autoconf"        = "latest"
+"apt:m4"              = "latest"
+"apt:libncurses-dev"  = "latest"
+"apt:libssl-dev"      = "latest"
+
+"dnf:gcc"             = "latest"
+"dnf:gcc-c++"         = "latest"
+"dnf:make"            = "latest"
+"dnf:autoconf"        = "latest"
+"dnf:m4"              = "latest"
+"dnf:ncurses-devel"   = "latest"
+"dnf:openssl-devel"   = "latest"
+
+"pacman:base-devel"   = "latest"
+"pacman:gcc"          = "latest"
+"pacman:make"         = "latest"
+"pacman:autoconf"     = "latest"
+"pacman:m4"           = "latest"
+"pacman:ncurses"      = "latest"
+"pacman:openssl"      = "latest"
+
+# macOS / Windows Confined Build Utilities
+"brew:cmake"          = "latest"
+"brew:ninja"          = "latest"
+"brew:pkg-config"     = "latest"
+"brew:lima"           = "latest"
+"scoop:cmake"         = "latest"
+"scoop:ninja"         = "latest"
+
+[tools]
+uv = "0.13.6"
