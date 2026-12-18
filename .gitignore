@@ -1,37 +1,51 @@
-# Ignore runtime binaries
-*.exe
+# ==============================================================================
+# 1. Hermetic Substrate & Root-Level Redirect Guards
+# ==============================================================================
+.home/
+.ground/
+.archive/
+
+# Belt-and-suspenders guards if a tool writes to repo root outside .home/
 .cache/
 .config/
 .local/
 .ssh/
 .pulumi/
-.ground/
-keys
-
-
-# Ignore userhome redirects to clause root
 AppData/
 Microsoft/
-*.tmp
 
-# Ignore NuShell runtime files
-.config/nushell/history.txt
+# ==============================================================================
+# 2. Generated Boot, Shell & Toolchain State
+# ==============================================================================
 scripts/cli/nu/config/mise.nu
+.config/nushell/history.txt
+.mise.local.toml
+bootstrap.txt
+lefthook.yml
 
-# Os Specific Files
+# ==============================================================================
+# 3. Secrets, Identity & Local Environment
+# ==============================================================================
+.env
+.webui_secret_key
+keys
+
+# ==============================================================================
+# 4. Build Artifacts, Exports & Temp Files
+# ==============================================================================
+*.exe
+*.tmp
+git-history.csv
+
+# ==============================================================================
+# 5. OS & Shell Artifacts
+# ==============================================================================
+.DS_Store
 Thumbs.db
 Desktop.ini
-.DS_Store
 .lesshst
-bootstrap.txt
-.env
-.mise.local.toml
-git-history.csv
-lefthook.yml
-.webui_secret_key
 
-# User-specific files
-.archive/
-.home/
-
+# ==============================================================================
+# 6. Staged / Future Workspaces
+# ==============================================================================
 #packages/
