@@ -2,9 +2,6 @@
 # CLAUSE OS - ADE, EDITORS & WORKSPACE TOOLS (MISE_ENV=ade)
 # ==============================================================================
 
-[settings]
-experimental = true
-
 [plugins]
 code      = "https://github.com/vieo-ai/cx-vscode.git"
 gitkraken = "https://github.com/vieo-ai/cx-gitkraken.git"
