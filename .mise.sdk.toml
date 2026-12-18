@@ -1,21 +1,18 @@
 # ==============================================================================
-# CLAUSE OS - POLYGLOT LANGUAGE SDKS & RUNTIMES (MISE_ENV=sdk)
+# CLAUSE OS - LANGUAGE RUNTIMES, COMPILERS & PACKAGE MANAGERS (MISE_ENV=sdk)
 # ==============================================================================
 
 [tools]
-# --- CORE BEAM ECOSYSTEM ---
+# --- CORE LANGUAGE RUNTIMES & COMPILERS (BEAM ECOSYSTEM) ---
 erlang = "29.1.2"
 elixir = "1.20.4-otp-29"
 gleam  = "1.19.2"
 rebar  = "3.27.3"
 
-# --- PACKAGE & RUNTIME MANAGEMENT ---
-uv = "0.13.6"
+# --- REQUIRED LANGUAGE RUNTIMES & COMPILERS (OTHER ECOSYSTEMS) ---
+node   = "24.1.0"
+python = "3.12.9"
 
-# --- ADDITIONAL LANGUAGES (ENABLE AS NEEDED) ---
-# rust   = "latest"
-# go     = "latest"
-# python = "3.12"
-# node   = "lts"
-# bun    = "latest"
-# zig    = "latest"
+# --- PACKAGE & RUNTIME MANAGEMENT ---
+pnpm   = "12.4.2"
+uv     = "0.13.6"
