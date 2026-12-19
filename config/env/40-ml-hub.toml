@@ -6,7 +6,8 @@
 # ==============================================================================
 
 [env]
-HF_HOME                      = "${CLAUSE_CACHE_DIR}/huggingface"
+CLAUSE_MODELS_DIR            = "${CLAUSE_PROJECT_ROOT}/../models"
+HF_HOME                      = "${CLAUSE_MODELS_DIR}/huggingface"
 HF_HUB_CACHE                 = "${HF_HOME}/hub"
 HF_ASSETS_CACHE              = "${HF_HOME}/assets"
 HF_HUB_DISABLE_TELEMETRY     = "1"
