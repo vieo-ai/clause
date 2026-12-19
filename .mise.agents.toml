@@ -33,10 +33,6 @@ apm                            = "v0.33.0"
 run = "lemond {{env.CLAUSE_CACHE_DIR}}/lemonade {{env.CLAUSE_PROJECT_ROOT}}/config/inference --host 127.0.0.1 --port 13305 --no-broadcast"
 ready_http = "http://127.0.0.1:13305/api/v1/health"
 
-[daemons.inferssd]
-run = "inferssd serve --port 13306 --host 127.0.0.1"
-ready_http = "http://127.0.0.1:13306/v1/models"
-
 [daemons.open-webui]
 depends = ["lemonade"]
 run = "open-webui serve --host 127.0.0.1 --port 8080"
