@@ -31,6 +31,7 @@ export def main [] {
     let tools = [
         { name: "mise",       bin: "mise" }
         { name: "nu",         bin: "nu" }
+        { name: "pitchfork",  bin: "pitchfork" }
         { name: "uv",         bin: "uv" }
         { name: "lemonade",   bin: "lemonade" }
         { name: "fastflowlm", bin: "flm" }
