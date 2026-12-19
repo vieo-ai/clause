@@ -22,6 +22,7 @@ scripts/cli/nu/config/mise.nu
 .mise.local.toml
 bootstrap.txt
 lefthook.yml
+.qdrant-initialized
 
 # ==============================================================================
 # 3. Secrets, Identity & Local Environment
