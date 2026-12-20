@@ -22,3 +22,44 @@ boundary = "0.21.3"
 "aqua:prometheus/prometheus" = "3.17.0"
 "github:coredns/coredns" = "1.15.0"
 "github:nats-io/nats-server" = "2.15.4"
+
+# --- HASHISTACK CONTROL PLANE (1-NODE BARE-METAL FABRIC) ---
+
+[daemons.consul]
+run = "consul agent -dev -bind=127.0.0.1 -client=127.0.0.1 -node=clause-local"
+ready_http = "http://127.0.0.1:8500/v1/status/leader"
+
+[daemons.vault]
+run = "vault server -dev -dev-listen-address=127.0.0.1:8200"
+ready_http = "http://127.0.0.1:8200/v1/sys/health"
+
+[daemons.nomad]
+depends = ["consul", "vault"]
+run = "nomad agent -dev -bind=127.0.0.1"
+ready_http = "http://127.0.0.1:4646/v1/status/leader"
+
+[daemons.boundary]
+run = "boundary dev -api-listen-address=127.0.0.1:9200 -cluster-listen-address=127.0.0.1:9201 -proxy-listen-address=127.0.0.1:9202"
+ready_http = "http://127.0.0.1:9200/v1/auth-methods"
+auto_start = false
+
+# --- EDGE PROXY, DNS, PUB/SUB & OBSERVABILITY (aqua: binaries) ---
+
+[daemons.caddy]
+run = "caddy run --config ops/config/Caddyfile --adapter caddyfile"
+ready_http = "http://127.0.0.1:2019/config/"
+auto_start = false
+
+[daemons.coredns]
+run = "coredns -conf ops/config/Corefile"
+ready_cmd = "true"
+auto_start = false
+
+[daemons.nats]
+run = "nats-server -a 127.0.0.1 -p 4222 -m 8222 -js -sd .home/.local/share/nats"
+ready_http = "http://127.0.0.1:8222/healthz"
+
+[daemons.prometheus]
+run = "prometheus --config.file=ops/config/prometheus.yml --web.listen-address=127.0.0.1:9090 --storage.tsdb.path=.home/.local/share/prometheus"
+ready_http = "http://127.0.0.1:9090/-/ready"
+auto_start = false
