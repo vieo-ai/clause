@@ -7,7 +7,7 @@
 
 [tools]
 # --- INFRASTRUCTURE AS CODE & PLATFORM ENGINEERING ---
-pulumi = "3.272.0"
+pulumi = "3.281.0"
 packer = "1.16.2"
 
 # --- CLOUD CONTROL PLANE & WORKLOAD RUNTIME (HASHICORP STACK) ---
