@@ -12,7 +12,7 @@ coder     = "https://github.com/vieo-ai/cx-coder.git"
 code      = "1.151.1"
 gitkraken = "12.8.0"
 kepler    = "latest"
-coder     = "latest"
+coder     = "2.40.2"
 
 [daemons.coder]
 run = "coder server --address 127.0.0.1:7080"
