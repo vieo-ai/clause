@@ -23,6 +23,7 @@ scripts/cli/nu/config/mise.nu
 bootstrap.txt
 lefthook.yml
 .qdrant-initialized
+erl_crash.dump
 
 # ==============================================================================
 # 3. Secrets, Identity & Local Environment
