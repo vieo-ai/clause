@@ -13,7 +13,7 @@ def check_url [url: string, --expect-status: int = 200] {
             $"FAIL \(HTTP ($code)\)"
         }
     } catch { |err|
-        let msg = ($err.msg? | default "" | str downcase)
+        let msg = ($err.msg? | default "" | str lowercase)
         if ($msg | str contains "timed out") or ($msg | str contains "timeout") {
             "TIMEOUT"
         } else {
