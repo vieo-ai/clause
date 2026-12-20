@@ -45,3 +45,20 @@ ready_http = "http://127.0.0.1:5678/healthz"
 [daemons.qdrant]
 run = "qdrant"
 ready_http = "http://127.0.0.1:6333/readyz"
+
+# --- MEDIA & NPU INFERENCE / FINE-TUNING ---
+
+[daemons.comfyui]
+run = "comfyui --listen 127.0.0.1 --port 8188"
+ready_http = "http://127.0.0.1:8188/system_stats"
+auto_start = false
+
+[daemons.fastflowlm]
+run = "flm serve --host 127.0.0.1 --port 13307"
+ready_http = "http://127.0.0.1:13307/v1/models"
+auto_start = false
+
+[daemons.unsloth]
+run = "unsloth serve --host 127.0.0.1 --port 8888"
+ready_http = "http://127.0.0.1:8888/health"
+auto_start = false
