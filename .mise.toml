@@ -3,7 +3,7 @@
 # ==============================================================================
 
 [tools]
-pitchfork = "latest"
+pitchfork = "2.39.0"
 
 [settings]
 auto_install = false
