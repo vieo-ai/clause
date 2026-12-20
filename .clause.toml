@@ -2,7 +2,7 @@
 name        = "ClauseOS"
 slug        = "clause"
 cli         = "cx"
-edition     = "enterprise" # "community" (Clause) | "enterprise" (ClauseOS)
+edition     = "community" # "community" (Clause) | "enterprise" (ClauseOS)
 version     = "0.9.0-dev.2"
 channel     = "dev"        # "dev" | "rc" | "stable"
 steward     = "Vieo"
