@@ -10,7 +10,7 @@ coder     = "https://github.com/vieo-ai/cx-coder.git"
 
 [tools]
 code      = "1.151.1"
-gitkraken = "latest"
+gitkraken = "12.8.0"
 kepler    = "latest"
 coder     = "latest"
 
