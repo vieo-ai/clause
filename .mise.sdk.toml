@@ -15,4 +15,4 @@ python = "3.12.9"
 
 # --- PACKAGE & RUNTIME MANAGEMENT ---
 pnpm   = "12.4.2"
-uv     = "0.13.6"
+uv     = "0.13.17"
