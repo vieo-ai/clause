@@ -18,7 +18,7 @@ boundary = "0.21.3"
 
 # --- NETWORK SERVICES ---
 
-"aqua:caddyserver/caddy" = "latest"
+"aqua:caddyserver/caddy" = "2.11.9"
 "aqua:prometheus/prometheus" = "latest"
 "github:coredns/coredns" = "latest"
 "github:nats-io/nats-server" = "latest"
