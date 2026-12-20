@@ -22,7 +22,7 @@ comfyui    = "v0.49.3"
 
 # --- LOCAL AI UI, AUTOMATION & VECTOR SEARCH ---
 open-webui = "0.14.3"
-n8n        = "latest"
+n8n        = "3.6.8"
 qdrant     = "latest"
 
 # --- VIRTUAL ENTERPRISE & AGENT HARNESSES ---
