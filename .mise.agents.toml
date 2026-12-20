@@ -14,7 +14,7 @@ qdrant     = "https://github.com/vieo-ai/cx-qdrant.git"
 
 [tools]
 # --- LOCAL INFERENCE, FINE-TUNING & DIFFUSION ---
-lemonade   = "2026.44.1"
+lemonade   = "2026.51.5"
 fastflowlm = "1.0.9"
 inferssd   = "v0.1.4"
 unsloth    = "2026.10.9"
