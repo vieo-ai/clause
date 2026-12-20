@@ -16,3 +16,8 @@ python = "3.12.9"
 # --- PACKAGE & RUNTIME MANAGEMENT ---
 pnpm   = "12.4.2"
 uv     = "0.13.17"
+
+[daemons.beam]
+run = "erl -sname clause_core@127.0.0.1 -kernel inet_dist_listen_min 10000 -kernel inet_dist_listen_max 10100 -noinput"
+ready_cmd = "epmd -names | grep -q clause_core"
+auto_start = false
