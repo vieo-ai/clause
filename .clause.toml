@@ -13,7 +13,7 @@ description = "Bare-metal hermetic operating substrate, Clause (.cx) language, a
 
 [bootstrap]
 mise = "2026.12.12"
-nu   = "0.116.1"
+nu   = "0.117.0"
 scoop = "0.6.0"
 brew = "main"
 wsl = "3.0.5"
