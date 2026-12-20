@@ -18,6 +18,10 @@ MISE_YES                    = "1"
 MISE_NOT_FOUND_AUTO_INSTALL = "0"
 MISE_EXPERIMENTAL           = "1"
 
+PITCHFORK_CONFIG_DIR        = "${CLAUSE_CONFIG_DIR}/pitchfork"
+PITCHFORK_STATE_DIR         = "${CLAUSE_STATE_DIR}/pitchfork"
+PITCHFORK_LOGS_DIR          = "${CLAUSE_LOGS_DIR}/pitchfork"
+
 # Fallback space-delimited list of plugin engines verified after Stage 2
 CLAUSE_REQUIRED_ENGINES     = "comfyui lemonade code fastflowlm unsloth"
 
