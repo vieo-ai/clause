@@ -10,7 +10,7 @@ gleam  = "1.19.2"
 rebar  = "3.28.1"
 
 # --- REQUIRED LANGUAGE RUNTIMES & COMPILERS (OTHER ECOSYSTEMS) ---
-node   = "24.1.0"
+node   = "26.15.1"
 python = "3.12.9"
 
 # --- PACKAGE & RUNTIME MANAGEMENT ---
