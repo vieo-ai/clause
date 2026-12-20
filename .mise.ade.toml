@@ -9,7 +9,7 @@ kepler    = "https://github.com/vieo-ai/cx-kepler.git"
 coder     = "https://github.com/vieo-ai/cx-coder.git"
 
 [tools]
-code      = "1.144.1"
+code      = "1.151.1"
 gitkraken = "latest"
 kepler    = "latest"
 coder     = "latest"
