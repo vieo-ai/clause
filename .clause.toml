@@ -12,7 +12,7 @@ license     = "Apache-2.0 OR MIT"
 description = "Bare-metal hermetic operating substrate, Clause (.cx) language, and TIGAH sovereign AI & transmedia orchestration platform."
 
 [bootstrap]
-mise = "2026.12.7"
+mise = "2026.12.12"
 nu   = "0.116.1"
 scoop = "0.6.0"
 brew = "main"
