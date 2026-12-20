@@ -18,7 +18,7 @@ lemonade   = "2026.51.5"
 fastflowlm = "1.0.16"
 inferssd   = "261218.696"
 unsloth    = "2026.12.13"
-comfyui    = "v0.43.0"
+comfyui    = "v0.49.3"
 
 # --- LOCAL AI UI, AUTOMATION & VECTOR SEARCH ---
 open-webui = "latest"
