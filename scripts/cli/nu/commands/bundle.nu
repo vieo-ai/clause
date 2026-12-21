@@ -1,28 +1,36 @@
 # scripts/cli/nu/commands/bundle.nu
-# ClauseOS Source Bundle & PDF Exporter (`cx bundle [--out <path>] [--pdf]`)
-# Packs all git-tracked source files, ADRs, TOML configs, and scripts into a single
-# Markdown document with syntax-highlighted code blocks ready for PDF printing.
+# ClauseOS Source Bundle & Git History Exporter (`cx bundle [--out <path>] [--pdf]`)
+# Packs all git-tracked source files, ADRs, TOML configs, and scripts into
+# .ground/hermetics/06-clauseos-source-bundle.md and dumps git history into
+# .ground/hermetics/11-git-history.csv.
 
 export def main [
-    --out (-o): string = ""          # Output Markdown path (defaults to .home/.cache/exports/clauseos-source-bundle.md)
+    --out (-o): string = ""          # Output Markdown path (defaults to .ground/hermetics/06-clauseos-source-bundle.md)
+    --git-out: string = ""           # Output CSV path (defaults to <out_dir>/11-git-history.csv)
     --pdf                            # Also attempt direct PDF conversion via pandoc/typst/weasyprint
     --include-docs                   # Include docs/ markdown files alongside source code (default: true)
 ] {
     let root = ($env.CLAUSE_PROJECT_ROOT? | default (pwd))
-    let cache_dir = ($env.CLAUSE_CACHE_DIR? | default ($root | path join ".home" ".cache"))
-    let export_dir = ($cache_dir | path join "exports")
-    mkdir $export_dir
+    let default_export_dir = ($root | path join ".ground" "hermetics")
 
-    let out_md = if ($out | is-not-empty) {
-        $out
+    let out_md = if ($out | is-not-empty) {$out
     } else {
-        $export_dir | path join "clauseos-source-bundle.md"
+        $default_export_dir | path join "06-clauseos-source-bundle.md"
+    }
+
+    let out_dir = ($out_md | path dirname)
+    mkdir $out_dir
+
+    let out_csv = if ($git_out | is-not-empty) {$git_out
+    } else {
+        $out_dir | path join "11-git-history.csv"
     }
 
     print $"(ansi cyan)[ClauseOS Bundle](ansi reset) Scanning tracked repository files in ($root)..."
 
     # Collect git-tracked files cleanly (falls back to glob if not a git checkout)
-    let tracked_files = if (($root | path join ".git") | path exists) {
+    let is_git_repo = (($root | path join ".git") | path exists)
+    let tracked_files = if $is_git_repo {
         cd $root
         (^git ls-files | lines | where {|f| ($f | str trim) != "" })
     } else {
@@ -99,6 +107,34 @@ export def main [
     let final_md = ($sections | str join "\n")
     $final_md | save -f $out_md
     print $"(ansi green)[ClauseOS Bundle](ansi reset) Wrote ($file_count) files -> ($out_md)"
+
+    # Export Git History CSV into the same directory
+    if $is_git_repo {
+        cd $root
+        let sep = "\u{1f}"
+        let git_rows = (
+            ^git log $"--pretty=format:%h($sep)%an($sep)%ai($sep)%s"
+            | lines
+            | where {|line| ($line | str trim) != "" }
+            | each {|line|
+                let parts = ($line | split row $sep)
+                if ($parts | length) >= 4 {
+                    let hash = ($parts | get 0 | str replace -a '"' '""')
+                    let author = ($parts | get 1 | str replace -a '"' '""')
+                    let date = ($parts | get 2 | str replace -a '"' '""')
+                    let msg = ($parts | skip 3 | str join $sep | str replace -a '"' '""')
+                    $"\"($hash)\",\"($author)\",\"($date)\",\"($msg)\""
+                } else {
+                    ""
+                }
+            }
+            | where {|row| $row != "" }
+        )
+        ($git_rows | str join "\n") | save -f $out_csv
+        print $"(ansi green)[ClauseOS Bundle](ansi reset) Wrote (($git_rows | length)) commits -> ($out_csv)"
+    } else {
+        print $"(ansi yellow)[ClauseOS Bundle](ansi reset) No .git directory found; skipped ($out_csv)."
+    }
 
     if $pdf {
         let out_pdf = ($out_md | str replace -r '\.md$' '.pdf')
