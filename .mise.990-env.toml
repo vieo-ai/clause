@@ -1,0 +1,12 @@
+# ==============================================================================
+# CLAUSE OS - USER & WORKSPACE ENVIRONMENT OVERLAY (MISE_ENV=env)
+# ==============================================================================
+# Low-friction drop-in for custom environment variables without modifying
+# config/env/*.toml or authoring a Lua plugin.
+#
+# Guardrail: Do NOT override Stage 0 hermetic anchors:
+#   CLAUSE_HOME, CLAUSE_DATA_DIR, CLAUSE_BIN_DIR, HOME, USERPROFILE
+
+[env]
+# MY_CUSTOM_API_URL = "http://127.0.0.1:8080"
+# MY_FEATURE_FLAG   = "true"
