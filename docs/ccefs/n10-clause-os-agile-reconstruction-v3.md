@@ -1,6 +1,6 @@
 # ClauseOS Agile Reconstruction & Backlog Specification (Form-Compliant v3)
 
-**Artifact Designation:** `docs/ccefs/n10-clause-os-agile-reconstruction-v3.md`  
+**Artifact Designation:** `docs/ccefs/n10-clause-os-agile-reconstruction-v3.md` *(Reconciled `2026-12-21` against `06` & `11` through `b63d231`)*  
 **Classification:** Track 1 CCEFS Ground-Truth Sprint, Milestone, Epic, Story & Task Registry  
 **Governance Hierarchy:** Supreme Single Source of Truth (SSOT) Protocol (`06` $\rightarrow$ `05` $\rightarrow$ `00`–`04` $\rightarrow$ `a`–`t`)  
 **Validation Status:** **100% Verified** against `.github/ISSUE_TEMPLATE/01–12*.yml` and `.github/settings.yml` (`settings-v3.yml`)
@@ -388,18 +388,38 @@ By triangulating the live codebase (`06-clauseos-source-bundle.md`), forensic au
 * **CCEFS Curriculum Stage Alignment (`ccefs-stage`):** `Stage 0: Sealing the Hermetic Bare-Metal Userland (.home/ Substrate)`
 * **Primary Operational Department / Pillar (`primary-pillar`):** `Area: 🧱 Substrate & Boot`
 * **Architectural Context & Core Principles (`architectural-context`):** Synthesizes `05-source-bundle-audit-report.md`, `n01-scoop-path-audit`, `15-investigation-report-cx-pkg-refactor-clauseos.md`, and `21-github-issues-batch3-defect-remediation-v2.md`.
-* **Child Features & Multi-Repo Scope Breakdown (`scope-breakdown`):**
-  * [ ] `DEF-01` (`08-bug-report.yml`): Refactor `env.nu` to consume compiled TOML environment variables
-  * [x] `DEF-02` (`10-docs-bug.yml`): Restore canonical WSL2/Lima micro-VM specification in `adr_006` *(Resolved on disk in `06`)*
-  * [ ] `DEF-03` (`09-failing-test.yml`): Re-enable automated CI test execution in `ci.yml`
-  * [ ] `DEF-04` (`09-failing-test.yml`): Update `test_stage1.nu` path assertions to probe `MISE_INSTALLS_DIR`
-  * [ ] `DEF-05` (`09-failing-test.yml`): Strip literal citation markers from `test_env.nu` and `test_env.sh`
-  * [ ] `DEF-06` (`08-bug-report.yml`): Add `_CALLER_CLAUSE_STATUS` recursion guard to `cx.sh`
-  * [ ] `DEF-07` (`06-enhancement-request.yml`): Generate `extra_model_paths.yaml` in ComfyUI hook
-  * [ ] `DEF-08` (`08-bug-report.yml`): Export `SCOOP_SHIMS` and inject into session `PATH` in `cx.ps1`
-  * [ ] `DEF-09` (`08-bug-report.yml`): Fix broken delegation to `pkg:scoop` and `pkg:brew` in `commands/pkg/add.nu`
-  * [ ] `DEF-10` (`08-bug-report.yml`): Ingest manifest `'bin'` property in `commands/pkg/scoop.nu`
-  * [ ] `DEF-11` (`06-enhancement-request.yml`): Add backward-compatible alias redirects in `mod.nu`
-  * [ ] `DEF-12` (`08-bug-report.yml`): Fix non-existent Scoop probe path in `commands/boot_check.nu`
-  * [x] `GITHUB-01`–`GITHUB-03`: Remediated in Studio governance artifacts (`PULL_REQUEST_TEMPLATE.md`, `11-security-report.yml`, `settings-v3.yml`).
+* **Child Features & Multi-Repo Scope Breakdown (`scope-breakdown` — Validated against `06` & `11` on `2026-12-21`):**
+  * [ ] `DEF-01` (`08-bug-report.yml`): Refactor `env.nu` to consume compiled TOML environment variables *(Still open in `06`)*
+  * [x] `DEF-02` (`10-docs-bug.yml`): Restore canonical WSL2/Lima micro-VM specification in `adr_006` *(Closed in `06` / `11` via `e43ceb5` & `6279fad`)*
+  * [ ] `DEF-03` (`09-failing-test.yml`): Re-enable automated CI test execution in `ci.yml` *(Still commented out in `06`)*
+  * [ ] `DEF-04` (`09-failing-test.yml`): Update `test_stage1.nu` path assertions to probe `MISE_INSTALLS_DIR` *(Still probes `$CLAUSE_APPS_DIR` in `06`)*
+  * [ ] `DEF-05` (`09-failing-test.yml`): Strip literal citation markers from `test_env.nu` and `test_env.sh` *(Still unpatched in `06`; `run_tests.nu`/`run_test.sh` 0 bytes)*
+  * [ ] `DEF-06` (`08-bug-report.yml`): Add `_CALLER_CLAUSE_STATUS` recursion guard to `cx.sh` *(Still open in `06`; untouched since `b032371`)*
+  * [ ] `DEF-07` (`06-enhancement-request.yml`): Generate `extra_model_paths.yaml` in ComfyUI hook *(Moved out of `os/` to standalone `vieo-ai/cx-comfyui` after `8ce9bb9`–`67d2ae5`)*
+  * [ ] `DEF-08` (`08-bug-report.yml`): Export `SCOOP_SHIMS` and inject into session `PATH` in `cx.ps1` *(Still open in `06`)*
+  * [ ] `DEF-09` (`08-bug-report.yml`): Fix broken delegation to `pkg:scoop` and `pkg:brew` in `commands/pkg/add.nu` *(Still open in `06`)*
+  * [ ] `DEF-10` (`08-bug-report.yml`): Ingest manifest `'bin'` property in `commands/pkg/scoop.nu` *(Still open in `06`)*
+  * [ ] `DEF-11` (`06-enhancement-request.yml`): Add backward-compatible alias redirects in `mod.nu` *(Still open in `06`)*
+  * [ ] `DEF-12` (`08-bug-report.yml`): Fix non-existent Scoop probe path in `commands/boot_check.nu` *(Still open in `06`)*
+  * [x] `GITHUB-01`–`GITHUB-03`: Closed on disk in `06` & `11` (`71d3a80`, `1962659`, `.github/settings.yml` `labels: []`).
+
+### 🏛️ Epic 10.0: 6-Layer `MISE_ENV` Overlays, `pitchfork` Supervisor & Bring-Up Issues (Dec 11–21, 2026)
+
+* **Template:** `10-epic.yml` | **Org Type:** `Epic` | **Status:** `Status: 🏗️ In Progress`
+* **Architectural Context (`11-git-history` `67d2ae5` → `b63d231` & `ClauseOS Agent Bootstrap`):**
+  * [x] Bumped `.clause.toml` to `version = "0.9.0-dev.3"` and `edition = "community"` (`3dec477`–`cce8e2e`).
+  * [x] Extracted all `plugins/cx-*` subtrees out of `os/` into standalone `vieo-ai/cx-*` repositories (`903006a`–`67d2ae5`).
+  * [x] Refactored `.mise.*` into 6 numbered `MISE_ENV` layers (`000-paths`–`050-cloud`, plus `990-env`), added `pitchfork = "2.39.0"` `[daemons.*]` supervision (`137c0ed`–`c94abd7`), added `--wrapped` to `boot.nu` & `mod.nu` (`286eee1`, `d2060a6`), and moved `$HF_HOME` to `${CLAUSE_PROJECT_ROOT}/../models/huggingface` (`47b1c56`).
+* **`ClauseOS Agent Bootstrap` Bring-Up Issues (`#1`–`#9`, Validated Against `06` & `11`):**
+  * [ ] `BOOT-01` (`08-bug-report.yml` — External `vieo-ai/cx-inferssd`): Windows install fails on `latest-windows-{vulkan,cuda}.json` split (`261218.696` pinned in `.mise.030-agents.toml`; plugin repo lives outside `os/`).
+  * [ ] `BOOT-02` (`08-bug-report.yml` — External `vieo-ai/cx-n8n`): `post_install.lua` swallows `os.execute()` exit codes and masks build failures (plugin repo lives outside `os/`).
+  * [ ] `BOOT-03` (`08-bug-report.yml` — External `vieo-ai/cx-qdrant`): Linux x64 binary fails to boot on Ubuntu (`GLIBC_2.43` not found; switch to `musl` in plugin repo outside `os/`).
+  * [ ] `BOOT-04` (`08-bug-report.yml` — External `vieo-ai/cx-unsloth`): Transient `uv` exit code 2 and silent `torch_override` deletion (plugin repo lives outside `os/`).
+  * [ ] `BOOT-05` (`06-enhancement-request.yml` — External `vieo-ai/cx-unsloth`): Target single detected `rocm_gfx` wheel index by default (plugin repo lives outside `os/`).
+  * [x] `BOOT-06` (`08-bug-report.yml` — `os/`): `beam` seed node fails on Windows (`-sname` IP rejection and quoted tuple `badarg`) — **Closed on disk in `06` & `11`** via `4e8befd` (`ERL_EPMD_ADDRESS = "127.0.0.1"` in `20-toolchains.toml`) and `a1ad788` / `d39eaba` (`erl -name clause_core@127.0.0.1 ... {127,0,0,1}` in `.mise.020-sdk.toml`).
+  * [ ] `BOOT-07` (`9-task.yml` — `os/`): Provision baseline `ops/config/` files (`Caddyfile`, `Corefile`, `prometheus.yml`, HashiStack HCLs) and Gleam renderer/validator (`packages/clause_cli/src/clause/ops/{render,validate}.gleam`) — **Still open on disk in `06`**.
+  * [ ] `BOOT-08` (`9-task.yml` — `os/` + `cx-*` plugins): Verify and wire daemon entrypoints for `comfyui`, `fastflowlm`, and `unsloth` — **Partially closed** (`93be165` added `[daemons.{comfyui,fastflowlm,unsloth}]` to `.mise.030-agents.toml` with `auto_start = false`); live flag/port validation remains **open**.
+  * [ ] `BOOT-09` (`12-test.yml` — `os/`): Add cross-platform daemon lifecycle gate (`tests/system/test_daemons.nu`) — **Still open on disk in `06`**.
+* **Additional `2026-12-21` Stabilization Items:**
+  * [ ] Fix hardcoded `.home/.local/share/{nats,prometheus}` and non-portable `ready_cmd = "true"` in `.mise.050-cloud.toml`, add `990-env` to `MISE_ENV` in `20-toolchains.toml`, align `ai/*.nu` / `dev/kepler.nu` / `flow/start.nu` / `boot.nu` (`carrier_jet` → `clause_jet`), and update `ADR 0005` / `README.md`.
 * **Milestone Acceptance Gates & Release Criteria (`milestone-acceptance-gates`):** `cx test` (`tests/system/run_all.nu`) and cross-shell `tests/env/run_tests.{ps1,sh}` exit `0` across Windows, Linux, and macOS CI runners.
