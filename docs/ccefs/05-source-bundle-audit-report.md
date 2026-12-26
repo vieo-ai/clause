@@ -1,88 +1,106 @@
-# ClauseOS Source Bundle & Notebook Forensic Audit Report
+# ClauseOS Source Bundle & Notebook Forensic Audit Report (v2)
 
-> **Audit Scope:** 177-file `clauseos-source-bundle.md` (`v0.9.0-dev.1`) audited internally (code, configs, tests, ADRs) and cross-referenced against all 27 sources in the **Clause Docs** notebook (`ADR 0001`–`0013`, `TASK.md`, `README.md`, and session transcripts).
+**Audit Scope:** `06-clauseos-source-bundle.md` (`v0.9.0-dev.3`, 145 tracked files, synchronized through commit `b63d231` in `11-git-history`), cross-referenced against `05-source-bundle-audit-report.md` (`v0.9.0-dev.1` baseline), `ClauseOS Agent Bootstrap` (`#1`–`#9`), `Git History Reconstruction`, and `11a-tag-history`.
 
 ---
 
 ## 1. Executive Summary
 
-* **Core Stage 0/1/2 Hermetic Substrate (`cx.bat`, `cx.ps1`, `cx.sh`, `config/env/*.toml`, `MISE_ENV="paths,ai,cloud"`, `plugins/cx-*`, `installer_scoop.ps1`):** **Strong & Production-Grade.** The 8-pass symbol expansion TOML SSOT compiler, host hygiene redlines, in-place sterilized Scoop (`# clause-scoop-patches: 1` + `HKCU\Environment\Path` snapshot/restore), confined Brew, and all six hardware-aware Lua toolchains accurately implement `ADR 0001`–`0005`.
-* **Curriculum & Portal Specifications (`docs/ccefs/00`–`04`):** **Aligned.** The 5-document sequential `00` $\rightarrow$ `04` CCEFS suite cleanly captures the Seax-first architecture, 4-Track Vieo.ai portal, Quad synthesis model, 27-package Illuminate mapping, and `ADR 0007`–`0013`.
-* **Critical Drift & Bugs Found in the Bundle:** **7 concrete internal defects** were identified where legacy pre-TOML files, copy-paste errors, or outdated test assertions remain in the tracked bundle and will cause runtime or CI failures if not patched.
+* **Core Stage 0 Hermetic Substrate (`cx.bat`, `cx.ps1`, `cx.sh`, `config/env/*.toml`, `installer_scoop.ps1`, `installer_brew.sh`):** **Strong & Production-Grade.** The 8-pass symbol expansion TOML SSOT compiler (`00-core.toml`–`40-ml-hub.toml`), host hygiene redlines, in-place sterilized Scoop (`# clause-scoop-patches: 1` + `HKCU\Environment\Path` snapshot/restore), and confined Homebrew accurately implement `ADR 0001`–`0004`.
+* **Declarative Overlay & Supervisor Evolution (`v0.9.0-dev.1` $\rightarrow$ `v0.9.0-dev.3`):** Between Dec 11 and Dec 21, 2026 (`67d2ae5` $\rightarrow$ `b63d231`), ClauseOS extracted all `plugins/cx-*` subtrees into standalone `vieo-ai/cx-*` repositories (`8ce9bb9`–`67d2ae5`), refactored `.mise.*` into 6 numbered `MISE_ENV` layers (`000-paths`–`050-cloud`, plus `990-env`), integrated `pitchfork = "2.39.0"` `[daemons.*]` supervision (`137c0ed`–`c94abd7`), and moved `$HF_HOME` to `${CLAUSE_PROJECT_ROOT}/../models/huggingface` (`47b1c56`).
+* **Reconciled Defect & Drift Posture:**
+  * **4 original defects/governance items are CLOSED on disk** (`DEF-02`, `GITHUB-01`, `GITHUB-02`, `GITHUB-03`).
+  * **1 original enhancement moved out of `os/`** (`DEF-07` $\rightarrow$ standalone `vieo-ai/cx-comfyui`).
+  * **10 Batch 3 monorepo defects remain OPEN on disk in `06`** (`DEF-01`, `DEF-03`–`DEF-06`, `DEF-08`–`DEF-12`).
+  * **3 new `v0.9.0-dev.3` regression clusters** were introduced by the Dec 18–21 overlay/daemon refactor (`.mise.050-cloud.toml` non-portable paths/missing `ops/config/`, unwired `990-env` in `20-toolchains.toml`, and stale `ai/*.nu` / `dev/kepler.nu` / `flow/start.nu` / `boot.nu` wrappers).
+  * **9 `ClauseOS Agent Bootstrap` bring-up issues (`BOOT-01`–`BOOT-09`):** `BOOT-06` is **closed on disk**, `BOOT-08` is **partially closed** (daemon blocks added, live validation open), `BOOT-07` and `BOOT-09` remain **open in `os/`**, and `BOOT-01`–`BOOT-05` live in external `vieo-ai/cx-*` plugin repos.
 
 ---
 
-## 2. Critical Internal Findings (Code, Configs, Tests & ADRs)
+## 2. Reconciliation of Batch 3 Baseline Findings (`DEF-01`–`DEF-12` & `GITHUB-01`–`GITHUB-03`)
 
-### **Finding 1 (CRITICAL — Runtime Break): `scripts/cli/nu/config/env.nu` Still Reads Retired `.env` & Legacy Variables**
+### 2.1 Closed on Disk in `06` & `11-git-history` (4 Items)
 
-* **Location:** `scripts/cli/nu/config/env.nu` (Lines 12–109)
-* **Issue:** In Phase 9 (`900356ce`, `ADR 0004` Addendum), ClauseOS retired root `.env` / `env.ps1` / `env.sh` in favor of `config/env/*.toml` compiled by `cx.ps1` and `cx.sh`. However, `env.nu` still attempts to parse `.env` and unconditionally indexes `$env.WIN_LOCALAPPDATA`, `$env.WIN_APPDATA`, `$env.WIN_CLAUSE_BIN_DIR`, `$env.POSIX_CLAUSE_BIN_DIR`, `$env.POSIX_CLAUSE_LOGS_DIR`, etc.
-* **Impact:** When `cx.ps1` or `cx.sh` hands off to Nushell (`nu --env-config scripts/cli/nu/config/env.nu`), none of those `WIN_*` or `POSIX_*` keys exist in `config/env/*.toml`, causing Nushell startup errors (`column 'WIN_LOCALAPPDATA' cannot be found`).
-* **Fix:** Refactor `env.nu` to trust the canonical `CLAUSE_*`, `HOME`, `USERPROFILE`, `LOCALAPPDATA`/`APPDATA`, and `XDG_*` variables already exported by `cx.ps1` / `cx.sh` (with fallback defaults only if invoked standalone outside `cx`), and preserve the two-pass `;` / `:` PATH canonicalization and `ssh` proxy wrapper.
+| ID | Target File(s) | Closing Proof in `06` & `11-git-history` |
+| :--- | :--- | :--- |
+| **`DEF-02`** | `docs/adr/adr_006-micro-instance-virtualization.md` | Canonical WSL2/Lima micro-VM specification restored in commit `e43ceb5` (`2026-11-23`) and marked done in `6279fad` / `ca1cddb` (`2026-12-11`). |
+| **`GITHUB-01`** | `.github/PULL_REQUEST_TEMPLATE.md` | Synchronized in `71d3a80` (`2026-12-07`) to reference `packages/clause/` (`cxc`), `packages/clause_jet/`, `crates/clause-pulumi/`, `apm.yml`, and `.apm/`. |
+| **`GITHUB-02`** | `.github/ISSUE_TEMPLATE/11-security-report.yml` | Personal email replaced with `security@vieo.ai` in `1962659` (`2026-11-24`) and `aa9731c` (`2026-12-07`). |
+| **`GITHUB-03`** | `.github/settings.yml` | Phantom `.enterprise/` label description purged; `.github/settings.yml` now declares `labels: []` in `06`. |
 
-### **Finding 2 (CRITICAL — ADR Corruption): `docs/adr/adr_006-micro-instance-virtualization.md` Is a Duplicate of `ADR 005`**
+### 2.2 Moved Out of `os/` Monorepo (1 Item)
 
-* **Location:** `docs/adr/adr_006-micro-instance-virtualization.md` (Lines 1–33)
-* **Issue:** The file content is an exact copy-paste duplicate of `ADR 005: Unified Model Storage & Ecosystem Cache Projection` instead of the `cx vm` (WSL2 / Lima) specification recorded in the notebook (`ADR 0006`).
-* **Impact:** Breaks ground-truth ADR traceability (`ADR 0008` closed-world `.ground` invariant) and loses the `WSL2` (`ext4.vhdx` in `.home/AppData/Local/Programs/vms/`) and `Lima` (`$LIMA_HOME` in `.home/.local/share/vms/`) contract.
-* **Fix:** Restore `docs/adr/adr_006-micro-instance-virtualization.md` from the notebook's `ADR 006` specification (and note the Multipass vs. WSL2/Lima evaluation from the session transcript).
+* **`DEF-07` (`extra_model_paths.yaml` in ComfyUI `post_install.lua`):** All `plugins/cx-*` subtrees were removed from `os/` in `8ce9bb9`–`67d2ae5`. This enhancement remains open on the standalone **`vieo-ai/cx-comfyui`** repository and must point `base_path` to `$HF_HOME` (`${CLAUSE_PROJECT_ROOT}/../models/huggingface` per `47b1c56`).
 
-### **Finding 3 (HIGH — Disabled CI Gate): `.github/workflows/ci.yml` Has `cx test` Commented Out**
+### 2.3 Verified Still Open on Disk in `06` (10 Items)
 
-* **Location:** `.github/workflows/ci.yml` (Lines 74, 84)
-* **Issue:** Both `# ./cx.sh test` and `# .\cx.ps1 test` are commented out in CI.
-* **Impact:** CI currently verifies that `cx.sh` / `cx.ps1` exits `0` on `clause boot:check`, but **never executes** `tests/system/run_all.nu` (`test_stage0.nu`, `test_stage1.nu`, `test_hermeticity.nu`).
-* **Fix:** Uncomment `./cx.sh test` and `.\cx.ps1 test` in `.github/workflows/ci.yml` once `test_stage1.nu` (Finding 4) is updated.
-
-### **Finding 4 (HIGH — Stale Test Paths): `tests/system/test_stage1.nu` Asserts Pre-Mise `apps/` Paths**
-
-* **Location:** `tests/system/test_stage1.nu` (Lines 19–48)
-* **Issue:** `test_stage1.nu` checks `$CLAUSE_APPS_DIR/{lemonade,fastflowlm,apm,vscode,pulumi}`. Since Phase 9 (`ADR 0002` Addendum), all six plugins and tools (`lemonade`, `fastflowlm`, `inferssd`, `unsloth`, `comfyui`, `code`, `apm`, `pulumi`) install into `$MISE_INSTALLS_DIR/<tool>/<version>/` rather than `$CLAUSE_APPS_DIR`.
-* **Impact:** Running `cx test` fails immediately on Stage 1 assertions even when all tools are healthy.
-* **Fix:** Update `test_stage1.nu` to probe `$env.MISE_INSTALLS_DIR` (or `mise where <tool>`) across active `MISE_ENV` overlays (`ai`, `cloud`), including `inferssd` and portable VS Code `data/` directory checks.
-
-### **Finding 5 (HIGH — Syntax/Citation Artifacts): `tests/env/test_env.nu` & `test_env.sh` Contain Literal `` Markers & Dead Paths**
-
-* **Location:** `tests/env/test_env.nu` (Lines 13–34), `tests/env/test_env.sh` (Lines 10–25), `tests/env/test_env.ps1` (Line 25), `tests/env/run_tests.nu` (empty), `tests/env/run_test.sh` (empty)
-* **Issue:**
-  1. `test_env.nu` and `test_env.sh` contain literal `` paste strings that break Nushell and POSIX `sh` execution.
-  2. `test_env.ps1` and `test_env.sh` source deleted files (`scripts/cli/pwsh/config/env.ps1` and `scripts/cli/sh/config/env.sh`).
-  3. `tests/env/run_tests.nu` and `tests/env/run_test.sh` are 0-byte empty files.
-* **Fix:** Clean the citation artifacts and update `tests/env/*` to test `cx.ps1` / `cx.sh` TOML environment compilation directly, or consolidate them into `tests/system/test_stage0.nu`.
-
-### **Finding 6 (MEDIUM — Nested Subshell Guard): `cx.sh` Missing `_CALLER_CLAUSE_STATUS` Preservation**
-
-* **Location:** `cx.sh` (Lines 16–20, 179–185, 376)
-* **Issue:** `cx.ps1` saves `$CallerClauseStatus = $env:CLAUSE_STATUS`, verifies `$CallerMiseDataDir` is inside `$ClauseHomeNorm`, and sets `$env:CLAUSE_STATUS = "online"` before Stage 3 so nested `cx` invocations (like `cx pkg:add` calling `nu mod.nu`) skip redundant host-manager redlines. `cx.sh` lacks `_CALLER_CLAUSE_STATUS` handling and never exports `CLAUSE_STATUS="online"`.
-* **Fix:** Mirror `cx.ps1`'s `_CALLER_CLAUSE_STATUS` save/verify/export logic in `cx.sh`.
-
-### **Finding 7 (MEDIUM — Incomplete `ADR 0005` / `TASK.md` Deliverable): `plugins/cx-comfyui/hooks/post_install.lua` Missing `extra_model_paths.yaml` Generation**
-
-* **Location:** `plugins/cx-comfyui/hooks/post_install.lua` (Lines 350–380)
-* **Issue:** `ADR 0005` and `TASK.md` (Phase 10) require ComfyUI's `PostInstall` hook to generate `extra_model_paths.yaml` inside `source_dir` pointing `base_path` to `$HF_HOME` (`$HF_HUB_CACHE` = `$HF_HOME/hub`) so ComfyUI and Unsloth share model weights with zero duplication. Currently, `post_install.lua` generates the CLI shims without writing `extra_model_paths.yaml`.
-* **Fix:** Add `extra_model_paths.yaml` generation in `plugins/cx-comfyui/hooks/post_install.lua` reading `os.getenv("HF_HOME")` (with fallback to `CLAUSE_CACHE_DIR .. "/huggingface"`).
+| ID | Severity | Location in `06` | Verified State on Disk (`2026-12-21`) & Required Fix |
+| :--- | :--- | :--- | :--- |
+| **`DEF-01`** | **CRITICAL** | `scripts/cli/nu/config/env.nu` | Still parses retired `.env` and indexes missing `WIN_*` / `POSIX_*` keys. Refactor to consume compiled `config/env/*.toml` vars exported by `cx.ps1`/`cx.sh`. |
+| **`DEF-03`** | **CRITICAL** | `.github/workflows/ci.yml` | `# ./cx.sh test` (line 74) and `# .\cx.ps1 test` (line 84) remain commented out. Uncomment both to restore automated CI gating. |
+| **`DEF-04`** | **MAJOR** | `tests/system/test_stage1.nu` | Still probes legacy `$CLAUSE_APPS_DIR` instead of `$MISE_INSTALLS_DIR`. Update assertions to probe `$MISE_INSTALLS_DIR`. |
+| **`DEF-05`** | **MAJOR** | `tests/env/test_env.{nu,ps1,sh}`, `run_tests.nu`, `run_test.sh` | `test_env.nu` and `test_env.sh` retain literal `[cite: ...]` strings; `test_env.ps1`/`test_env.sh` source deleted `env.ps1`/`env.sh`; `run_tests.nu` and `run_test.sh` are 0-byte. |
+| **`DEF-06`** | **MAJOR** | `cx.sh` | Untouched since Nov 14 (`b032371`); lacks `_CALLER_CLAUSE_STATUS` recursion guard. Mirror `cx.ps1`'s `_CALLER_CLAUSE_STATUS="online"` check. |
+| **`DEF-08`** | **MAJOR** | `config/env/20-toolchains.toml`, `cx.ps1` | `SCOOP_SHIMS` / `$env:SCOOP\shims` is still omitted from session `PATH`. Export `SCOOP_SHIMS` in `20-toolchains.toml` and prepend in `cx.ps1`. |
+| **`DEF-09`** | **CRITICAL** | `scripts/cli/nu/commands/pkg/add.nu` | Delegates to bare `scoop` and `brew` instead of `pkg:scoop` and `pkg:brew`, breaking `cx pkg:add`. |
+| **`DEF-10`** | **MAJOR** | `scripts/cli/nu/commands/pkg/scoop.nu` | Parses only `env_add_path` and ignores `"bin"` in Scoop manifests. Expand parser to ingest `"bin"`. |
+| **`DEF-11`** | **MINOR** | `scripts/cli/nu/mod.nu` | `resolve-command-script` lacks redirects for flat `scoop`, `brew`, `mise`, `add`. Add backward-compatible redirect table to `pkg/`. |
+| **`DEF-12`** | **MINOR** | `scripts/cli/nu/commands/boot_check.nu` | Probes non-existent `.cache/toolchain/scoop/shims/scoop.ps1`. Probe `apps/scoop/current/bin/scoop.ps1` or `$env:CLAUSE_BIN_DIR/scoop.cmd`. |
 
 ---
 
-## 3. Secondary Hygiene & Alignment Notes (Bundle vs. Notebook)
+## 3. New Forensic Findings (`v0.9.0-dev.3` — Dec 11–21 Commits)
 
-1. **ADR Filename Slug Mismatch (`docs/adr/` vs. `README.md` / `TASK.md`):**
-   * On disk, ADRs 001–005 use underscores (`adr_001_hermetic_state_confinement...md`), ADRs 006–013 use hyphens (`adr_006-micro-instance-virtualization.md`), while `README.md` and `TASK.md` link to `docs/adr/0001-hermetic-state-confinement...md` (no `adr_` prefix). Standardizing all 13 filenames to `0001-<slug>.md` through `0013-<slug>.md` will fix every broken Markdown link.
-2. **Unified `$HF_HOME` Path Evolution (`ADR 0005` vs. `config/env/40-ml-hub.toml`):**
-   * Early notebook transcripts (`10/28/26`) placed `HF_HOME` at `.home/.local/share/models`, which was later standardized in Phase 9 (`40-ml-hub.toml`) to `HF_HOME = "${CLAUSE_CACHE_DIR}/huggingface"` (`HF_HUB_CACHE = "${HF_HOME}/hub"`, `HF_ASSETS_CACHE = "${HF_HOME}/assets"`). Update `docs/adr/0005-unified-model-storage-hub.md` to match `40-ml-hub.toml`.
-3. **Unimplemented Roadmap Files Referenced in `README.md` & `TASK.md`:**
-   * `compiler/seaxc/`, `services/orchestrator/`, `packages/carrier_jet/`, `packages/clause_cli/`, `tools/ring/`, `ops/config/{nomad,consul,vault}.hcl`, `scripts/cli/nu/commands/{identity,vm,infra}.nu`, `llms.txt` (0 bytes), `mkdocs.yml` (0 bytes), and `apm.yml` (0 bytes) are documented as active `v0.9.0-dev.1` roadmap targets in `TASK.md` (Phases 10–14) and mapped cleanly to `docs/ccefs/01-ccefs-30-modules-v4.3.md`.
-4. **Plugin Metadata URLs (`plugins/cx-*/metadata.lua`):**
-   * `metadata.lua` still lists `homepage = "https://github.com/vieo-ai/mise-comfyui"` (and `mise-inferssd`, `mise-lemonade`, `mise-unsloth`, `mise-vscode`, `mise-fastflowlm`) while `.mise.ai.toml` and `TASK.md` standardized the org repos to `https://github.com/vieo-ai/cx-*`.
-5. **Doc Typo in `docs/README.md`, `site/README.md`, `projects/README.md`, `scripts/README.md`:**
-   * Several early READMEs still reference `clause.ps1`, `/clause/projects`, `just docs-build`, and `scripts/console/nu/` instead of `cx.ps1`, `.home/`, `cx`, and `scripts/cli/nu/`.
+### Finding A (CRITICAL — Cross-Platform Break & Missing Configs): `.mise.050-cloud.toml`
+
+* **Location:** `.mise.050-cloud.toml` (`b0e799d`, `8079e50`)
+* **Issues:**
+  1. `[daemons.nats]` (`-sd .home/.local/share/nats`) and `[daemons.prometheus]` (`--storage.tsdb.path=.home/.local/share/prometheus`) hardcode POSIX `.home/.local/share` paths, bypassing `$CLAUSE_DATA_DIR` (`.home/AppData/Local` on Windows).
+  2. `[daemons.caddy]`, `[daemons.coredns]`, and `[daemons.prometheus]` reference `ops/config/Caddyfile`, `ops/config/Corefile`, and `ops/config/prometheus.yml`, none of which exist in `06`.
+  3. `[daemons.coredns]` uses `ready_cmd = "true"`, which fails under Windows `cmd.exe`.
+* **Fix:** Parameterize data directories with `{{env.CLAUSE_DATA_DIR}}`, provision baseline `ops/config/` files (`BOOT-07`), and replace `ready_cmd = "true"` with a cross-platform readiness probe.
+
+### Finding B (HIGH — Unwired Override Layer): `.mise.990-env.toml` Omitted from `MISE_ENV`
+
+* **Location:** `config/env/20-toolchains.toml` (`ec48783`, `c94abd7`)
+* **Issue:** Commit `c94abd7` added `.mise.990-env.toml`, but `20-toolchains.toml` still exports `MISE_ENV = "000-paths,010-bootstrap,020-sdk,030-agents,040-ade,050-cloud"`, so Mise never loads `.mise.990-env.toml` by default.
+* **Fix:** Append `,990-env` to `MISE_ENV` in `config/env/20-toolchains.toml`.
+
+### Finding C (HIGH — CLI Wrapper Lag): Stale Overlay, Daemon, and Package Paths in Nushell Commands
+
+* **Locations:** `scripts/cli/nu/commands/ai/{serve,ui}.nu`, `dev/kepler.nu`, `flow/start.nu`, `core/boot.nu`
+* **Issues:**
+  1. `ai/serve.nu`, `ai/ui.nu`, `dev/kepler.nu`, and `flow/start.nu` still emit error messages referencing `MISE_ENV='paths,ai,cloud'` or `'ai'`.
+  2. `ai/serve.nu` invokes `lemonade-server`/`lemonade` instead of `lemond`, falls back to `$env.CLAUSE_CACHE_DIR/huggingface` instead of `$CLAUSE_MODELS_DIR/huggingface`, and attempts to launch `inferssd` on port `13306` after `6012f66` removed the `inferssd` daemon config.
+  3. `scripts/cli/nu/core/boot.nu` still resolves `packages/carrier_jet/build/erlang-shipment` instead of `packages/clause_jet`.
+* **Fix:** Align `ai/*.nu`, `dev/kepler.nu`, and `flow/start.nu` with `000`–`990` overlays, `lemond`, `../models/huggingface`, and `pitchfork` (`cx svc:up`), and update `boot.nu` to `packages/clause_jet`.
 
 ---
 
-## 4. Recommended Immediate Remediation Order
+## 4. `ClauseOS Agent Bootstrap` Bring-Up Issues (`BOOT-01`–`BOOT-09`)
 
-1. **Patch `docs/adr/adr_006-micro-instance-virtualization.md`** (restore true `cx vm` ADR content) and update `ADR 005` to match `40-ml-hub.toml`.
-2. **Patch `scripts/cli/nu/config/env.nu` and `cx.sh`** so Nushell startup and nested POSIX subshells rely 100% on `config/env/*.toml` and `CLAUSE_STATUS="online"`.
-3. **Update `tests/system/test_stage1.nu`**, clean `tests/env/*`, and **re-enable `cx test` in `.github/workflows/ci.yml`**.
-4. **Add `extra_model_paths.yaml` generation to `plugins/cx-comfyui/hooks/post_install.lua`** to close out Phase 10's Model Hub unification.
+| ID | Scope | Verified State (`2026-12-21`) |
+| :--- | :--- | :--- |
+| **`BOOT-06`** | `os/` (`20-toolchains.toml`, `.mise.020-sdk.toml`) | **Closed on disk** (`4e8befd` `ERL_EPMD_ADDRESS = "127.0.0.1"`, `a1ad788`/`d39eaba` `erl -name clause_core@127.0.0.1 ... {127,0,0,1}`). |
+| **`BOOT-08`** | `os/` (`.mise.030-agents.toml`) + plugins | **Partially closed** (`93be165` added `[daemons.{comfyui,fastflowlm,unsloth}]` with `auto_start = false`); live flag/port validation remains **open**. |
+| **`BOOT-07`** | `os/` (`ops/config/`, `packages/clause_cli/`) | **Open on disk** — `ops/config/*` and `clause/ops/{render,validate}.gleam` do not exist in `06`. |
+| **`BOOT-09`** | `os/` (`tests/system/test_daemons.nu`) | **Open on disk** — `test_daemons.nu` does not exist in `06`. |
+| **`BOOT-01`–`05`** | External `vieo-ai/cx-{inferssd,n8n,qdrant,unsloth}` | **Externalized outside `os/`** after `8ce9bb9`–`67d2ae5`; cannot be verified from `os/` bundle `06` alone. |
+
+---
+
+## 5. Secondary Hygiene & Documentation Drift (`v0.9.0-dev.3`)
+
+1. **`ADR 0005` (`docs/adr/adr_005_unified_model_storage_hub.md`) & `ADR 0001` vs. `40-ml-hub.toml`:** `ADR 0005` (`72222db`) still specifies `${CLAUSE_CACHE_DIR}/huggingface`, whereas `40-ml-hub.toml` (`47b1c56`) moved `HF_HOME` to `${CLAUSE_PROJECT_ROOT}/../models/huggingface`. Both `ADR 0001` and `ADR 0005` (and `test_hermeticity.nu`) should codify `../models` as an authorized sibling workspace hub.
+2. **`README.md` & `docs/ccefs/00`–`04`:** Still reference `v0.9.0-dev.1`, `MISE_ENV="paths,ai,cloud"`, `.mise.{paths,ai,cloud}.toml`, and in-repo `plugins/cx-*` subtrees.
+3. **ADR Filename Slug Mismatch (`docs/adr/` vs. `README.md` / `TASK.md`):** ADRs `001`–`005` use underscores (`adr_001_...`), ADRs `006`–`013` use hyphens (`adr_006-...`), and some docs link to `0001-...`.
+4. **Unimplemented Stage 1/2 Targets (`packages/`, `crates/`, `tools/`):** `packages/clause/` (`cxc`), `packages/clause_jet/`, `crates/clause-pulumi/`, and `tools/ring/` remain unmaterialized on disk (`#packages/` is still commented out in `.gitignore`).
+
+---
+
+## 6. Recommended Immediate Remediation Order
+
+1. **Close the 10 Open Batch 3 Monorepo Defects (`DEF-01`, `DEF-03`–`DEF-06`, `DEF-08`–`DEF-12`)** and re-enable `cx test` in `.github/workflows/ci.yml` so Windows, Linux, and macOS CI runners enforce exit code `0`.
+2. **Patch `v0.9.0-dev.3` Overlay & Wrapper Regressions (Findings A–C & `BOOT-07`–`BOOT-09`):** Fix `.mise.050-cloud.toml` paths/probes, add `990-env` to `20-toolchains.toml`, provision `ops/config/`, align `ai/*.nu` / `dev/kepler.nu` / `flow/start.nu` / `boot.nu`, and add `test_daemons.nu`.
+3. **Synchronize `ADR 0001`, `ADR 0005`, `README.md`, and `docs/ccefs/00`–`04`** with `v0.9.0-dev.3`, `000`–`990` overlays, externalized `cx-*` plugins, and `../models/huggingface`.
+4. **Verify External Plugin Fixes (`DEF-07`, `BOOT-01`–`BOOT-05`)** in their standalone `vieo-ai/cx-*` repositories.
