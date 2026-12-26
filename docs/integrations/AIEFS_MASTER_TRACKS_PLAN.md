@@ -430,9 +430,9 @@ Use `projects/` for complete staged builds and `lab/` for a lesson-scale workspa
 [site/build.js](</Users/Studio/Downloads/aiefs/site/build.js>) should add each track lesson's raw Markdown, lab manifest, verification command, and stable ID to llms.txt. Agent skills should expose a route such as:
 
 ```console
-$ cx init --lesson <stable-id>
-$ cx test --deterministic
-$ cx verify --gate lesson
+cx init --lesson <stable-id>
+cx test --deterministic
+cx verify --gate lesson
 ```
 
 The skills in [skills/](</Users/Studio/Downloads/aiefs/skills>) and [.claude/skills/](</Users/Studio/Downloads/aiefs/.claude/skills>) should become thin launchers that read the catalog, choose a track lesson, and run the local lab contract. Claude, Codex, OpenClaw, and Hermes should receive the same stable IDs and receive no divergent progress semantics.
