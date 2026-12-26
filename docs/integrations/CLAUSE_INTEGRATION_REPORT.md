@@ -45,7 +45,7 @@ The ccefs filesystem inventory and proposed relocations are in [`FORK_REPORT.md:
 ### Collision matrix
 
 | Path / scope | Clause state | ccefs current or proposed state | Finding |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `README.md` | Tracked root file | Current AIEFS root README; planned move to `docs/aiefs/README.md` | Exact current collision. The proposed relocation is correct; do not merge the AIEFS README over Clause’s root README. |
 | `LICENSE` | Tracked root file | Current AIEFS root license; planned move to `docs/aiefs/LICENSE` | Exact current collision, cleanly avoided by the proposed destination. Clause should retain root license ownership. |
 | `CHANGELOG.md` | Tracked root file | Current AIEFS root changelog; planned move under `docs/aiefs/` | Exact current collision, avoided if relocated. |
@@ -162,7 +162,7 @@ This is filesystem/toolchain confinement, not proof of network isolation. The in
 The ccefs findings at [`FORK_REPORT.md:135-144`](FORK_REPORT.md#L135) identify these concrete offline blockers:
 
 | Dependency | Required treatment |
-|---|---|
+| --- | --- |
 | Google Fonts (`fonts.googleapis.com`, `fonts.gstatic.com`) | Vendor the required licensed font files into local assets or use system font stacks. |
 | Pyodide/WASM and package assets from jsDelivr | Vendor the exact Pyodide runtime and required packages into local site assets/cache; confirm worker URLs and MIME/static-serving behavior. Otherwise disable browser execution with a clear explanation offline. |
 | KaTeX CDN from jsDelivr | Vendor CSS, fonts, and JS or eliminate the CDN and use local rendering. |
@@ -212,30 +212,30 @@ Subtree split/pull preserves a reviewable upstream lineage for the selected pref
 
 ### Part A — Changes to make in ccefs first
 
-- [ ] Re-establish ccefs in a real Git worktree; inspect tracked/untracked state and upstream remotes before applying the move map in [`FORK_REPORT.md:52-97`](FORK_REPORT.md#L52).
-- [ ] Treat Clause’s root files and directories as reserved. Keep ccefs `README.md`, `LICENSE`, `CHANGELOG.md`, `package.json`, `requirements.txt`, `vercel.json`, scripts, projects, and skills beneath `docs/aiefs/`; never export an AIEFS root README/LICENSE/.gitignore over Clause.
-- [ ] Move the AIEFS encyclopedia and its dependent sources to `docs/aiefs/`, preserving relative paths and systematically rewriting root-relative references, workflows, script roots, and hosted links.
-- [ ] Align track placement with the live Clause tree: keep existing `docs/ccefs/00`–`23` and `n10` unchanged; reserve `docs/aiefs/` for AIEFS; put new ShareAI/OpenClaw/Hermes routes and Odin/bonus material under stable `docs/tracks/<track>/` paths, or agree on a dedicated new `docs/ccefs/curriculum/` subdirectory. Do not generate competing `00`–`24`/`n10` files at the existing CCEFS root.
-- [ ] Publish a path-scoped subtree export for each agreed ccefs-owned directory; exclude root files, `.github/`, and all Clause-owned paths.
-- [ ] Finish MkDocs static parity with root `mkdocs.yml` and MiniJinja-safe `overrides/`; use a single validated content/track index to derive navigation and `llms.txt`.
-- [ ] Port only required validators and CDD index generation; retire HTML stitching after parity. Do not carry the old Vercel build chain as the Clause portal’s build system.
-- [ ] Vendor or remove browser runtime network dependencies identified in Area 4; add mount/destroy lifecycle support for retained widgets.
-- [ ] Provide locked and hash-verified offline Python/Node dependencies; test a no-network build and serve from Clause’s `.home`-configured environment.
-- [ ] Run lesson/certification/manual audits, link and route checks, track-index validation, generated-output checks, and offline asset scans on the final ccefs export before sharing its refs.
+* [ ] Re-establish ccefs in a real Git worktree; inspect tracked/untracked state and upstream remotes before applying the move map in [`FORK_REPORT.md:52-97`](FORK_REPORT.md#L52).
+* [ ] Treat Clause’s root files and directories as reserved. Keep ccefs `README.md`, `LICENSE`, `CHANGELOG.md`, `package.json`, `requirements.txt`, `vercel.json`, scripts, projects, and skills beneath `docs/aiefs/`; never export an AIEFS root README/LICENSE/.gitignore over Clause.
+* [ ] Move the AIEFS encyclopedia and its dependent sources to `docs/aiefs/`, preserving relative paths and systematically rewriting root-relative references, workflows, script roots, and hosted links.
+* [ ] Align track placement with the live Clause tree: keep existing `docs/ccefs/00`–`23` and `n10` unchanged; reserve `docs/aiefs/` for AIEFS; put new ShareAI/OpenClaw/Hermes routes and Odin/bonus material under stable `docs/tracks/<track>/` paths, or agree on a dedicated new `docs/ccefs/curriculum/` subdirectory. Do not generate competing `00`–`24`/`n10` files at the existing CCEFS root.
+* [ ] Publish a path-scoped subtree export for each agreed ccefs-owned directory; exclude root files, `.github/`, and all Clause-owned paths.
+* [ ] Finish MkDocs static parity with root `mkdocs.yml` and MiniJinja-safe `overrides/`; use a single validated content/track index to derive navigation and `llms.txt`.
+* [ ] Port only required validators and CDD index generation; retire HTML stitching after parity. Do not carry the old Vercel build chain as the Clause portal’s build system.
+* [ ] Vendor or remove browser runtime network dependencies identified in Area 4; add mount/destroy lifecycle support for retained widgets.
+* [ ] Provide locked and hash-verified offline Python/Node dependencies; test a no-network build and serve from Clause’s `.home`-configured environment.
+* [ ] Run lesson/certification/manual audits, link and route checks, track-index validation, generated-output checks, and offline asset scans on the final ccefs export before sharing its refs.
 
 ### Part B — Changes to make in `M:\cx\os` (Clause)
 
-- [ ] Preserve the current dirty worktree files; review/commit or otherwise resolve them separately before any integration. In particular, do not overwrite untracked `docs/ccefs/*-v2`/`*-v3`/`*-v5` files.
-- [ ] Move the tracked `site/README.md` contract document into `docs/` (or another source-controlled documentation location) before using root `site/` as MkDocs output.
-- [ ] Add root-anchored `.gitignore` rules for generated `/site/`, local `node_modules/`, Python virtualenvs, and test/linter caches. Keep the existing `.home/`, `.ground/`, and `.archive/` rules. Do not ignore source `docs/`.
-- [ ] Update `bundle.nu`: make `--include-docs` semantics real and testable; exclude `docs/aiefs/`, `docs/tracks/`, and any new `docs/ccefs/curriculum/` subtree from the normal bundle; keep Clause `docs/ccefs/` specifications and `docs/adr/` eligible; add explicit opt-in only if a curriculum-inclusive archive is required.
-- [ ] Add `cx docs:build` and `cx docs:serve` as Clause command-router entries. They should use the pinned Clause runtime, explicit local MkDocs environment, offline package mode, and deterministic output; do not install packages as an implicit boot side effect.
-- [ ] Pin MkDocs/Material dependencies and pre-populate a verified uv wheel cache/wheelhouse under `.home`; pin and cache any retained pnpm assets in `.home`. Add Bun only if a demonstrated build requirement needs it.
-- [ ] Decide ownership for `docs/ccefs/curriculum/`, `docs/tracks/`, and `docs/aiefs/` with the ccefs maintainers; document those path rules and use split subtree refs for ccefs-owned content.
-- [ ] Add `ccefs` as a remote only after the correct repository/ref is confirmed; do not use a whole-root unrelated-history merge. Initialize the agreed subtree prefix(es), then keep future updates to explicit `git subtree pull` operations and reviewed PRs.
-- [ ] Keep Clause root `README.md`, `LICENSE`, `CHANGELOG.md`, `.gitignore`, `.github/`, `scripts/`, `projects/`, and portal config Clause-owned. Do not add `merge=ours` as a substitute for this boundary.
-- [ ] Test `cx bundle`, `cx docs:build`, and `cx docs:serve` in a genuinely network-blocked environment. Verify search, fonts, workers, WASM, and all retained page widgets work without external requests.
-- [ ] Validate the final Clause merge in a clean worktree after the existing untracked state is resolved: path collision scan, no generated HTML tracked under `site/`, no ccefs root files overwriting Clause, CDD schema checks, link checks, and an upstream subtree update rehearsal.
+* [ ] Preserve the current dirty worktree files; review/commit or otherwise resolve them separately before any integration. In particular, do not overwrite untracked `docs/ccefs/*-v2`/`*-v3`/`*-v5` files.
+* [ ] Move the tracked `site/README.md` contract document into `docs/` (or another source-controlled documentation location) before using root `site/` as MkDocs output.
+* [ ] Add root-anchored `.gitignore` rules for generated `/site/`, local `node_modules/`, Python virtualenvs, and test/linter caches. Keep the existing `.home/`, `.ground/`, and `.archive/` rules. Do not ignore source `docs/`.
+* [ ] Update `bundle.nu`: make `--include-docs` semantics real and testable; exclude `docs/aiefs/`, `docs/tracks/`, and any new `docs/ccefs/curriculum/` subtree from the normal bundle; keep Clause `docs/ccefs/` specifications and `docs/adr/` eligible; add explicit opt-in only if a curriculum-inclusive archive is required.
+* [ ] Add `cx docs:build` and `cx docs:serve` as Clause command-router entries. They should use the pinned Clause runtime, explicit local MkDocs environment, offline package mode, and deterministic output; do not install packages as an implicit boot side effect.
+* [ ] Pin MkDocs/Material dependencies and pre-populate a verified uv wheel cache/wheelhouse under `.home`; pin and cache any retained pnpm assets in `.home`. Add Bun only if a demonstrated build requirement needs it.
+* [ ] Decide ownership for `docs/ccefs/curriculum/`, `docs/tracks/`, and `docs/aiefs/` with the ccefs maintainers; document those path rules and use split subtree refs for ccefs-owned content.
+* [ ] Add `ccefs` as a remote only after the correct repository/ref is confirmed; do not use a whole-root unrelated-history merge. Initialize the agreed subtree prefix(es), then keep future updates to explicit `git subtree pull` operations and reviewed PRs.
+* [ ] Keep Clause root `README.md`, `LICENSE`, `CHANGELOG.md`, `.gitignore`, `.github/`, `scripts/`, `projects/`, and portal config Clause-owned. Do not add `merge=ours` as a substitute for this boundary.
+* [ ] Test `cx bundle`, `cx docs:build`, and `cx docs:serve` in a genuinely network-blocked environment. Verify search, fonts, workers, WASM, and all retained page widgets work without external requests.
+* [ ] Validate the final Clause merge in a clean worktree after the existing untracked state is resolved: path collision scan, no generated HTML tracked under `site/`, no ccefs root files overwriting Clause, CDD schema checks, link checks, and an upstream subtree update rehearsal.
 
 ## Top blockers and recommendations
 
