@@ -3,7 +3,7 @@
 **Artifact Designation:** `docs/ccefs/21-github-issues-batch3-defect-remediation.md`  
 **Classification:** Track 1 CCEFS Toolchain Substrate & Repository Defect Registry  
 **Governance Hierarchy:** Supreme Single Source of Truth (SSOT) Protocol (`06` $\rightarrow$ `05` $\rightarrow$ `00`–`04` $\rightarrow$ `a`–`t`)  
-**Validation Status:** **100% Verified** against `.github/ISSUE_TEMPLATE/01–12*.yml` and `.github/settings.yml` (`settings-v3.yml`)
+**Validation Status:** **100% Verified** against `.github/ISSUE_TEMPLATE/01–12*.yml`, `.github/settings.yml`, `06-clauseos-source-bundle.md` (`2026-12-21`, 145 files), and `11-git-history` (through `b63d231`)
 
 ---
 
@@ -18,6 +18,12 @@ This v2 specification updates all **12 Subsystem Code & Configuration Defects (`
 3. **Emoji Title Prefixes:** Updated all titles from bracketed `[Bug]:` / `[Enhancement]:` / `[Docs]:` / `[Security]:` to match each form's `title:` schema (`🐛 Bug:`, `💥 Failing Test:`, `📚 Docs:`, `✨➕ Enhancement:`, `🛡️ Security:`).
 4. **100% Required Form Fields Populated:** Populated every `validations: required: true` field (`pillar`, `target-platform`, `severity`, `is-regression`, `environment`, `doc-tier`, `failing-tests`, `failure-output`, etc.) so every issue can be filed cleanly without schema gaps.
 
+### Board Status Reconciliation (Validated Against `06` & `11` on `2026-12-21`)
+
+* **Closed on Disk (`4` items):** `DEF-02` (`e43ceb5` / `6279fad`), `GITHUB-01` (`71d3a80`), `GITHUB-02` (`1962659`), and `GITHUB-03` (`.github/settings.yml` `labels: []`).
+* **Moved Out of `os/` Monorepo (`1` item):** `DEF-07` (`cx-comfyui` `extra_model_paths.yaml`) moved to standalone `vieo-ai/cx-comfyui` after plugin extraction (`8ce9bb9`–`67d2ae5`). Note: `$HF_HOME` is now `${CLAUSE_PROJECT_ROOT}/../models/huggingface` (`47b1c56`).
+* **Verified Still Open on Disk in `06` (`10` items):** `DEF-01`, `DEF-03`, `DEF-04`, `DEF-05`, `DEF-06`, `DEF-08`, `DEF-09`, `DEF-10`, `DEF-11`, and `DEF-12` remain unpatched in `06-clauseos-source-bundle.md` (`v0.9.0-dev.3`).
+
 ---
 
 ## Issue Registry Index
@@ -30,7 +36,7 @@ This v2 specification updates all **12 Subsystem Code & Configuration Defects (`
 | **`DEF-04`** | `09-failing-test.yml` | `Bug` | `💥 Failing Test: Update test_stage1.nu path assertions to probe MISE_INSTALLS_DIR` | `Area: 🧪 CI-CD & Tests`, `Priority: 🔥 High`, `Severity: 💥 Major`, `Status: 🔖 Ready` | `M3 (v0.9.0-dev.1)` |
 | **`DEF-05`** | `09-failing-test.yml` | `Bug` | `💥 Failing Test: Strip literal citation markers from test_env.nu and test_env.sh` | `Area: 🧪 CI-CD & Tests`, `Priority: 🔥 High`, `Severity: 💥 Major`, `Status: 🔖 Ready` | `M3 (v0.9.0-dev.1)` |
 | **`DEF-06`** | `08-bug-report.yml` | `Bug` | `🐛 Bug: Add _CALLER_CLAUSE_STATUS recursion guard to POSIX bootloader cx.sh` | `🐛 bug`, `Target: 🐧 Linux`, `Target: 🍏 macOS`, `Area: 🧱 Substrate & Boot`, `Priority: ⚡ Medium`, `Severity: 💥 Major`, `Status: 🔖 Ready` | `M3 (v0.9.0-dev.1)` |
-| **`DEF-07`** | `06-enhancement-request.yml` | `Feature` | `✨➕ Enhancement: Generate extra_model_paths.yaml in ComfyUI post-install hook` | `✨ enhancement`, `Area: 🐯 TIGAH & AI`, `Area: 🔌 Plugins & Toolchains`, `Priority: ⚡ Medium`, `Severity: ⚠️ Minor`, `Status: 🔖 Ready` | `M3 (v0.9.0-dev.1)` |
+| **`DEF-07`** | `06-enhancement-request.yml` | `Feature` | `✨➕ Enhancement: Generate extra_model_paths.yaml in ComfyUI post-install hook` | `✨ enhancement`, `Area: 🐯 TIGAH & AI`, `Area: 🔌 Plugins & Toolchains`, `Priority: ⚡ Medium`, `Severity: ⚠️ Minor`, `Status: 🔖 Ready` *(Moved to `vieo-ai/cx-comfyui`)* | `M3 (v0.9.0-dev.1)` |
 | **`DEF-08`** | `08-bug-report.yml` | `Bug` | `🐛 Bug: Export SCOOP_SHIMS and inject into session PATH in cx.ps1` | `🐛 bug`, `Target: 🪟 Windows`, `Area: 🧱 Substrate & Boot`, `Priority: 🔥 High`, `Severity: 💥 Major`, `Status: 🔖 Ready` | `M3 (v0.9.0-dev.1)` |
 | **`DEF-09`** | `08-bug-report.yml` | `Bug` | `🐛 Bug: Fix broken delegation to pkg:scoop and pkg:brew in commands/pkg/add.nu` | `🐛 bug`, `Area: 🔌 Plugins & Toolchains`, `Priority: 🌋 Critical`, `Severity: 🚨 Blocker`, `Status: 🔖 Ready` | `M3 (v0.9.0-dev.1)` |
 | **`DEF-10`** | `08-bug-report.yml` | `Bug` | `🐛 Bug: Ingest manifest 'bin' property for path pinning in commands/pkg/scoop.nu` | `🐛 bug`, `Target: 🪟 Windows`, `Area: 🔌 Plugins & Toolchains`, `Priority: 🔥 High`, `Severity: 💥 Major`, `Status: 🔖 Ready` | `M3 (v0.9.0-dev.1)` |
@@ -74,7 +80,7 @@ This v2 specification updates all **12 Subsystem Code & Configuration Defects (`
 
 * **Template:** `10-docs-bug.yml` | **Org Type:** `Bug` | **Milestone:** `M3: Platform Integration & Compiler Pivot (v0.9.0-dev.1)`
 * **Issue Title:** `📚 Docs: Restore canonical WSL2/Lima micro-VM specification in adr_006`
-* **Labels:** `📚 documentation`, `Area: 📖 Docs & Curriculum`, `Area: ☁️ Infra & MaaS`, `Priority: 🌋 Critical`, `Severity: 🚨 Blocker`, `Status: 🔖 Ready`
+* **Labels:** `📚 documentation`, `Area: 📖 Docs & Curriculum`, `Area: ☁️ Infra & MaaS`, `Priority: 🌋 Critical`, `Severity: 🚨 Blocker`, `Status: ✅ Done` *(Closed on disk in `06` via `e43ceb5` / `6279fad`)*
 * **Assignees:** `@mrpastewart`
 * **Affected Documentation Tier (`doc-tier`):** `Architecture Decision Records (docs/adr/adr_001–013)`
 * **Describe the documentation issue (`describe-bug`):**  
@@ -191,7 +197,7 @@ This v2 specification updates all **12 Subsystem Code & Configuration Defects (`
 * **Is your enhancement request related to a problem? (`related-problem`):**  
   Under `ADR 0005`, all neural model weights reside in `$HF_HUB_CACHE` (`.home/.../cache/huggingface/hub`). ComfyUI defaults to its local `models/` directory because `plugins/cx-comfyui/hooks/post_install.lua` does not emit `extra_model_paths.yaml`, causing model discovery failures or multi-gigabyte duplication.
 * **Describe the solution you'd like (`desired-solution`):**  
-  Update `plugins/cx-comfyui/hooks/post_install.lua` to dynamically generate `extra_model_paths.yaml` inside ComfyUI's root directory, binding `checkpoints`, `unet`, `clip`, `vae`, and `loras` directly to `$HF_HUB_CACHE` and `$INFERSSD_HOME`.
+  Update `hooks/post_install.lua` in the standalone `vieo-ai/cx-comfyui` repository (plugins were extracted from `os/` in `8ce9bb9`–`67d2ae5`) to dynamically generate `extra_model_paths.yaml` inside ComfyUI's root directory, binding `checkpoints`, `unet`, `clip`, `vae`, and `loras` directly to `$HF_HUB_CACHE` (`${CLAUSE_PROJECT_ROOT}/../models/huggingface/hub` per `47b1c56`).
 
 ---
 
@@ -321,7 +327,7 @@ This v2 specification updates all **12 Subsystem Code & Configuration Defects (`
   1. Open `.github/PULL_REQUEST_TEMPLATE.md`
   2. Inspect lines 21–25.
 * **Describe the solution you'd like (`desired-solution`):**  
-  Align checkboxes 1:1 with the 12 `Area:` pillars in `settings-v3.yml`, referencing `packages/clause/` (`cxc`), `packages/clause_jet/`, `crates/clause-pulumi/`, `apm.yml`, and `.apm/`. *(Remediated in Studio artifact `PULL_REQUEST_TEMPLATE.md`).*
+  Align checkboxes 1:1 with the 12 `Area:` pillars in `settings-v3.yml`, referencing `packages/clause/` (`cxc`), `packages/clause_jet/`, `crates/clause-pulumi/`, `apm.yml`, and `.apm/`. *(Closed on disk in `06` via `71d3a80`).*
 
 ---
 
@@ -339,7 +345,7 @@ This v2 specification updates all **12 Subsystem Code & Configuration Defects (`
   1. Open `.github/ISSUE_TEMPLATE/6-security-report.yml` in `06`.
   2. Inspect lines 31 and 72.
 * **Expected behaviour (`expected-behaviour`):**  
-  Direct confidential security disclosures to `security@vieo.ai`. *(Remediated in Studio artifact `11-security-report.yml`).*
+  Direct confidential security disclosures to `security@vieo.ai`. *(Closed on disk in `06` via `1962659` / `aa9731c`).*
 * **Your environment (`environment`):**  
   * OS: Multi-Platform Repository Governance
   * ClauseOS Tag / SHA: `v0.9.0-dev.1` (`2a8cc8b`)
@@ -359,4 +365,4 @@ This v2 specification updates all **12 Subsystem Code & Configuration Defects (`
   1. Open `.github/settings.yml` in `06`.
   2. Inspect the `Area: Virtual Enterprise` label description.
 * **Describe the solution you'd like (`desired-solution`):**  
-  Update the description to reference root `apm.yml`, `.apm/` packages, MCP/A2A protocols, and harness projection. *(Remediated in Studio artifact `settings-v3.yml`).*
+  Update the description to reference root `apm.yml`, `.apm/` packages, MCP/A2A protocols, and harness projection. *(Closed on disk in `06`: `.github/settings.yml` now sets `labels: []`).*
