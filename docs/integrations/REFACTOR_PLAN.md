@@ -25,7 +25,7 @@
 ### 2.1 Move into `docs/`
 
 | Root entry | Destination | Classification / action |
-|---|---|---|
+| --- | --- | --- |
 | `phases/` | `docs/phases/` | Course lesson content, code, tests, outputs |
 | `projects/` | `docs/projects/` | Projects and staged solutions |
 | `manuals/` | `docs/manuals/` | Long-form manuals, captures, figures, sources |
@@ -47,7 +47,7 @@
 ### 2.2 Keep at root
 
 | Root entry | Reason |
-|---|---|
+| --- | --- |
 | `.github/` | CI/workflow/configuration tooling |
 | `.gitignore`, `.coderabbit.yaml` | Repository governance/configuration |
 | `AGENTS.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `FORKING.md`, `LICENSE`, `BACKERS.md`, `SPONSORS.md`, `CHANGELOG.md` | Repository governance/project metadata |
@@ -131,7 +131,7 @@ Do not move `docs/portfolio-writing-sync.md` in this pass.
 ### 4.1 Workflows
 
 | File | Current path assumptions | Required change |
-|---|---|---|
+| --- | --- | --- |
 | `.github/workflows/curriculum.yml` | `phases/**`, `certifications/**`, `landscape/categories.json`, `assets/**`, `compare/**`, `credits/**`, `i18n/*/README.md`, `i18n/readme-source.sha256`, `glossary/**`, and audit/find/git-grep commands | Prefix all content paths with `docs/`; update `find certifications/*/lessons` to `find docs/certifications/*/lessons`; update `git grep ... -- 'phases/*/code/*.go'` and the i18n comments/paths; verify every script path remains root-level |
 | `.github/workflows/build-book.yml` | `phases/**`, `book/**`; output `dist/book/**` | `docs/phases/**`, `docs/book/**`; no change to generated `dist/` |
 | `.github/workflows/cheatsheets.yml` | `cheatsheets/**`, `phases/**`, `projects/**`, `manuals/**`; shell reads `cheatsheets/AUTHORING.md` | Prefix content paths with `docs/`; update print input/output script behavior only if script resolves content through repo root |
@@ -148,7 +148,7 @@ Additional workflow scan is required for each workflow using content names; the 
 ### 4.2 Audits, generators, and scripts
 
 | File and key line(s) | Current hardcoded path | Exact change |
-|---|---|---|
+| --- | --- | --- |
 | `scripts/audit_lessons.py:23` | `ROOT / "phases"` | `ROOT / "docs" / "phases"` |
 | `scripts/build_catalog.py:69` | `ROOT / "phases"` | `ROOT / "docs" / "phases"` and emit public paths as `phases/...` if URL shape remains unchanged, or `docs/phases/...` if internal storage is public in manifests |
 | `scripts/audit_certifications.py:510` | `ROOT / "certifications" / slug` | `ROOT / "docs" / "certifications" / slug` |
@@ -180,7 +180,7 @@ Additional workflow scan is required for each workflow using content names; the 
 ### 4.3 Site builders/loaders
 
 | File | Current assumption | Required change |
-|---|---|---|
+| --- | --- | --- |
 | `site/build.js:29-44` | README/ROADMAP, glossary, certifications, and generated files in flat `site/` | Keep README/ROADMAP root; set `GLOSSARY_PATH` to `docs/glossary/terms.md`, `CERTIFICATIONS_PATH` to `docs/certifications`; public route construction remains `phases/...` or `certifications/...`; move only generated output in a later organization step |
 | `site/build-lessons.js:18-22` | scans `phases/` and `certifications/` | scan `docs/phases/` and `docs/certifications/` |
 | `site/build-projects.js:91+` | reads `projects/` | reads `docs/projects/`; public project URLs remain `/projects/...` |
@@ -403,14 +403,16 @@ This is an execution plan only; none of the moves is applied.
 8. Move `test_*.js` and related test fixtures to `site/tests/`.
 9. Move generated `data.js`, `*-data.js`, `*-seo.json`, `figure-manifest.js`, `langs.js`, `llms.txt`, `stats.json`, search indexes, and Pagefind output to `site/dist/` or a non-checked-in build output folder.
 10. Add a central build root resolver that returns:
-   - repo root
-   - content root `docs/`
-   - public route root `/`
-   - compiled output root `site/dist/`
-11. Rewrite relative `require(...)`, script `src=`, stylesheet `href=`, image paths, worker URLs, and test fixture paths after every move.
-12. Use public routes for browser-facing strings and storage paths only for build/file APIs.
-13. Update workflow commands from `node site/build.js` to the final `site/build/build.js` entrypoint (or preserve `site/build.js` as a compatibility wrapper).
-14. Preserve existing cache/version naming until behavior is verified, then rename it with the layout refactor.
+
+- repo root
+- content root `docs/`
+- public route root `/`
+- compiled output root `site/dist/`
+
+ 1. Rewrite relative `require(...)`, script `src=`, stylesheet `href=`, image paths, worker URLs, and test fixture paths after every move.
+ 2. Use public routes for browser-facing strings and storage paths only for build/file APIs.
+ 3. Update workflow commands from `node site/build.js` to the final `site/build/build.js` entrypoint (or preserve `site/build.js` as a compatibility wrapper).
+ 4. Preserve existing cache/version naming until behavior is verified, then rename it with the layout refactor.
 
 ## 8. Verification gate after execution
 
