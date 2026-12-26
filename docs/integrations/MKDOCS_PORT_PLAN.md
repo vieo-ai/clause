@@ -30,7 +30,7 @@
 ### 2.1 Move into `docs/`
 
 | Current root entry | Destination | Notes |
-|---|---|---|
+| --- | --- | --- |
 | `phases/` | `docs/phases/` | 4,044 files; lesson docs, code, tests, outputs |
 | `projects/` | `docs/projects/` | Project stages and solutions |
 | `manuals/` | `docs/manuals/` | Manuals, captures, figures, source records |
@@ -151,7 +151,7 @@ Do not delete `site/` before interactive parity and strict-build smoke tests pas
 ### 4.1 Workflows
 
 | File | Current path assumption | Change |
-|---|---|---|
+| --- | --- | --- |
 | `.github/workflows/curriculum.yml:7-68,89-150` | `phases/**`, `certifications/**`, `glossary/**`, `compare/**`, `credits/**`, `assets/**`, `landscape/**`, `i18n/**` | Prefix content paths with `docs/`; replace legacy Node build steps with `mkdocs build --strict` and Python audits |
 | `.github/workflows/curriculum.yml:190` | `find certifications/*/lessons ...` | `find docs/certifications/*/lessons ...` |
 | `.github/workflows/curriculum.yml:244` | `site/test_interviews.js`, `site/build-interviews.js` | Retire or map to Python/MkDocs-hook tests |
@@ -171,7 +171,7 @@ Do not delete `site/` before interactive parity and strict-build smoke tests pas
 ### 4.2 Python and JavaScript tooling
 
 | File | Current hardcoded path | Required change |
-|---|---|---|
+| --- | --- | --- |
 | `scripts/audit_lessons.py:23,66,68` | `ROOT / "phases"` | `ROOT / "docs" / "phases"` |
 | `scripts/build_catalog.py:69,269,271` | `ROOT / "phases"` | `ROOT / "docs" / "phases"`; redesign this script as canonical index/nav/llms hook |
 | `scripts/audit_certifications.py:510-516` | `ROOT / "certifications" / slug` | `ROOT / "docs" / "certifications" / slug` |
@@ -201,7 +201,7 @@ Do not delete `site/` before interactive parity and strict-build smoke tests pas
 ### 4.3 Legacy site and public-route APIs
 
 | File | Assumption | Change |
-|---|---|---|
+| --- | --- | --- |
 | `site/build.js:34-38,2287-2289` | README/ROADMAP/glossary/certifications at root | README/ROADMAP remain root; glossary/certifications become `docs/glossary/` and `docs/certifications/` |
 | `site/build.js:2622-2771` | writes `site/llms.txt` | Replace with canonical MkDocs/Python hook and copy to MkDocs output root |
 | `site/build-lessons.js:18-22` | scans `phases/`, `certifications/` | `docs/phases/`, `docs/certifications/` |
@@ -252,7 +252,7 @@ Reference files:
 Verified blocks from `base.html`:
 
 | Block | Use |
-|---|---|
+| --- | --- |
 | `htmltitle` | Replace title rules only |
 | `styles` | Replace/add stylesheets; retain Material base by extending or explicit links |
 | `libs` | Third-party head libraries/polyfills |
@@ -325,7 +325,7 @@ Only override `header.html` or `footer.html` if native Material navigation/tabs/
 ### 5.3 HTML route mapping
 
 | Legacy AIEFS HTML | MkDocs target |
-|---|---|
+| --- | --- |
 | `index.html` | Generate `docs/index.md` as native landing page; optional custom hero in `overrides/main.html` |
 | `404.html` | `overrides/404.html` |
 | `lesson.html` | `docs/phases/<phase>/<lesson>/docs/en.md` and certification lesson docs, plus Material content overrides/hooks |
@@ -425,7 +425,7 @@ Dark/light parity should use Material's `data-md-color-scheme="default|slate"`, 
 ### 6.2 Widget classification
 
 | Widget/module | Classification | Port action |
-|---|---|---|
+| --- | --- | --- |
 | Material header/search/tabs/palette | Replace with native | Remove legacy header, `header.js`, `cmdpalette.js`, `theme-menu.js`, `lang-picker.js` where native features suffice |
 | Built-in search | Replace with native | Use MkDocs built-in `search` plugin; retire Pagefind and `build-search.js` |
 | Footer/back-to-top/navigation tabs | Replace with native | Use Material `navigation.footer`, `navigation.top`, native tabs |
@@ -492,7 +492,7 @@ The implementation must:
 ### 6.4 External dependencies
 
 | Dependency | Current use | Port action |
-|---|---|---|
+| --- | --- | --- |
 | Google Fonts | Every legacy page/builder `FONT_LINK` | Set `theme.font: false`, vendor VT323/Source Serif 4/JetBrains Mono under `docs/assets/fonts/`, remove remote preconnect and font CSS |
 | Vercel analytics | `va.vercel-scripts.com/v1/script.js` | Remove; Material analytics optional and must not be configured for private/offline builds |
 | jsDelivr KaTeX | print/render code | Replace print KaTeX with Python/pymdownx output or local vendored assets |
