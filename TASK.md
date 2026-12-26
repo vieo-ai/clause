@@ -123,6 +123,15 @@ This ledger documents the chronological evolution of the system based on git com
 * **`3ec4542`**: Published `16-documentation-audit-and-alignment-clauseos.md`, evaluating all 13 ADRs, root ledgers, and curriculum specifications against the current project scope.
 * **`941fc14`**: Published `17-totality-project-evaluation-clauseos.md`, reconciling the entire repository history across all 204 Git commits and establishing the definitive 3-step action roadmap.
 
+### Phase 12: Governance Automation, One-Way Plugin Extraction, 6-Layer `MISE_ENV` Overlays & `pitchfork` Supervision (Nov 22 – Dec 21, 2026) [`v0.9.0-dev.3`]
+
+* **`e1f75d7` – `71d3a80`**: Scaffolded community governance (`CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`), `.github/ISSUE_TEMPLATE/01`–`12*.yml`, `PULL_REQUEST_TEMPLATE.md`, and `settings.yml` (closing `GITHUB-01`–`GITHUB-03`).
+* **`f686965` – `61b242a`**: Executed Batch 1 & Batch 2 SSOT synchronization (`e43ceb5` `ADR 006` restoration, `9f31cf3` `ADR 011` Clause/`cxc` refactor, `ca1cddb` `DEF-02` closure, `72222db` `ADR 005` update, `0f6a372`–`fd64c46` `docs/ccefs/00`–`04` alignment).
+* **`8ce9bb9` – `67d2ae5`**: Completed one-way plugin extraction, removing all in-repo `plugins/cx-*` subtrees out of `os/` into standalone `vieo-ai/cx-*` repositories.
+* **`9a78e60` – `d417eed` & `ebb0e19`**: Bumped `.clause.toml` to `v0.9.0-dev.2`, registered `cx-gitkraken`, `cx-kepler`, `cx-n8n`, `cx-open-webui`, `cx-coder`, and `cx-qdrant`, and added `cx status`, `cx flow:start`, `cx ai:ui`, `cx dev:kepler`, and `cx ai:serve` (`848d171` – `8b882d0`).
+* **`e3759bc` – `3715a9e` & `47b1c56`**: Split `.mise.ai.toml` into domain overlays (`.mise.bootstrap.toml`, `.mise.sdk.toml`, `.mise.agents.toml`, `.mise.ade.toml`), committed `config/inference/{config,recipe_options,user_models}.json`, enabled `MISE_EXPERIMENTAL = "1"` in `20-toolchains.toml`, added `--wrapped` to `boot.nu` & `mod.nu` (`286eee1`, `d2060a6`), added `cx svc:{up,down,logs}`, and moved `$HF_HOME` to `${CLAUSE_PROJECT_ROOT}/../models/huggingface` (`47b1c56`).
+* **`6012f66` – `b63d231`**: Removed `[daemons.inferssd]` (`6012f66`), integrated `pitchfork = "2.39.0"` (`176919c`, `33b5483`), bumped `.clause.toml` to `version = "0.9.0-dev.3"` and `edition = "community"` (`3dec477`, `cce8e2e`), wired `[daemons.{comfyui,fastflowlm,unsloth,consul,vault,nomad,boundary,caddy,coredns,nats,prometheus,beam}]` (`93be165`, `b0e799d`, `eb512f0`), closed `BOOT-06` Windows BEAM seed node (`4e8befd`, `a1ad788`, `d39eaba`), numbered overlays `000-paths`–`050-cloud` + `990-env` (`137c0ed` – `c94abd7`), and updated `cx bundle` to export `11-git-history.csv` (`b63d231`).
+
 ---
 
 ## Architectural Decision Records (ADRs)
@@ -133,7 +142,7 @@ This ledger documents the chronological evolution of the system based on git com
 | [ADR 0002](docs/adr/adr_002_two_tier_toolchain_orchestration_mise_renv.md) | Two-Tier Toolchain Orchestration (Mise + Renv) | `6a441003`, `38808378`, `5cecce66`, `06f59fe5`, `4134fc86`, `181da03` | Accepted (Amended) |
 | [ADR 0003](docs/adr/adr_003_dynamic_multi_vendor_hardware_acceleration_matrix.md) | Dynamic Multi-Vendor Hardware Acceleration Matrix | `d42e0b46`, `9db433a1`, `2e8e5150`, `d452e807` | Accepted |
 | [ADR 0004](docs/adr/adr_004_cross_shell_environment_and_path_delimiter_canonicalization.md) | Cross-Shell Environment and PATH Delimiter Canonicalization | `a9f80ea0`, `26d47ba9`, `501bafdb`, `a0994de6`, `134373e0`, `86cf83b` | Accepted (Amended) |
-| [ADR 0005](docs/adr/adr_005_unified_model_storage_hub.md) | Unified Model Storage & Ecosystem Cache Projection | `4e34401e` (`40-ml-hub.toml`), `HF_HOME` Anchoring | Accepted |
+| [ADR 0005](docs/adr/adr_005_unified_model_storage_hub.md) | Unified Model Storage & Ecosystem Cache Projection | `4e34401e` (`40-ml-hub.toml`), `47b1c56` (`../models/huggingface` pending sync) | Accepted (Needs Sync) |
 | [ADR 0006](docs/adr/adr_006-micro-instance-virtualization.md) | Cross-Platform Micro-Instance Virtualization (`cx vm`) | `dbd1af44` (`installer_wsl.ps1`), `41c0f152` (`brew:lima`), `61970fb` | Accepted (Restored) |
 | [ADR 0007](docs/adr/adr_007-open-core-and-monetization.md) | Open-Core Substrate vs. Industry Adaptation Commercialization | Base Substrate vs. Enterprise Industry Packs, 9 Canonical Pillars | Accepted |
 | [ADR 0008](docs/adr/adr_008-virtual-enterprise-agent-hierarchy.md) | Virtual Enterprise Governance, Adversarial Gates & Grounding | Board, Executive, Department Schemas, SSOT Guardrails | Accepted |
@@ -147,37 +156,39 @@ This ledger documents the chronological evolution of the system based on git com
 
 ## Active Roadmap & Implementation Milestones
 
-### Active Phase: Document Tree Synchronization & Code Defect Remediation (Current Milestone: `v0.9.0-dev.1`)
+### Active Phase: Stabilization, Defect Remediation & Overlay Synchronization (Current Milestone: `v0.9.0-dev.3`)
 
-* [x] **Batch 1: Architecture Decision Records & Root Ledgers Synchronization**:
-  * Restored canonical text of `docs/adr/adr_006-micro-instance-virtualization.md` (`cx vm` WSL2/Lima specification), resolving corruption defect `DEF-02`.
-  * Amended `docs/adr/adr_011-clause-language-transpiler-agent-directory.md` to reflect Clause (`.cx`), `cxc` Gleam compiler fork, and the Nine Canonical Operational Pillars.
-  * Appended dated implementation evolution addenda to `ADR 010`, `ADR 012`, and `ADR 013`.
-  * Updated `README.md` to scrub deleted files (`justfile`, `boot.ps1`), add canonical package trees (`packages/clause`, `clause_jet`, `tigah`), and document the 7-Layer Architecture.
-  * Aligned all `TASK.md` ADR markdown hyperlinks with physical on-disk filenames.
-  * Populated `mkdocs.yml` navigation structure and `llms.txt` context index.
-* [ ] **Batch 3: Physical Code & Configuration Defect Remediation**:
-  * Refactor `scripts/cli/nu/config/env.nu` to consume compiled TOML environment variables exported by `cx.ps1` and `cx.sh`, eliminating legacy `.env` reads (`DEF-01`).
-  * Prepend `$env:SCOOP\shims` to session `$env:PATH` in `cx.ps1` and export `SCOOP_SHIMS` in `config/env/20-toolchains.toml` (`DEF-08`).
-  * Update delegation calls in `scripts/cli/nu/commands/pkg/add.nu` from `scoop` and `brew` to `pkg:scoop` and `pkg:brew`, and add alias fallbacks in `scripts/cli/nu/mod.nu`.
-  * Uncomment `./cx.sh test` and `.\cx.ps1 test` in `.github/workflows/ci.yml` so that GitHub Actions actively runs `run_all.nu` (`DEF-03`).
-  * Update path assertions in `tests/system/test_stage1.nu` to inspect `$MISE_INSTALLS_DIR` instead of legacy `$CLAUSE_APPS_DIR` (`DEF-04`).
-  * Strip literal citation markers from `tests/env/test_env.nu` and `test_env.sh` (`DEF-05`).
-  * Mirror `cx.ps1`'s `_CALLER_CLAUSE_STATUS="online"` session preservation guard inside `cx.sh` (`DEF-06`).
-  * Update `plugins/cx-comfyui/hooks/post_install.lua` to emit `extra_model_paths.yaml` bound to `$HF_HUB_CACHE` (`DEF-07`).
-* [ ] **Batch 2: Supreme Curriculum Specifications Synchronization (`docs/ccefs/00`–`04`)**:
-  * Synchronize `00-PROJECT-SPECIFICATION-v3.0.md` to replace `seaxc` with Clause (`.cx`) / `cxc`, add TIGAH, 9 pillars, and `d` (`d01`–`d99`) discussions prefix.
-  * Synchronize `01-ccefs-30-modules-v4.3.md` Stage 1 (Modules 1–5) to reflect the `packages/clause/` (`cxc`) Gleam compiler fork and Monkey-X backends.
-  * Synchronize `02-stage0-foundation-modules-v4.3.md` Module 0.5 to align `clause-vfs` (`.ground/`) with ClauseOS (`cx`).
-  * Synchronize `03-stage1-2-compiler-orchestrator-v4.3.md` Stage 1 & 2 deep-dives to reflect `packages/clause/crates/*` and `crates/clause-pulumi`.
-  * Synchronize `04-vieo-ai-curriculum-portal.md` Track 2 syllabus to "Build Claude, OpenClaw & Hermes in Clause (`.cx`) & TIGAH".
+* [x] **Batch 1 & Batch 2: ADRs, Governance & Curriculum Specifications (`docs/ccefs/00`–`04`)**:
+  * Restored canonical `adr_006-micro-instance-virtualization.md` (`DEF-02` closed in `e43ceb5` / `ca1cddb`), amended `ADR 010`–`013`, and closed `GITHUB-01`–`GITHUB-03` (`71d3a80`, `1962659`, `.github/settings.yml`).
+  * Synchronized `docs/ccefs/00`–`04` (`0f6a372`–`fd64c46`) to Clause (`.cx`), `cxc`, `clause_jet`, TIGAH, and `.apm/`.
+  * [ ] *Secondary `v0.9.0-dev.3` Doc Sync:* Update `ADR 0001`, `ADR 0005` (`../models/huggingface`), `README.md`, and `docs/ccefs/00`–`04` for `000`–`990` overlays, `pitchfork`, and externalized `vieo-ai/cx-*` plugins.
 
-### Phase 12: Clause Language Compiler Core (`cxc`), TIGAH & `clause_jet` Runtimes (Stage 1 Master Track)
+* [ ] **Batch 3: Open Monorepo Code & CI Defect Remediation (`10` Open in `06`)**:
+  * Refactor `scripts/cli/nu/config/env.nu` to consume compiled TOML vars from `cx.ps1`/`cx.sh` (`DEF-01`).
+  * Uncomment `./cx.sh test` and `.\cx.ps1 test` in `.github/workflows/ci.yml` (`DEF-03`).
+  * Update `tests/system/test_stage1.nu` to probe `$MISE_INSTALLS_DIR` instead of `$CLAUSE_APPS_DIR` (`DEF-04`).
+  * Clean literal `[cite: ...]` strings, dead `env.ps1`/`env.sh` sources, and 0-byte runners in `tests/env/` (`DEF-05`).
+  * Mirror `_CALLER_CLAUSE_STATUS="online"` subshell guard in `cx.sh` (`DEF-06`).
+  * Export `SCOOP_SHIMS` in `config/env/20-toolchains.toml` and prepend `$env:SCOOP\shims` in `cx.ps1` (`DEF-08`).
+  * Fix `pkg:scoop`/`pkg:brew` delegation in `commands/pkg/add.nu` (`DEF-09`), ingest `"bin"` in `commands/pkg/scoop.nu` (`DEF-10`), add flat command redirects in `mod.nu` (`DEF-11`), and fix Scoop probe path in `commands/boot_check.nu` (`DEF-12`).
+* [ ] **`v0.9.0-dev.3` Overlay, Daemon & Wrapper Stabilization (`Findings A–C` & `BOOT-01`–`BOOT-09`)**:
+  * **Finding A (`.mise.050-cloud.toml`):** Parameterize `.home/.local/share/{nats,prometheus}` with `{{env.CLAUSE_DATA_DIR}}` and replace non-portable `ready_cmd = "true"` in `[daemons.coredns]`.
+  * **Finding B (`config/env/20-toolchains.toml`):** Append `,990-env` to `MISE_ENV` so `.mise.990-env.toml` loads by default.
+  * **Finding C (`scripts/cli/nu/`):** Align `ai/{serve,ui}.nu`, `dev/kepler.nu`, and `flow/start.nu` with `000`–`990` overlays, `lemond`, `../models/huggingface`, and `pitchfork` (`cx svc:up`), and update `core/boot.nu` from `packages/carrier_jet/` to `packages/clause_jet/`.
+  * [x] `BOOT-06`: Windows `beam` seed node fixed via `4e8befd`, `a1ad788`, and `d39eaba`.
+  * [ ] `BOOT-07`: Provision baseline `ops/config/{Caddyfile,Corefile,prometheus.yml,consul.hcl,nomad.hcl,vault.hcl}` and Gleam renderer/validator (`packages/clause_cli/`).
+  * [ ] `BOOT-08`: Validate live flags/ports for `[daemons.{comfyui,fastflowlm,unsloth}]` (`93be165`).
+  * [ ] `BOOT-09`: Add cross-platform daemon lifecycle gate (`tests/system/test_daemons.nu`).
+  * [ ] *External `vieo-ai/cx-*` Plugin Repos:* Close `DEF-07` (`cx-comfyui` `extra_model_paths.yaml` $
+ightarrow$ `../models/huggingface`) and `BOOT-01`–`BOOT-05` (`cx-inferssd`, `cx-n8n`, `cx-qdrant`, `cx-unsloth`).
+
+### Phase 13: Clause Language Compiler Core (`cxc`), TIGAH & `clause_jet` Runtimes (Stage 1 Master Track)
 
 * [ ] **Compiler Workspace Extraction (`packages/clause/`)**:
   * Fork `gleam-lang/gleam` core into `packages/clause/crates/{clause-core,clause-cli,clause-lsp,clause-wasm,clause-runtime}`.
   * Implement `brand.rs` establishing Clause branding, `.cx` extension, `clause.toml` manifest, and `cxc` binary target.
   * Anchor Cargo build cache to `${CLAUSE_DATA_DIR}/cargo` via `20-toolchains.toml`.
+
 * [ ] **Nine-Pillar Grammar & Type Checking Extensions**:
   * Implement Tier 1 top-level declaration keywords (`kernel`, `service_provider`, `infra`, `provider`, `agent`, `gateway`, `trunk`, `bridge`, `dialplan`, `bus`, `rack`, `patchbay`, `split`, `stage`, `mcr`, `headend`, `airgap`, `sortie`).
   * Add static domain passes: 100% split rights verification, sample-rate matching, and `@airgap` egress checks.
@@ -191,11 +202,12 @@ This ledger documents the chronological evolution of the system based on git com
   * Implement self-contained agent directory packaging (`agent.cx`, `team/`, `skills/`, `mcp/`, `clause.toml`).
   * Wire polyglot build commands into the command router (`cx build`, `cx run`).
 
-### Phase 13: Distributed Orchestration, Micro-VMs & Bare-Metal MaaS (Stage 2 Master Track)
+### Phase 14: Distributed Orchestration, Micro-VMs & Bare-Metal MaaS (Stage 2 Master Track)
 
 * [ ] **BEAM Cluster Orchestrator (`packages/clause_jet/` & `services/orchestrator/`)**:
   * Translate Tim Boring's Cube orchestrator into OTP actors: 5-state Task FSM (`Pending` -> `Scheduled` -> `Running` -> `Completed`/`Failed`).
   * Implement Google Borg E-PVM marginal cost scheduler extended with GPU VRAM/NPU telemetry.
+
 * [ ] **Hermetic Cluster Daemon Anchoring**:
   * Author `ops/config/nomad.hcl` bound to `$CLAUSE_HOME/.local/share/nomad` with `raw_exec` enabled.
   * Author `ops/config/consul.hcl` bound to `$CLAUSE_HOME/.local/share/consul` with UI enabled.
@@ -208,23 +220,25 @@ This ledger documents the chronological evolution of the system based on git com
   * Coordinate API-driven iPXE netboots via Pixiecore against Consul inventories.
   * Author Packer templates for memory-resident micro-distros with embedded Stage 0 trampolines.
 
-### Phase 14: Transmedia DSP, Carrier Telecom & Virtual Enterprise Swarms (Stages 3–5)
+### Phase 15: Transmedia DSP, Carrier Telecom & Virtual Enterprise Swarms (Stages 3–5)
 
 * [ ] **Transmedia DSP & Hardware Buses**:
   * Wire zero-allocation audio threads (`oximedia`, `nih-plug`) to `bus`, `rack`, and `stem` language primitives.
   * Ingest live NDI, SDI, SMPTE, Dante, AES67, OSC, and MIDI streams.
   * Mount Storytold Craft suites (`vendor/craft/*`) via Git subtrees alongside round-trip OTIO/AAF/FCPXML bridges.
+
 * [ ] **Carrier Softswitch & Media Routing**:
   * Compile `.cx` `target: beam` topologies to Erlang/OTP 29 running Kazoo Class 5 softswitch and Membrane live OTT pipelines.
 * [ ] **TIGAH Agent Swarms & Virtual Enterprise Governance**:
-  * Scaffold `.apm/` board, executive, and departmental hierarchies with `apm.yml` and `apm build` compiler projection.
+  * Scaffold `.enterprise/` (and `.apm/`) board, executive, and departmental hierarchies.
   * Train contained 1B–7B domain SLMs via Unsloth into `$HF_HUB_CACHE` with zero-evasion weights.
   * Enforce adversarial gatekeeper validation (`cx test` exit `0`) unlocking dynamic Vault Git merge tokens.
 
-### Phase 15: Release Promotion & Commercial Fork
+### Phase 16: Release Promotion & Commercial Fork
 
 * [ ] **Substrate Audit**: Full pass of `run_all.nu` hermeticity and orchestration tests on Windows, Linux, and macOS runners.
-* [ ] **Version Promotion**: Promote `.clause.toml` from `v0.9.0-dev.1` to `1.0.0` and cut `v1.0.0` git tag (stripping `-dev` / milestone markers).
+
+* [ ] **Version Promotion**: Promote `.clause.toml` from `v0.9.0-dev.3` to `1.0.0` and cut `v1.0.0` git tag (stripping `-dev` / milestone markers).
 * [ ] **Publish Open Core**: Ship the unconstrained Apache 2.0 / MIT substrate.
 * [ ] **Fork Commercial Track**: Initialize the enterprise repository for industry-specific compliance packs and connectors (`ADR 0007`).
 
@@ -232,4 +246,4 @@ This ledger documents the chronological evolution of the system based on git com
 
 ## Immediate Implementation Step
 
-With the project ledger synchronized with `11-git-history` (Commits `559d454d` through `941fc14`) and aligned with the `v0.9.0-dev.1` source bundle, the immediate action is executing **Batch 3 Code Defect Remediation** (`env.nu` TOML hydration, Scoop shims in PATH, `add.nu` delegation fix, and uncommenting CI tests) to flip the governance gate to **FULL PASS** and unblock **Phase 12 (packages/clause/ cxc compiler construction)**.
+With the project ledger synchronized with `11-git-history` (Commits `559d454d` through `b63d231`), `05-source-bundle-audit-report-v2.md`, and `06-clauseos-source-bundle.md` (`v0.9.0-dev.3`, 145 tracked files), the immediate action is closing the **10 open Batch 3 monorepo defects (`DEF-01`, `DEF-03`–`DEF-06`, `DEF-08`–`DEF-12`)** alongside **Findings A–C** and **`BOOT-07`–`BOOT-09`** to flip `cx test` and GitHub Actions CI to **FULL PASS** and unblock **Phase 13 (`packages/clause/` `cxc` compiler construction)**.
