@@ -39,7 +39,7 @@ This is a filesystem inventory, not a Git-tracked-file listing.
 Direct collisions with the stated `clause` ownership:
 
 | Reserved path | Current state | Evidence / required handling |
-|---|---|---|
+| --- | --- | --- |
 | `README.md` | Present at root; curriculum-specific | Move its curriculum content to `docs/aiefs/README.md`; do not replace Clause's root README. The current site builder also reads it as an input ([`site/build.js`](site/build.js#L34), [`site/build.js`](site/build.js#L2287)). |
 | `scripts/` | Present, 124 files | Move AIEFS-specific tools under `docs/aiefs/scripts/` or refactor them into Clause's reserved command system; update callers and workflows. |
 | `.github/` | Present, 37 files including 14 workflows | Do not move or replace Clause's directory. Merge/adapt AIEFS workflows and issue templates into the Clause-owned `.github/`; update commands to target `docs/aiefs/`. |
@@ -122,7 +122,7 @@ Operational caveats:
 ### B2. Script classification
 
 | Disposition | Scripts / groups | Recommendation |
-|---|---|---|
+| --- | --- | --- |
 | **Replace with native MkDocs/Material** | [`site/build-search.js`](site/build-search.js#L1), [`site/build-hubs.js`](site/build-hubs.js), [`site/build-discovery.js`](site/build-discovery.js), [`site/clean-urls.js`](site/clean-urls.js) | Use Material search, MkDocs navigation, native Markdown routes and templates. Preserve custom behavior only where it is part of CDD metadata rather than page stitching. |
 | **Port to a small hook or `cx docs:*` command** | [`scripts/audit_lessons.py`](scripts/audit_lessons.py), [`scripts/audit_certifications.py`](scripts/audit_certifications.py), [`scripts/check_quiz_bias.py`](scripts/check_quiz_bias.py), [`scripts/link_check.py`](scripts/link_check.py), [`scripts/audit_manuals.js`](scripts/audit_manuals.js), [`scripts/build_catalog.py`](scripts/build_catalog.py#L68), [`site/build-agents.js`](site/build-agents.js), [`site/build-cheatsheets.js`](site/build-cheatsheets.js), [`site/build-interviews.js`](site/build-interviews.js), [`site/build-manuals.js`](site/build-manuals.js), [`site/build-projects.js`](site/build-projects.js), [`site/build-practice.js`](site/build-practice.js), [`site/build-landscape.js`](site/build-landscape.js), [`site/build-lessons.js`](site/build-lessons.js) | Keep validation and structured-data generation that directly supports the curriculum. Change paths and outputs; emit canonical Markdown/index data, not a parallel hand-built HTML site. Generate nav and `llms.txt` from the same validated track index. |
 | **Retain narrowly for interactive assets** | [`site/build-playground.js`](site/build-playground.js), [`site/build-practice.js`](site/build-practice.js) | Keep only if needed to bundle and vendor browser-worker/runtime assets. Ensure deterministic, offline builds and scoped page mounts. |
@@ -135,7 +135,7 @@ The site build/prebuild/search/agent inventory is: [`site/build.js`](site/build.
 ### B3. Network and CDN assumptions
 
 | Dependency | Evidence | Air-gap consequence |
-|---|---|---|
+| --- | --- | --- |
 | Google Fonts | [`site/index.html`](site/index.html#L25), plus numerous page and generator templates | Fonts fail to load offline; vendor licensed font files or use local/system stacks. |
 | Pyodide CDN | [`site/build-practice.js`](site/build-practice.js#L36), [`site/practice.js`](site/practice.js#L4), [`site/playground-loader.js`](site/playground-loader.js#L187) | Browser Python runtime and its WASM/package assets currently rely on remote delivery. Vendor the required runtime or make execution explicitly unavailable offline with an honest status. |
 | KaTeX CDN | [`site/practice.js`](site/practice.js#L4), [`site/build-cheatsheets.js`](site/build-cheatsheets.js#L1370) | Math rendering depends on jsDelivr. Vendor CSS/fonts/JS or use a built-in rendering strategy that works from local assets. |
@@ -190,7 +190,7 @@ These are legacy HTML outputs or source templates mixed in `site/`; inspect thei
 ### C2. Interactive widgets and mount readiness
 
 | Feature | Source files / dependencies | DOM ownership and Material navigation |
-|---|---|---|
+| --- | --- | --- |
 | Header, theme, command palette, search | [`site/header.js`](site/header.js), [`site/cmdpalette.js`](site/cmdpalette.js), [`site/style.css`](site/style.css); Pagefind | Document-global listeners and `DOMContentLoaded` initialization; not instant-navigation-safe without an idempotent `document$` lifecycle. |
 | Lesson rendering, quiz, sidebar, progress checkpoints, Mermaid, next-step panels | Large inline script in [`site/lesson.html`](site/lesson.html), [`site/progress.js`](site/progress.js), [`site/next-step.js`](site/next-step.js), [`site/lesson-walkthrough.css`](site/lesson-walkthrough.css), [`site/code.css`](site/code.css); [`site/highlights.js`](site/highlights.js) | Current controller has page-wide DOM assumptions; it needs extraction into scoped mount/destroy components. `AIFSProgress` uses browser storage and is independent of remote services. |
 | Progress tracking | [`site/progress.js`](site/progress.js), [`site/app.js`](site/app.js) | Local-storage data model can remain; mount/unmount page presentation and avoid duplicate listeners on navigation. |
@@ -209,7 +209,7 @@ The central contract for surviving widgets should be a page-element mount return
 ## D. Four-Track CDD and SSOT Alignment
 
 | Requested track | Existing source mapping | Current fit / gap |
-|---|---|---|
+| --- | --- | --- |
 | **Track 1 — `docs/ccefs/`: 30-Module ClauseOS Master Track** | No distinct ClauseOS curriculum was found in the current repository. | New content/route, not a simple rename of the current AIEFS curriculum. |
 | **Track 2 — `docs/tracks/`: build Claude Code, OpenClaw, Hermes in Clause & Rust** | Agent/coding material in phases 14–16 and capstones; the Rust agent shell project ([`projects/rust-agent-shell/`](projects/rust-agent-shell)) has grammar, filesystem, session, and streaming stages. OpenClaw appears as a case study in [`phases/16-multi-agent-and-swarms/25-case-studies-2026-sota/docs/en.md`](phases/16-multi-agent-and-swarms/25-case-studies-2026-sota/docs/en.md); Hermes appears in handoff references such as [`phases/14-agent-engineering/40-multi-session-handoff/docs/en.md`](phases/14-agent-engineering/40-multi-session-handoff/docs/en.md). | These are useful prerequisites and references, but not an ordered build track for those systems in Clause/Rust. A route manifest and explicit project/build outcomes are needed. |
 | **Track 3 — `docs/aiefs/`: AIEFS Reference Encyclopedia** | Existing `phases/`, `certifications/`, `projects/`, `manuals/`, `cheatsheets/`, `glossary/`, `skills/`, interviews, and practice content. | Most direct migration: retain AIEFS paths under a distinct namespace and have Tracks 1/2 link to stable AIEFS lesson IDs. |
