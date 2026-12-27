@@ -1,5 +1,5 @@
-# scripts/cli/nu/commands/add.nu
-# Unified package installer: `cx add <mise|scoop|brew>:<pkg[@ver]> [--target (-e) <overlay>]`
+# scripts/cli/nu/commands/pkg/add.nu
+# Unified package installer: `cx pkg:add <mise|scoop|brew>:<pkg[@ver]> [--target (-e) <overlay>]`
 
 use ../../core/toml_pin.nu [pin-bootstrap-pkg]
 
@@ -28,16 +28,16 @@ def main [
         }
         "scoop" => {
             if ($target | is-not-empty) {
-                ^$nu_bin $mod_nu scoop install $parsed.target --env $target
+                ^$nu_bin $mod_nu pkg:scoop install $parsed.target --env $target
             } else {
-                ^$nu_bin $mod_nu scoop install $parsed.target
+                ^$nu_bin $mod_nu pkg:scoop install $parsed.target
             }
         }
         "brew" => {
             if ($target | is-not-empty) {
-                ^$nu_bin $mod_nu brew install $parsed.target --env $target
+                ^$nu_bin $mod_nu pkg:brew install $parsed.target --env $target
             } else {
-                ^$nu_bin $mod_nu brew install $parsed.target
+                ^$nu_bin $mod_nu pkg:brew install $parsed.target
             }
         }
         _ => {
