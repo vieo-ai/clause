@@ -1,29 +1,19 @@
 # scripts/cli/nu/config/env.nu - ClauseOS Canonical Nushell Environment
+# Consumes canonical CLAUSE_*, HOME, USERPROFILE, LOCALAPPDATA/APPDATA, and XDG_*
+# variables compiled from config/env/*.toml by cx.ps1 / cx.sh, with deterministic
+# standalone fallbacks if invoked directly outside Stage 0.
 
 # ==============================================================================
-# 1. RESOLVE PROJECT ROOT & LOAD CANONICAL ENVIRONMENT FROM .ENV (SSOT)
+# 1. RESOLVE PROJECT ROOT & HERMETIC BASE ANCHORS
 # ==============================================================================
-let project_root = if ("CLAUSE_PROJECT_ROOT" in $env) {
+let project_root = if ("CLAUSE_PROJECT_ROOT" in $env) and ($env.CLAUSE_PROJECT_ROOT | is-not-empty) {
     $env.CLAUSE_PROJECT_ROOT
 } else {
     $env.FILE_PWD | path join ".." ".." ".." ".." | path expand
 }
 
-# Ingest root .env file as canonical configuration data source
-let dot_env_file = ($project_root | path join ".env")
-if ($dot_env_file | path exists) {
-    open $dot_env_file
-    | lines
-    | parse "{key}={value}"
-    | where { |row| not ($row.key | str starts-with "#") and ($row.key | str trim | is-not-empty) }
-    | each { |row|
-        let clean_val = ($row.value | str trim | str trim --char '"' | str trim --char "'")
-        load-env { ($row.key | str trim): $clean_val }
-    }
-}
-
 let is_windows  = (($nu.os-info.name | str lowercase) == "windows")
-let clause_home = ($project_root | path join ($env.CLAUSE_HOME? | default ".home"))
+let clause_home = ($env.CLAUSE_HOME? | default ($project_root | path join ".home"))
 
 $env.CLAUSE_PROJECT_ROOT = $project_root
 $env.CLAUSE_HOME         = $clause_home
@@ -31,108 +21,98 @@ $env.HOME                = $clause_home
 $env.USERPROFILE         = $clause_home
 
 # ==============================================================================
-# 2. PLATFORM DIRECTORY ANCHORS
+# 2. PLATFORM DIRECTORY ANCHORS (TOML-COMPILED WITH STANDALONE FALLBACKS)
 # ==============================================================================
 if $is_windows {
-    # --------------------------------------------------------------------------
-    # Scrub all POSIX-specific keys from the Nushell environment on Windows.
-    # Passing -i ignores missing keys without throwing errors.
-    # --------------------------------------------------------------------------
-    hide-env -i (
-        [
-            "XDG_CONFIG_HOME"
-            "XDG_DATA_HOME"
-            "XDG_STATE_HOME"
-            "XDG_CACHE_HOME"
-            "POSIX_CLAUSE_BIN_DIR"
-            "POSIX_CLAUSE_APPS_DIR"
-            "POSIX_CLAUSE_LOGS_DIR"
-        ]
-    )
+    hide-env -i [
+        "XDG_CONFIG_HOME"
+        "XDG_DATA_HOME"
+        "XDG_STATE_HOME"
+        "XDG_CACHE_HOME"
+    ]
 
-    let win_local   = ($project_root | path join $env.WIN_LOCALAPPDATA)
-    let win_roaming = ($project_root | path join $env.WIN_APPDATA)
+    let data_dir   = ($env.CLAUSE_DATA_DIR?   | default ($env.LOCALAPPDATA? | default ($clause_home | path join "AppData" "Local")))
+    let cache_dir  = ($env.CLAUSE_CACHE_DIR?  | default ($data_dir | path join "cache"))
+    let state_dir  = ($env.CLAUSE_STATE_DIR?  | default ($data_dir | path join "state"))
+    let config_dir = ($env.CLAUSE_CONFIG_DIR? | default ($data_dir | path join "config"))
+    let temp_dir   = ($env.CLAUSE_TEMP_DIR?   | default ($data_dir | path join "Temp"))
+    let roaming    = ($env.APPDATA?           | default ($clause_home | path join "AppData" "Roaming"))
 
-    $env.LOCALAPPDATA = $win_local
-    $env.APPDATA      = $win_roaming
+    $env.LOCALAPPDATA      = $data_dir
+    $env.APPDATA           = $roaming
+    $env.CLAUSE_DATA_DIR   = $data_dir
+    $env.CLAUSE_CACHE_DIR  = $cache_dir
+    $env.CLAUSE_STATE_DIR  = $state_dir
+    $env.CLAUSE_CONFIG_DIR = $config_dir
+    $env.CLAUSE_TEMP_DIR   = $temp_dir
 
-    $env.CLAUSE_BIN_DIR   = ($project_root | path join $env.WIN_CLAUSE_BIN_DIR)
-    $env.CLAUSE_APPS_DIR  = ($project_root | path join $env.WIN_CLAUSE_APPS_DIR)
-    $env.CLAUSE_CACHE_DIR = ($project_root | path join $env.WIN_CLAUSE_CACHE_DIR)
-    $env.CLAUSE_TEMP_DIR  = ($project_root | path join $env.WIN_CLAUSE_TEMP_DIR)
-    $env.CLAUSE_LOGS_DIR  = ($project_root | path join $env.WIN_CLAUSE_LOGS_DIR)
+    $env.CLAUSE_BIN_DIR  = ($env.CLAUSE_BIN_DIR?  | default ($data_dir | path join "Programs" "bin"))
+    $env.CLAUSE_APPS_DIR = ($env.CLAUSE_APPS_DIR? | default ($data_dir | path join "Programs" "apps"))
+    $env.CLAUSE_LOGS_DIR = ($env.CLAUSE_LOGS_DIR? | default ($data_dir | path join "Programs" "logs"))
 
-    # --------------------------------------------------------------------------
-    # HERMETIC NT HOME & SCRATCH LOCKDOWN (From .env definitions)
-    # --------------------------------------------------------------------------
-    $env.TEMP = ($project_root | path join $env.WIN_TEMP)
-    $env.TMP  = ($project_root | path join $env.WIN_TMP)
+    $env.TEMP = ($env.TEMP? | default $temp_dir)
+    $env.TMP  = ($env.TMP?  | default $temp_dir)
 
-    if ($env.WIN_HOMEDRIVE? | is-not-empty) and ($env.WIN_HOMEPATH? | is-not-empty) {
-        $env.HOMEDRIVE = $env.WIN_HOMEDRIVE
-        $env.HOMEPATH  = $env.WIN_HOMEPATH
-    } else {
+    if ($env.HOMEDRIVE? | is-empty) or ($env.HOMEPATH? | is-empty) {
         let home_drive = ($clause_home | parse -r '^(?P<drive>[A-Za-z]:)(?P<path>\\.*)$')
         if ($home_drive | is-not-empty) {
             $env.HOMEDRIVE = $home_drive.0.drive
             $env.HOMEPATH  = $home_drive.0.path
         }
     }
-
-    $env.MISE_DATA_DIR   = ($win_local | path join "mise")
-    $env.MISE_CONFIG_DIR = ($win_roaming | path join "mise")
-    $env.MISE_STATE_DIR  = ($win_local | path join "mise" "state")
-    $env.MISE_CACHE_DIR  = ($win_local | path join "mise" "cache")
-    $env.MISE_LOG_FILE   = ($win_local | path join "mise" "logs" "mise.log")
-    $env.GH_CONFIG_DIR   = ($win_roaming | path join "GitHub CLI")
 } else {
-    # --------------------------------------------------------------------------
-    # Scrub Windows-specific keys from the Nushell environment on POSIX.
-    # --------------------------------------------------------------------------
-    hide-env -i (
-        [
-            "WIN_LOCALAPPDATA"
-            "WIN_APPDATA"
-            "WIN_CLAUSE_BIN_DIR"
-            "WIN_CLAUSE_APPS_DIR"
-            "WIN_CLAUSE_LOGS_DIR"
-            "WIN_CLAUSE_TEMP_DIR"
-            "WIN_CLAUSE_CACHE_DIR"
-        ]
-    )
-    
-    $env.XDG_CONFIG_HOME = ($project_root | path join $env.XDG_CONFIG_HOME)
-    $env.XDG_DATA_HOME   = ($project_root | path join $env.XDG_DATA_HOME)
-    $env.XDG_STATE_HOME  = ($project_root | path join $env.XDG_STATE_HOME)
-    $env.XDG_CACHE_HOME  = ($project_root | path join $env.XDG_CACHE_HOME)
+    let data_dir   = ($env.CLAUSE_DATA_DIR?   | default ($env.XDG_DATA_HOME?   | default ($clause_home | path join ".local" "share")))
+    let cache_dir  = ($env.CLAUSE_CACHE_DIR?  | default ($env.XDG_CACHE_HOME?  | default ($clause_home | path join ".cache")))
+    let state_dir  = ($env.CLAUSE_STATE_DIR?  | default ($env.XDG_STATE_HOME?  | default ($clause_home | path join ".local" "state")))
+    let config_dir = ($env.CLAUSE_CONFIG_DIR? | default ($env.XDG_CONFIG_HOME? | default ($clause_home | path join ".config")))
+    let temp_dir   = ($env.CLAUSE_TEMP_DIR?   | default ($cache_dir | path join "tmp_bootstrap"))
 
-    $env.CLAUSE_BIN_DIR   = ($project_root | path join $env.POSIX_CLAUSE_BIN_DIR)
-    $env.CLAUSE_APPS_DIR  = ($project_root | path join $env.POSIX_CLAUSE_APPS_DIR)
-    $env.CLAUSE_CACHE_DIR = $env.XDG_CACHE_HOME
-    $env.CLAUSE_TEMP_DIR  = ($env.XDG_CACHE_HOME | path join "tmp_bootstrap")
-    $env.CLAUSE_LOGS_DIR  = ($project_root | path join $env.POSIX_CLAUSE_LOGS_DIR)
+    $env.XDG_DATA_HOME     = $data_dir
+    $env.XDG_CACHE_HOME    = $cache_dir
+    $env.XDG_STATE_HOME    = $state_dir
+    $env.XDG_CONFIG_HOME   = $config_dir
+    $env.CLAUSE_DATA_DIR   = $data_dir
+    $env.CLAUSE_CACHE_DIR  = $cache_dir
+    $env.CLAUSE_STATE_DIR  = $state_dir
+    $env.CLAUSE_CONFIG_DIR = $config_dir
+    $env.CLAUSE_TEMP_DIR   = $temp_dir
 
-    $env.MISE_DATA_DIR   = ($env.XDG_DATA_HOME | path join "mise")
-    $env.MISE_CONFIG_DIR = ($env.XDG_CONFIG_HOME | path join "mise")
-    $env.MISE_STATE_DIR  = ($env.XDG_STATE_HOME | path join "mise")
-    $env.MISE_CACHE_DIR  = ($env.XDG_CACHE_HOME | path join "mise")
-    $env.MISE_LOG_FILE   = ($env.XDG_STATE_HOME | path join "mise" "logs" "mise.log")
-    $env.GH_CONFIG_DIR   = ($env.XDG_CONFIG_HOME | path join "gh")
+    $env.CLAUSE_BIN_DIR  = ($env.CLAUSE_BIN_DIR?  | default ($clause_home | path join ".local" "bin"))
+    $env.CLAUSE_APPS_DIR = ($env.CLAUSE_APPS_DIR? | default ($clause_home | path join ".local" "apps"))
+    $env.CLAUSE_LOGS_DIR = ($env.CLAUSE_LOGS_DIR? | default ($clause_home | path join ".local" "logs"))
 }
 
 # ==============================================================================
-# 3. DIRECTORY INVARIANTS & HERMETIC SSH CONTAINMENT
+# 3. TOOLCHAIN & IDENTITY ANCHORS
 # ==============================================================================
-let ssh_dir = ($clause_home | path join ".ssh")
+let mise_data = ($env.MISE_DATA_DIR? | default ($env.CLAUSE_DATA_DIR | path join "mise"))
+$env.MISE_DATA_DIR     = $mise_data
+$env.MISE_CACHE_DIR    = ($env.MISE_CACHE_DIR?    | default ($env.CLAUSE_CACHE_DIR | path join "mise"))
+$env.MISE_STATE_DIR    = ($env.MISE_STATE_DIR?    | default ($env.CLAUSE_STATE_DIR | path join "mise"))
+$env.MISE_CONFIG_DIR   = ($env.MISE_CONFIG_DIR?   | default ($env.CLAUSE_CONFIG_DIR | path join "mise"))
+$env.MISE_LOG_FILE     = ($env.MISE_LOG_FILE?     | default ($env.CLAUSE_LOGS_DIR | path join "mise.log"))
+$env.MISE_SHIMS_DIR    = ($env.MISE_SHIMS_DIR?    | default ($mise_data | path join "shims"))
+$env.MISE_INSTALLS_DIR = ($env.MISE_INSTALLS_DIR? | default ($mise_data | path join "installs"))
+
+$env.GIT_CONFIG_GLOBAL = ($env.GIT_CONFIG_GLOBAL? | default ($clause_home | path join ".gitconfig"))
+$env.NU_CONFIG_DIR     = ($env.NU_CONFIG_DIR?     | default ($project_root | path join "scripts" "cli" "nu" "config"))
+$env.PULUMI_HOME       = ($env.PULUMI_HOME?       | default ($clause_home | path join ".pulumi"))
+$env.GH_CONFIG_DIR     = ($env.GH_CONFIG_DIR?     | default ($env.CLAUSE_CONFIG_DIR | path join "gh"))
+
+# ==============================================================================
+# 4. DIRECTORY INVARIANTS & HERMETIC SSH CONTAINMENT
+# ==============================================================================
+let ssh_dir = ($env.CLAUSE_SSH_DIR? | default ($clause_home | path join ".ssh"))
+$env.CLAUSE_SSH_DIR = $ssh_dir
 
 for dir in [$env.CLAUSE_CACHE_DIR $env.CLAUSE_BIN_DIR $ssh_dir] {
     if not ($dir | path exists) { mkdir $dir }
 }
 
-let ssh_config  = ($ssh_dir | path join "config")
-let known_hosts = ($ssh_dir | path join "known_hosts")
-let id_ed25519  = ($ssh_dir | path join "id_ed25519")
-let id_rsa      = ($ssh_dir | path join "id_rsa")
+let ssh_config  = ($env.CLAUSE_SSH_CONFIG?      | default ($ssh_dir | path join "config"))
+let known_hosts = ($env.CLAUSE_SSH_KNOWN_HOSTS? | default ($ssh_dir | path join "known_hosts"))
+let id_ed25519  = ($env.CLAUSE_SSH_KEY_ED25519? | default ($ssh_dir | path join "id_ed25519"))
+let id_rsa      = ($env.CLAUSE_SSH_KEY_RSA?     | default ($ssh_dir | path join "id_rsa"))
 
 # Format paths with forward slashes for cross-platform OpenSSH compatibility
 let ssh_config_str  = ($ssh_config | str replace -a '\' '/')
@@ -148,20 +128,13 @@ if ($ssh_config | path exists) {
 
 # Standalone SSH routing proxy for interactive commands in Nushell
 def --env ssh [...args: string] {
-    let cfg = ($env.CLAUSE_HOME | path join ".ssh" "config" | str replace -a '\' '/')
+    let cfg = ($env.CLAUSE_SSH_CONFIG? | default ($env.CLAUSE_HOME | path join ".ssh" "config") | str replace -a '\' '/')
     if ($cfg | path exists) {
         ^ssh -F $cfg ...$args
     } else {
         ^ssh ...$args
     }
 }
-
-# ==============================================================================
-# 4. IDENTITY & CONFIG ROUTING
-# ==============================================================================
-$env.GIT_CONFIG_GLOBAL = ($project_root | path join $env.GIT_CONFIG_GLOBAL)
-$env.NU_CONFIG_DIR     = ($project_root | path join $env.NU_CONFIG_DIR)
-$env.PULUMI_HOME       = ($project_root | path join $env.PULUMI_HOME)
 
 # ==============================================================================
 # 5. PATH INJECTION (STAGE 0 BINARIES ONLY)
@@ -182,7 +155,7 @@ let current_paths = ($raw_paths
     | where { |p| ($p | str trim) != "" }
 )
 
-if not ($current_paths | any { |p| 
+if not ($current_paths | any { |p|
     if ($p | path exists) { ($p | path expand) == $bin_dir } else { $p == $bin_dir }
 }) {
     $env.PATH = ($current_paths | prepend $bin_dir)
@@ -191,9 +164,9 @@ if not ($current_paths | any { |p|
 }
 
 # ==============================================================================
-# 6. DYNAMIC MISE ACTIVATION OVERLAY GENERATION
+# 6. DYNAMIC MISE ACTIVATION OVERLAY GENERATION (STANDALONE FALLBACK)
 # ==============================================================================
-let mise_path = ($env.NU_CONFIG_DIR | path join "mise.nu")
-if (which mise | is-not-empty) {
-    ^mise activate nu | save $mise_path --force
+let mise_path = ($env.CLAUSE_MISE_NU? | default ($env.NU_CONFIG_DIR | path join "mise.nu"))
+if (which mise | is-not-empty) and ((($env.CLAUSE_STATUS? | default "") != "online") or (not ($mise_path | path exists))) {
+    with-env { MISE_DISABLE_TOOLS: "1" } { ^mise activate nu | save $mise_path --force }
 }
