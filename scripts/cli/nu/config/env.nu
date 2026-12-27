@@ -137,7 +137,7 @@ def --env ssh [...args: string] {
 }
 
 # ==============================================================================
-# 5. PATH INJECTION (STAGE 0 BINARIES ONLY)
+# 5. PATH INJECTION (STAGE 0 BINARIES ALWAYS FIRST)
 # ==============================================================================
 let bin_dir = ($env.CLAUSE_BIN_DIR | path expand)
 
@@ -155,13 +155,13 @@ let current_paths = ($raw_paths
     | where { |p| ($p | str trim) != "" }
 )
 
-if not ($current_paths | any { |p|
-    if ($p | path exists) { ($p | path expand) == $bin_dir } else { $p == $bin_dir }
-}) {
-    $env.PATH = ($current_paths | prepend $bin_dir)
-} else {
-    $env.PATH = $current_paths
-}
+$env.PATH = (
+    $current_paths
+    | where { |p|
+        if ($p | path exists) { ($p | path expand) != $bin_dir } else { $p != $bin_dir }
+    }
+    | prepend $bin_dir
+)
 
 # ==============================================================================
 # 6. DYNAMIC MISE ACTIVATION OVERLAY GENERATION (STANDALONE FALLBACK)
