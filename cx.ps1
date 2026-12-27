@@ -270,6 +270,13 @@ if (-not $IsOSWindows -and $env:HOMEBREW_PREFIX) {
     }
 }
 
+if ($IsOSWindows -and $env:SCOOP_SHIMS) {
+    if ($env:PATH -notlike "*$($env:SCOOP_SHIMS)*") {
+        $env:PATH = "$($env:PATH);$($env:SCOOP_SHIMS)"
+    }
+}
+
+
 # ==============================================================================
 # LOGGING SYSTEM INITIALIZATION
 # ==============================================================================

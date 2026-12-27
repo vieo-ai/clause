@@ -42,6 +42,7 @@ HOMEBREW_NO_ENV_HINTS       = "1"
 [env.windows]
 SCOOP                       = "${CLAUSE_CACHE_DIR}/toolchain/scoop"
 SCOOP_GLOBAL                = "${CLAUSE_CACHE_DIR}/toolchain/scoop_global"
+SCOOP_SHIMS                 = "${SCOOP}/shims"
 
 [provision.posix]
 BREW_PREFIX                 = "${MISE_SYSTEM_BREW_PREFIX}"
