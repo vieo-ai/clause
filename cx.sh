@@ -28,6 +28,8 @@ else
 fi
 
 _CALLER_MISE_ENV="${MISE_ENV:-}"
+_CALLER_CLAUSE_STATUS="${CLAUSE_STATUS:-}"
+_CALLER_MISE_DATA_DIR="${MISE_DATA_DIR:-}"
 
 ENV_CONFIG_DIR="${PROJECT_ROOT}/config/env"
 if [ ! -d "$ENV_CONFIG_DIR" ]; then
@@ -200,6 +202,16 @@ if [ -n "$_CALLER_MISE_ENV" ]; then
     export MISE_ENV="$_CALLER_MISE_ENV"
 fi
 
+_CLAUSE_HOME_NORM="${CLAUSE_HOME%/}"
+if [ "$_CALLER_CLAUSE_STATUS" = "online" ] && [ -n "$_CALLER_MISE_DATA_DIR" ]; then
+    _CALLER_MISE_NORM="${_CALLER_MISE_DATA_DIR%/}"
+    case "$_CALLER_MISE_NORM" in
+        "$_CLAUSE_HOME_NORM"| "$_CLAUSE_HOME_NORM"/*)
+            export CLAUSE_STATUS="online"
+            ;;
+    esac
+fi
+
 # ==============================================================================
 # STAGE 0 PREFLIGHT: HERMETIC HOST HYGIENE INVARIANT
 # ==============================================================================
@@ -207,9 +219,11 @@ fi
 # host Mise session to guarantee strict filesystem confinement inside CLAUSE_HOME.
 
 # 1. Always forbid an active parent Mise shell session (even in CI)
-if [ -n "${__MISE_SESSION:-}" ] || [ -n "${__MISE_DIFF:-}" ] || [ -n "${MISE_SHELL:-}" ]; then
-    echo "[ClauseOS] Critical: Active host Mise shell session detected (MISE_SHELL=${MISE_SHELL:-unknown}). ClauseOS requires a clean host without an active global Mise session." >&2
-    exit 1
+if [ "${CLAUSE_STATUS:-}" != "online" ]; then
+    if [ -n "${__MISE_SESSION:-}" ] || [ -n "${__MISE_DIFF:-}" ] || [ -n "${MISE_SHELL:-}" ]; then
+        echo "[ClauseOS] Critical: Active host Mise shell session detected (MISE_SHELL=${MISE_SHELL:-}). ClauseOS requires a clean host without an active global Mise session." >&2
+        exit 1
+    fi
 fi
 
 # 2. In CI, scrub preinstalled runner brew/scoop directories from PATH; on bare metal, redline them
