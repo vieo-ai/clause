@@ -5,6 +5,18 @@
 set -e
 
 # ==============================================================================
+# 1. ADD AT THE VERY TOP OF cx.sh (right after `set -e`, before `. "$recipe"`)
+# ==============================================================================
+# Capture CLI arguments before sourced Stage 0/1 installers (`while [ $# -gt 0 ]; do shift; done`)
+# overwrite positional parameters in POSIX sh.
+_CLAUSE_HAS_ARGS=0
+_CLAUSE_CMD_STRING=""
+if [ $# -gt 0 ]; then
+    _CLAUSE_HAS_ARGS=1
+    _CLAUSE_CMD_STRING="$*"
+fi
+
+# ==============================================================================
 # RESOLVE ROOT & LOAD CANONICAL ENVIRONMENT FROM MODULAR TOML (SSOT)
 # ==============================================================================
 # 1. Base Anchors
@@ -558,13 +570,13 @@ fi
 # STAGE 3: NUSHELL HANDOFF (CLI, CI/CD NON-INTERACTIVE, & TTY ROUTING)
 # ==============================================================================
 cd "$PROJECT_ROOT"
+export CLAUSE_STATUS="online"
 
 ENV_NU="${CLAUSE_BOOT_NU}"
 CONFIG_NU="${CLAUSE_CONFIG_NU}"
 
 IS_NON_INTERACTIVE=0
-# If checking if CI is enabled:
-if [ "${CI:-false}" = "true" ]; then
+if [ "${CI:-false}" = "true" ] || [ ! -t 0 ]; then
     IS_NON_INTERACTIVE=1
 fi
 
@@ -572,8 +584,8 @@ write_clause_log "Performing Nushell handoff (Interactive=$([ "$IS_NON_INTERACTI
 
 if [ -x "$NU_BIN" ]; then
     if [ -f "$ENV_NU" ]; then
-        if [ $# -gt 0 ]; then
-            exec "$NU_BIN" --env-config "$ENV_NU" -c "clause $*"
+        if [ "$_CLAUSE_HAS_ARGS" -eq 1 ]; then
+            exec "$NU_BIN" --env-config "$ENV_NU" -c "clause $_CLAUSE_CMD_STRING"
         elif [ "$IS_NON_INTERACTIVE" -eq 1 ]; then
             exec "$NU_BIN" --env-config "$ENV_NU" -c "clause boot:check"
         else
