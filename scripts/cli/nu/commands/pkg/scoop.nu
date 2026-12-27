@@ -1,11 +1,11 @@
-# scripts/cli/nu/commands/scoop.nu
-# Hijacked Scoop CLI (`cx scoop` and `$CLAUSE_BIN_DIR/scoop.cmd`)
+# scripts/cli/nu/commands/pkg/scoop.nu
+# Hijacked Scoop CLI (`cx pkg:scoop`, `cx scoop`, and `$CLAUSE_BIN_DIR/scoop.cmd`)
 
 use ../../core/toml_pin.nu [pin-bootstrap-pkg]
 
 def --wrapped main [...args: string] {
     if (($nu.os-info.name | str lowercase) != "windows") {
-        error make { msg: "[ClauseOS] `cx scoop` is only supported on Windows." }
+        error make { msg: "[ClauseOS] `cx pkg:scoop` is only supported on Windows." }
     }
 
     # Parse optional --env / -e flag safely even when $args is empty
@@ -56,16 +56,16 @@ def --wrapped main [...args: string] {
         $sysPs1 = Join-Path $libDir "system.ps1"
         if (-not (Get-Content -LiteralPath $sysPs1 -Raw).Contains($PatchMarker)) {
             $corePs1 = Join-Path $libDir "core.ps1"
-            if (Test-Path $corePs1) {
-                $c = (Get-Content -LiteralPath $corePs1 -Raw).Replace("$env:XDG_CONFIG_HOME", "`"$env:CLAUSE_CONFIG_DIR`"")
+            if (Test-Path -LiteralPath $corePs1) {
+                $c = (Get-Content -LiteralPath $corePs1 -Raw).Replace("`$env:XDG_CONFIG_HOME", "`$env:CLAUSE_CONFIG_DIR")
                 Set-Content -LiteralPath $corePs1 -Value $c -NoNewline
             }
             $shortPs1 = Join-Path $libDir "shortcuts.ps1"
-            if (Test-Path $shortPs1) {
-                $s = (Get-Content -LiteralPath $shortPs1 -Raw) + "`nfunction create_startmenu_shortcuts($manifest, $dir, $global, $arch) { }`nfunction startmenu_shortcut([System.IO.FileInfo] $target, $shortcutName, $arguments, [System.IO.FileInfo]$icon, $global) { }`n"
+            if (Test-Path -LiteralPath $shortPs1) {
+                $s = (Get-Content -LiteralPath $shortPs1 -Raw) + "`nfunction create_startmenu_shortcuts(`$manifest, `$dir, `$global, `$arch) { }`nfunction startmenu_shortcut([System.IO.FileInfo] `$target, `$shortcutName, `$arguments, [System.IO.FileInfo]`$icon, `$global) { }`n"
                 Set-Content -LiteralPath $shortPs1 -Value $s -NoNewline
             }
-            $sysNew = (Get-Content -LiteralPath $sysPs1 -Raw) + "`nfunction Set-EnvVar { param([string]$Name, [string]$Value, [switch]$Global) }`n$PatchMarker`n"
+            $sysNew = (Get-Content -LiteralPath $sysPs1 -Raw) + "`nfunction Set-EnvVar { param([string]`$Name, [string]`$Value, [switch]`$Global) }`n$PatchMarker`n"
             Set-Content -LiteralPath $sysPs1 -Value $sysNew -NoNewline
         }
 
@@ -104,7 +104,7 @@ def --wrapped main [...args: string] {
         if ($runner_file | path exists) { rm -f $runner_file }
     }
 
-    # On `install`, pin resolved version & manifest env_set/env_add_path into .mise.<env>.toml
+    # On `install`, pin resolved version & manifest env_set/env_add_path/bin into .mise.<env>.toml
     if ($cmd == "install") {
         let pkg_args = ($clean_args | skip 1 | where {|a| not ($a | str starts-with "-") })
         for raw_pkg in $pkg_args {
@@ -129,9 +129,38 @@ def --wrapped main [...args: string] {
 
                 let raw_paths = ($manifest | get -o env_add_path | default [])
                 let path_list = if ($raw_paths | describe | str starts-with "string") { [$raw_paths] } else { $raw_paths }
-                let resolved_paths = ($path_list | each {|p|
+                let resolved_env_paths = ($path_list | each {|p|
                     if ($p == ".") { $app_var } else { $"($app_var)/($p)" }
                 })
+
+                # DEF-10: Also inspect manifest "bin" property (used by >95% of Scoop manifests)
+                let raw_bin = ($manifest | get -o bin | default [])
+                let bin_items = if ($raw_bin | describe | str starts-with "string") {
+                    [$raw_bin]
+                } else if ($raw_bin | describe | str starts-with "list") {
+                    $raw_bin
+                } else {
+                    []
+                }
+
+                let resolved_bin_paths = ($bin_items | each {|item|
+                    let rel_exe = if ($item | describe | str starts-with "list") {
+                        ($item | first | default "")
+                    } else {
+                        ($item | into string)
+                    }
+                    let rel_norm = ($rel_exe | str replace -a "\\" "/")
+                    if ($rel_norm | is-empty) {
+                        ""
+                    } else if ($rel_norm | str contains "/") {
+                        let dir_part = ($rel_norm | path dirname)
+                        if ($dir_part == ".") or ($dir_part | is-empty) { $app_var } else { $"($app_var)/($dir_part)" }
+                    } else {
+                        $app_var
+                    }
+                } | where {|p| $p | is-not-empty })
+
+                let resolved_paths = ($resolved_env_paths | append $resolved_bin_paths | uniq)
 
                 pin-bootstrap-pkg "scoop" $pkg_name $ver $app_env $resolved_paths $target_env
             }

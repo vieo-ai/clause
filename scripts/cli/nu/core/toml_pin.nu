@@ -29,7 +29,7 @@ export def pin-bootstrap-pkg [
     let pkgs = ($boot | get -o packages | default {} | upsert $"($manager):($pkg)" $version)
     $doc = ($doc | upsert bootstrap ($boot | upsert packages $pkgs))
 
-    # Merge any Scoop manifest env_set / env_add_path into [env]
+    # Merge any Scoop manifest env_set / env_add_path / bin into [env] / [env._]
     mut env_tbl = ($doc | get -o env | default {})
     if ($extra_env | is-not-empty) {
         for kv in ($extra_env | transpose k v) {
@@ -37,8 +37,14 @@ export def pin-bootstrap-pkg [
         }
     }
     if ($extra_paths | is-not-empty) {
-        let cur = ($env_tbl | get -o "_.path" | default [])
-        $env_tbl = ($env_tbl | upsert "_.path" ($cur | append $extra_paths | uniq))
+        let legacy_cur = ($env_tbl | get -o "_.path" | default [])
+        if ("_.path" in $env_tbl) {
+            $env_tbl = ($env_tbl | reject "_.path")
+        }
+        let under = ($env_tbl | get -o _ | default {})
+        let cur = ($under | get -o path | default [])
+        let merged = ($cur | append $legacy_cur | append $extra_paths | uniq)
+        $env_tbl = ($env_tbl | upsert _ ($under | upsert path $merged))
     }
     if not ($env_tbl | is-empty) {
         $doc = ($doc | upsert env $env_tbl)
