@@ -15,6 +15,14 @@ def resolve-command-script [commands_dir: string, cmd: string, ext: string] {
         return $default_script
     }
 
+    # DEF-11: Backward compatibility redirect for flat package manager commands
+    if ($cmd in ["scoop", "brew", "mise", "add"]) {
+        let pkg_script = ($commands_dir | path join "pkg" $"($cmd).($ext)")
+        if ($pkg_script | path exists) {
+            return $pkg_script
+        }
+    }
+
     let flat_rel = ($cmd | str replace -a ":" "_")
     ($commands_dir | path join $"($flat_rel).($ext)")
 }
