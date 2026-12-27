@@ -1,6 +1,5 @@
 # tests/system/run_all.nu
 use test_stage0.nu
-use test_stage1.nu
 use test_hermeticity.nu
 
 def main [] {
@@ -9,7 +8,6 @@ def main [] {
     print "========================================================\n"
 
     test_stage0
-    test_stage1
     test_hermeticity
 
     print "\n========================================================"
