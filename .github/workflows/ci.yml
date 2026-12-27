@@ -96,7 +96,7 @@ jobs:
         run: |
           chmod +x cx.sh
           CI=true ./cx.sh
-          ./cx.sh test
+          CI=true ./cx.sh test
 
       # --- Windows Test & Systems Assertion Suite ---
       - name: Test ClauseOS Stage 0 Boot & Assertion Suite (Windows)
