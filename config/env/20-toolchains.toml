@@ -13,10 +13,10 @@ MISE_LOG_FILE               = "${CLAUSE_LOGS_DIR}/mise.log"
 MISE_SHIMS_DIR              = "${MISE_DATA_DIR}/shims"
 MISE_INSTALLS_DIR           = "${MISE_DATA_DIR}/installs"
 
-MISE_ENV                    = "000-paths,010-bootstrap,020-sdk,030-agents,040-ade,050-cloud"
+MISE_ENV                    = "000-paths,990-env"
 MISE_YES                    = "1"
 MISE_NOT_FOUND_AUTO_INSTALL = "0"
-MISE_EXPERIMENTAL           = "1"
+MISE_EXPERIMENTAL           = "0"
 
 PITCHFORK_CONFIG_DIR        = "${CLAUSE_CONFIG_DIR}/pitchfork"
 PITCHFORK_STATE_DIR         = "${CLAUSE_STATE_DIR}/pitchfork"

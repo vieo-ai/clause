@@ -14,8 +14,6 @@ on:
       - 'cx.ps1'
       - 'cx.sh'
       - 'cx.bat'
-      - 'boot.ps1'
-      - 'justfile'
       - '.github/workflows/**'
   pull_request:
     branches: [ main ]
@@ -29,8 +27,6 @@ on:
       - 'cx.ps1'
       - 'cx.sh'
       - 'cx.bat'
-      - 'boot.ps1'
-      - 'justfile'
       - '.github/workflows/**'
 
 permissions:
