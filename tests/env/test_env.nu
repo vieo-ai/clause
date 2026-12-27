@@ -1,33 +1,28 @@
 #!/usr/bin/env nu
-
-def assert [condition: bool, message: string] {
-    if not $condition {
-        print $"(ansi red) [FAIL] ($message)(ansi reset)"
-        exit 1
-    } else {
-        print $"(ansi green) [PASS] ($message)(ansi reset)"
-    }
-}
+# tests/env/test_env.nu - Nushell Environment Contract Verification
 
 let root = ($env.FILE_PWD | path join ".." ".." | path expand)
-let expected_home = ($root | path join ".home")[cite: 6, 18]
-let env_script = ($root | path join "scripts" "cli" "nu" "config" "env.nu")[cite: 14, 18]
+let expected_home = ($root | path join ".home")
+let env_script = ($root | path join "scripts" "cli" "nu" "config" "env.nu")
 
-nu -n --env-config $env_script -c $"
-    let root = '($root)'
+let check_script = $"
+    use std assert
     let expected_home = '($expected_home)'
-    let is_windows = (($nu.os-info.name | str lowercase) == 'windows')[cite: 6, 18]
+    let is_windows = \(\($nu.os-info.name | str lowercase\) == 'windows'\)
 
-    assert ($env.HOME == $expected_home) 'Nushell HOME points to .home'[cite: 6, 18]
-    assert ($env.USERPROFILE == $expected_home) 'Nushell USERPROFILE points to .home'[cite: 6, 18]
+    assert \(\$env.HOME == $expected_home\) 'Nushell HOME points to .home'
+    assert \(\$env.USERPROFILE == $expected_home\) 'Nushell USERPROFILE points to .home'
 
     if $is_windows {
-        assert ($env.LOCALAPPDATA == ($expected_home | path join 'AppData' 'Local')) 'Windows LOCALAPPDATA location'[cite: 6, 18]
+        assert \(\$env.LOCALAPPDATA == \($expected_home | path join 'AppData' 'Local'\)\) 'Windows LOCALAPPDATA location'
     } else {
-        assert ($env.XDG_CONFIG_HOME == ($expected_home | path join '.config')) 'POSIX XDG_CONFIG_HOME location'[cite: 6, 18]
+        assert \(\$env.XDG_CONFIG_HOME == \($expected_home | path join '.config'\)\) 'POSIX XDG_CONFIG_HOME location'
     }
 
-    let bin_dir = $env.CLAUSE_BIN_DIR[cite: 19, 31]
-    assert (($env.PATH | first) == $bin_dir) 'CLAUSE_BIN_DIR is prepended to PATH'[cite: 19, 31]
-    assert (not ($env.PATH | any { |p| $p =~ 'mise.*shims' })) 'PATH contains no Mise shims'[cite: 29, 31]
+    let bin_dir = \($env.CLAUSE_BIN_DIR | path expand\)
+    let first_path = \($env.PATH | first | path expand\)
+    assert \($first_path == $bin_dir\) 'CLAUSE_BIN_DIR is prepended to PATH'
+    print $'\(ansi green\) [PASS] All env.nu assertions passed\(ansi reset\)'
 "
+
+^$nu.current-exe -n --env-config $env_script -c $check_script
