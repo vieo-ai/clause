@@ -425,14 +425,52 @@ fi
 write_clause_log "Finalizing ClauseOS toolchain installation (MISE_ENV=${MISE_ENV})..." "INFO"
 "$MISE_BIN" install --yes
 
-# Bootstrap POSIX system packages (Lima via Mise brew manager)
-if [ ! -x "${HOMEBREW_PREFIX}/bin/limactl" ] && ! command -v limactl >/dev/null 2>&1; then
-    write_clause_log "Lima not detected; bootstrapping via Mise brew package manager..." "INFO"
-    "$MISE_BIN" bootstrap packages apply --manager brew || {
-        write_clause_log "Mise brew package bootstrap failed" "FATAL"
-        exit 1
-    }
+# Bootstrap POSIX system packages (only if any active overlay requests brew:* under [bootstrap.packages])
+has_active_brew_pkg=0
+check_brew_pkg_manifest() {
+    _manifest="$1"
+    [ -f "$_manifest" ] || return 0
+    if awk '
+        /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
+        /^[[:space:]]*\[.*\][[:space:]]*$/ {
+            in_bp = ($0 ~ /^[[:space:]]*\[bootstrap\.packages\][[:space:]]*$/)
+            next
+        }
+        in_bp && $0 ~ /^[[:space:]]*["'\'']?brew:/ { found = 1; exit }
+        END { exit(found ? 0 : 1) }
+    ' "$_manifest"; then
+        has_active_brew_pkg=1
+    fi
+}
+
+check_brew_pkg_manifest "${PROJECT_ROOT}/.mise.toml"
+if [ -n "${MISE_ENV:-}" ]; then
+    _old_ifs="$IFS"
+    IFS=','
+    for _env_name in $MISE_ENV; do
+        _env_name="${_env_name#"${_env_name%%[![:space:]]*}"}"
+        _env_name="${_env_name%"${_env_name##*[![:space:]]}"}"
+        if [ -n "$_env_name" ]; then
+            check_brew_pkg_manifest "${PROJECT_ROOT}/.mise.${_env_name}.toml"
+            check_brew_pkg_manifest "${PROJECT_ROOT}/.mise.${_env_name}.local.toml"
+        fi
+    done
+    IFS="$_old_ifs"
 fi
+check_brew_pkg_manifest "${PROJECT_ROOT}/.mise.local.toml"
+
+if [ "$has_active_brew_pkg" -eq 1 ]; then
+    write_clause_log "Active [bootstrap.packages] brew:* entries detected; running Mise brew package manager..." "INFO"
+    "$MISE_BIN" bootstrap packages apply --manager brew || {
+        _rc=$?
+        write_clause_log "Mise brew package bootstrap failed with exit code ${_rc}" "FATAL"
+        exit "$_rc"
+    }
+else
+    write_clause_log "No active [bootstrap.packages] brew:* entries; skipping Mise brew bootstrap." "DEBUG"
+fi
+unset has_active_brew_pkg _old_ifs _env_name
+
 
 # --- Direct Filesystem Probe for Plugin Engine Directories (POSIX Compliant) ---
 _ACTIVE_MANIFESTS="${PROJECT_ROOT}/.mise.toml"
