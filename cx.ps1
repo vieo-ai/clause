@@ -486,24 +486,7 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-# Bootstrap POSIX system packages (Lima via Mise brew manager)
-if (-not $IsOSWindows) {
-    $BrewLimaBin = if ($env:HOMEBREW_PREFIX) { Join-Path $env:HOMEBREW_PREFIX "bin/limactl" } else { $null }
-    $HasLima = ($BrewLimaBin -and (Test-Path $BrewLimaBin)) -or (Get-Command "limactl" -ErrorAction SilentlyContinue)
-
-    if (-not $HasLima) {
-        Write-ClauseLog "Lima not detected; bootstrapping via Mise brew package manager..." -Level INFO
-        & $MiseBin bootstrap packages apply --manager brew
-        if ($LASTEXITCODE -ne 0) {
-            Write-ClauseLog "Mise brew package bootstrap failed with exit code $LASTEXITCODE" -Level FATAL
-            exit $LASTEXITCODE
-        }
-    }
-}
-
-# --- Direct Filesystem Probe for Plugin Engine Directories ---
-# Custom [plugins] repos are cloned on the first `mise install` pass on Windows;
-# dynamically discover active [plugins] keys so a second pass completes their tool installs.
+# --- Build Active Manifests List (Used for brew:* Bootstrap & Plugin Probing) ---
 $ActiveManifests = [System.Collections.Generic.List[string]]::new()
 $ActiveManifests.Add((Join-Path $ProjectRoot ".mise.toml"))
 if (-not [string]::IsNullOrWhiteSpace($env:MISE_ENV)) {
@@ -517,6 +500,43 @@ if (-not [string]::IsNullOrWhiteSpace($env:MISE_ENV)) {
 }
 $ActiveManifests.Add((Join-Path $ProjectRoot ".mise.local.toml"))
 
+# Bootstrap POSIX system packages (only if any active overlay requests brew:* under [bootstrap.packages])
+if (-not $IsOSWindows) {
+    $HasActiveBrewPkg = $false
+    foreach ($ManifestPath in $ActiveManifests) {
+        if (-not (Test-Path -LiteralPath $ManifestPath -PathType Leaf)) { continue }
+        $InBootstrapPackages = $false
+        foreach ($RawLine in [System.IO.File]::ReadAllLines($ManifestPath)) {
+            $Line = $RawLine.Trim()
+            if ([string]::IsNullOrWhiteSpace($Line) -or $Line.StartsWith('#')) { continue }
+            if ($Line -match '^\[([a-zA-Z0-9_.-]+)\]$') {
+                $InBootstrapPackages = ($Matches[1] -eq 'bootstrap.packages')
+                continue
+            }
+            if ($InBootstrapPackages -and $Line -match '^["'']?brew:') {
+                $HasActiveBrewPkg = $true
+                break
+            }
+        }
+        if ($HasActiveBrewPkg) { break }
+    }
+
+    if ($HasActiveBrewPkg) {
+        Write-ClauseLog "Active [bootstrap.packages] brew:* entries detected; running Mise brew package manager..." -Level INFO
+        & $MiseBin bootstrap packages apply --manager brew
+        if ($LASTEXITCODE -ne 0) {
+            Write-ClauseLog "Mise brew package bootstrap failed with exit code $LASTEXITCODE" -Level FATAL
+            exit $LASTEXITCODE
+        }
+    } else {
+        Write-ClauseLog "No active [bootstrap.packages] brew:* entries; skipping Mise brew bootstrap." -Level DEBUG
+    }
+}
+
+
+# --- Direct Filesystem Probe for Plugin Engine Directories ---
+# Custom [plugins] repos are cloned on the first `mise install` pass on Windows;
+# dynamically discover active [plugins] keys so a second pass completes their tool installs.
 $DiscoveredPlugins = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
 $HasAnyManifest    = $false
 foreach ($ManifestPath in $ActiveManifests) {
