@@ -258,10 +258,7 @@ if ($SshConfig -and $KnownHosts) {
 }
 
 # 6. Global PATH Management (Prepend Stage 0 Binaries Only)
-if ($env:PATH -notlike "*$($env:CLAUSE_BIN_DIR)*") {
-    $PathSep = if ($IsOSWindows) { ";" } else { ":" }
-    $env:PATH = "$($env:CLAUSE_BIN_DIR)$PathSep$env:PATH"
-}
+$PathSep = if ($IsOSWindows) { ";" } else { ":" }
 
 if (-not $IsOSWindows -and $env:HOMEBREW_PREFIX) {
     $BrewBin = Join-Path $env:HOMEBREW_PREFIX "bin"
@@ -270,11 +267,18 @@ if (-not $IsOSWindows -and $env:HOMEBREW_PREFIX) {
     }
 }
 
+$BinDirTrimmed = $env:CLAUSE_BIN_DIR.TrimEnd('\', '/')
+$PathEntries = ($env:PATH -split [regex]::Escape($PathSep)) | Where-Object {
+    $_ -and ($_.TrimEnd('\', '/') -ne $BinDirTrimmed)
+}
+$env:PATH = (@($env:CLAUSE_BIN_DIR) + @($PathEntries)) -join $PathSep
+
 if ($IsOSWindows -and $env:SCOOP_SHIMS) {
     if ($env:PATH -notlike "*$($env:SCOOP_SHIMS)*") {
         $env:PATH = "$($env:PATH);$($env:SCOOP_SHIMS)"
     }
 }
+
 
 
 # ==============================================================================
