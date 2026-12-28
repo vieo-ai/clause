@@ -13,10 +13,10 @@ MISE_LOG_FILE               = "${CLAUSE_LOGS_DIR}/mise.log"
 MISE_SHIMS_DIR              = "${MISE_DATA_DIR}/shims"
 MISE_INSTALLS_DIR           = "${MISE_DATA_DIR}/installs"
 
-MISE_ENV                    = ""
+#MISE_ENV                    = ""
 MISE_YES                    = "1"
 MISE_NOT_FOUND_AUTO_INSTALL = "0"
-MISE_EXPERIMENTAL           = "0"
+#MISE_EXPERIMENTAL           = "0"
 
 PITCHFORK_CONFIG_DIR        = "${CLAUSE_CONFIG_DIR}/pitchfork"
 PITCHFORK_STATE_DIR         = "${CLAUSE_STATE_DIR}/pitchfork"
@@ -25,7 +25,7 @@ PITCHFORK_LOGS_DIR          = "${CLAUSE_LOGS_DIR}/pitchfork"
 ERL_EPMD_ADDRESS            = "127.0.0.1"
 
 # Fallback space-delimited list of plugin engines verified after Stage 2
-CLAUSE_REQUIRED_ENGINES     = ""
+#CLAUSE_REQUIRED_ENGINES     = ""
 
 [env.posix]
 MISE_SYSTEM_BREW_PREFIX     = "${CLAUSE_CACHE_DIR}/toolchain/brew"
