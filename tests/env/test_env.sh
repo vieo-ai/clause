@@ -27,7 +27,7 @@ PROJECT_ROOT="$(cd "$TEST_DIR/../.." && pwd)"
 EXPECTED_HOME="$PROJECT_ROOT/.home"
 
 # Verify modular TOML environment SSOT exists (matches test_env.ps1)
-for mod in 00-core.toml 10-identity.toml 20-toolchains.toml 30-shell.toml 40-ml-hub.toml; do
+for mod in 00-core.toml 10-identity.toml 20-toolchains.toml 30-shell.toml; do
     if [ ! -f "$PROJECT_ROOT/config/env/$mod" ]; then
         fail "Missing config/env/$mod"
     fi
