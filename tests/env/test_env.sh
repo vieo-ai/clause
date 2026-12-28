@@ -27,7 +27,7 @@ PROJECT_ROOT="$(cd "$TEST_DIR/../.." && pwd)"
 EXPECTED_HOME="$PROJECT_ROOT/.home"
 
 # Verify modular TOML environment SSOT exists (matches test_env.ps1)
-for mod in 00-core.toml 10-identity.toml 20-toolchains.toml 30-shell.toml; do
+for mod in 00-core.toml 10-identity.toml 20-toolchains.toml 30-shell.toml 40-ml-hub.toml; do
     if [ ! -f "$PROJECT_ROOT/config/env/$mod" ]; then
         fail "Missing config/env/$mod"
     fi
@@ -48,11 +48,7 @@ assert_equal "${USERPROFILE:-}" "$EXPECTED_HOME" "USERPROFILE confined to .home"
 assert_equal "${XDG_CONFIG_HOME:-}" "$EXPECTED_HOME/.config" "POSIX XDG_CONFIG_HOME set"
 assert_equal "${XDG_DATA_HOME:-}" "$EXPECTED_HOME/.local/share" "POSIX XDG_DATA_HOME set"
 
-case ":${PATH:-}:" in
-    *":${CLAUSE_BIN_DIR:-}:"*)
-        pass "CLAUSE_BIN_DIR is present in PATH"
-        ;;
-    *)
-        fail "CLAUSE_BIN_DIR (${CLAUSE_BIN_DIR:-}) is not in PATH"
-        ;;
-esac
+_BIN_NORM="${CLAUSE_BIN_DIR%/}"
+_FIRST_PATH="${PATH%%:*}"
+_FIRST_PATH="${_FIRST_PATH%/}"
+assert_equal "$_FIRST_PATH" "$_BIN_NORM" "CLAUSE_BIN_DIR is strictly at PATH index 0"
