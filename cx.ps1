@@ -544,6 +544,38 @@ if (-not $IsOSWindows) {
     }
 }
 
+# Bootstrap Windows system packages (only if any active overlay requests scoop:* under [bootstrap.packages])
+if ($IsOSWindows) {
+    $HasActiveScoopPkg = $false
+    foreach ($ManifestPath in $ActiveManifests) {
+        if (-not (Test-Path -LiteralPath $ManifestPath -PathType Leaf)) { continue }
+        $InBootstrapPackages = $false
+        foreach ($RawLine in [System.IO.File]::ReadAllLines($ManifestPath)) {
+            $Line = $RawLine.Trim()
+            if ([string]::IsNullOrWhiteSpace($Line) -or $Line.StartsWith('#')) { continue }
+            if ($Line -match '^\[([a-zA-Z0-9_.-]+)\]$') {
+                $InBootstrapPackages = ($Matches[1] -eq 'bootstrap.packages')
+                continue
+            }
+            if ($InBootstrapPackages -and $Line -match '^["'']?scoop:') {
+                $HasActiveScoopPkg = $true
+                break
+            }
+        }
+        if ($HasActiveScoopPkg) { break }
+    }
+
+    if ($HasActiveScoopPkg) {
+        Write-ClauseLog "Active [bootstrap.packages] scoop:* entries detected; running Mise scoop package manager..." -Level INFO
+        & $MiseBin bootstrap packages apply --manager scoop
+        if ($LASTEXITCODE -ne 0) {
+            Write-ClauseLog "Mise scoop package bootstrap failed with exit code $LASTEXITCODE" -Level FATAL
+            exit $LASTEXITCODE
+        }
+    } else {
+        Write-ClauseLog "No active [bootstrap.packages] scoop:* entries; skipping Mise scoop bootstrap." -Level DEBUG
+    }
+}
 
 # --- Direct Filesystem Probe for Plugin Engine Directories ---
 # Custom [plugins] repos are cloned on the first `mise install` pass on Windows;
