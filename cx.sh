@@ -298,18 +298,32 @@ ssh() {
     fi
 }
 
-# Enforce CLAUSE_BIN_DIR Prepend Only
-case ":${PATH}:" in
-    *:"${CLAUSE_BIN_DIR}":*) ;;
-    *) export PATH="${CLAUSE_BIN_DIR}:${PATH}" ;;
-esac
-
+# Prepend confined Homebrew bin first so CLAUSE_BIN_DIR remains at index 0
 if [ -n "${HOMEBREW_PREFIX:-}" ]; then
     case ":${PATH}:" in
         *:"${HOMEBREW_PREFIX}/bin":*) ;;
         *) export PATH="${HOMEBREW_PREFIX}/bin:${PATH}" ;;
     esac
 fi
+
+# Enforce CLAUSE_BIN_DIR at index 0
+case "${PATH}:" in
+    "${CLAUSE_BIN_DIR}":*) ;;
+    *)
+        _STRIPPED_PATH=""
+        _OLD_IFS="$IFS"
+        IFS=':'
+        for _p in $PATH; do
+            if [ -n "$_p" ] && [ "$_p" != "${CLAUSE_BIN_DIR}" ]; then
+                _STRIPPED_PATH="${_STRIPPED_PATH:+${_STRIPPED_PATH}:}${_p}"
+            fi
+        done
+        IFS="$_OLD_IFS"
+        export PATH="${CLAUSE_BIN_DIR}${_STRIPPED_PATH:+:${_STRIPPED_PATH}}"
+        unset _STRIPPED_PATH _OLD_IFS _p
+        ;;
+esac
+
 
 OS="$(uname -s)"
 ARCH="$(uname -m)"
