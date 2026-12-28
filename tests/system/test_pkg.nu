@@ -25,6 +25,7 @@ export def main [] {
     print $"\n(ansi cyan)--- Running Package Substrate & TOML Pinning Verification ---(ansi reset)"
 
     let root = ($env.CLAUSE_PROJECT_ROOT? | default $env.PWD | path expand)
+    let is_win = (($nu.os-info.name | str lowercase) == "windows")
 
     # 1. Verify package command scripts exist
     for rel in [
@@ -38,7 +39,11 @@ export def main [] {
         assert_true ($full | path exists) $"Package script exists: ($rel)"
     }
 
-    # 2. Isolated TOML Pinning & Idempotency Test (in temp directory)
+    # 2. Isolated TOML Pinning & Idempotency Test (in temp directory, OS-native Tier-1 manager)
+    let tier1_mgr = if $is_win { "scoop" } else { "brew" }
+    let tier1_key = $"($tier1_mgr):jq"
+    let tier1_path = if $is_win { ".home/.cache/toolchain/scoop/apps/jq" } else { ".home/.cache/toolchain/brew/bin" }
+
     let tmp_root = (mktemp -d)
     try {
         with-env { CLAUSE_PROJECT_ROOT: $tmp_root, MISE_ENV: "alpha" } {
@@ -49,16 +54,16 @@ export def main [] {
             assert_eq ($default_resolved | path expand) (($tmp_root | path join ".mise.alpha.toml") | path expand) "resolve-target-manifest falls back to last MISE_ENV entry"
 
             # First pin
-            pin-bootstrap-pkg "scoop" "jq" "1.7.1" { JQ_TEST: "enabled" } [".home/apps/jq"] "dev"
+            pin-bootstrap-pkg $tier1_mgr "jq" "1.7.1" { JQ_TEST: "enabled" } [$tier1_path] "dev"
             let doc1 = (open $resolved)
-            assert_eq ($doc1 | get bootstrap.packages."scoop:jq") "1.7.1" "pin-bootstrap-pkg writes [bootstrap.packages] entry"
+            assert_eq ($doc1 | get bootstrap.packages | get $tier1_key) "1.7.1" $"pin-bootstrap-pkg writes [bootstrap.packages] ($tier1_key) entry"
             assert_eq ($doc1 | get env.JQ_TEST) "enabled" "pin-bootstrap-pkg writes [env] extra_env"
-            assert_eq ($doc1 | get env._.path) [".home/apps/jq"] "pin-bootstrap-pkg writes [env._].path"
+            assert_eq ($doc1 | get env._.path) [$tier1_path] "pin-bootstrap-pkg writes [env._].path"
 
             # Second identical pin must be idempotent (no duplicate path entries)
-            pin-bootstrap-pkg "scoop" "jq" "1.7.1" { JQ_TEST: "enabled" } [".home/apps/jq"] "dev"
+            pin-bootstrap-pkg $tier1_mgr "jq" "1.7.1" { JQ_TEST: "enabled" } [$tier1_path] "dev"
             let doc2 = (open $resolved)
-            assert_eq ($doc2 | get bootstrap.packages."scoop:jq") "1.7.1" "Repeated pin-bootstrap-pkg preserves package version"
+            assert_eq ($doc2 | get bootstrap.packages | get $tier1_key) "1.7.1" $"Repeated pin-bootstrap-pkg preserves ($tier1_key) version"
             assert_eq ($doc2 | get env._.path | length) 1 "Repeated pin-bootstrap-pkg does not duplicate env._.path entries"
         }
     } catch { |err|
