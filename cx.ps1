@@ -163,9 +163,23 @@ foreach ($K in @($RawEnv.Keys)) {
     [Environment]::SetEnvironmentVariable($K, $Resolved, 'Process')
 }
 
-# Preserve explicit caller MISE_ENV override if supplied
+# Preserve explicit caller MISE_ENV override if supplied; otherwise auto-discover root .mise.*.toml overlays
 if (-not [string]::IsNullOrWhiteSpace($CallerMiseEnv)) {
     $env:MISE_ENV = $CallerMiseEnv
+} elseif ([string]::IsNullOrWhiteSpace($env:MISE_ENV)) {
+    $OverlayNames = [System.Collections.Generic.List[string]]::new()
+    foreach ($MiseFile in (Get-ChildItem -LiteralPath $ProjectRoot -Filter ".mise.*.toml" -File -Force -ErrorAction SilentlyContinue)) {
+        if ($MiseFile.Name -match '^\.mise\.(.+)\.toml$') {
+            $OverlayName = $Matches[1]
+            if ($OverlayName -and ($OverlayName -ne 'local') -and ($OverlayName -notlike '*.local')) {
+                $OverlayNames.Add($OverlayName)
+            }
+        }
+    }
+    if ($OverlayNames.Count -gt 0) {
+        $OverlayNames.Sort([System.StringComparer]::Ordinal)
+        $env:MISE_ENV = ($OverlayNames -join ',')
+    }
 }
 
 $ClauseHomeNorm = [System.IO.Path]::GetFullPath($env:CLAUSE_HOME).TrimEnd('\', '/')
