@@ -27,7 +27,7 @@ $ProjectRoot = (Resolve-Path (Join-Path $TestDir "..\..")).Path
 $ExpectedHome = Join-Path $ProjectRoot ".home"
 
 # Verify modular TOML environment SSOT exists
-foreach ($Mod in @("00-core.toml", "10-identity.toml", "20-toolchains.toml", "30-shell.toml")) {
+foreach ($Mod in @("00-core.toml", "10-identity.toml", "20-toolchains.toml", "30-shell.toml", "40-ml-hub.toml")) {
     $ModPath = Join-Path $ProjectRoot "config\env\$Mod"
     Assert-True (Test-Path -LiteralPath $ModPath) "TOML module exists: config/env/$Mod"
 }
@@ -49,7 +49,10 @@ if ($IsWindows -or $env:OS -eq "Windows_NT") {
     Assert-True (-not $env:XDG_CONFIG_HOME) "Windows omits global XDG_CONFIG_HOME"
 } else {
     Assert-Equal $env:XDG_CONFIG_HOME (Join-Path $ExpectedHome ".config") "POSIX XDG_CONFIG_HOME set"
-    Assert-Equal $env:XDG_DATA_HOME (Join-Path $ExpectedHome ".local/share") "POSIX XDG_DATA_HOME set"
+    Assert-Equal $env:XDG_DATA_HOME (Join-Path $ExpectedHome ".local\share") "POSIX XDG_DATA_HOME set"
 }
 
-Assert-True ($env:PATH -like "*$($env:CLAUSE_BIN_DIR)*") "CLAUSE_BIN_DIR is present in PATH"
+$PathSep = if ($IsWindows -or $env:OS -eq "Windows_NT") { ";" } else { ":" }
+$FirstPath = (($env:PATH -split [regex]::Escape($PathSep)) | Select-Object -First 1).TrimEnd('\', '/')
+$BinDirNorm = $env:CLAUSE_BIN_DIR.TrimEnd('\', '/')
+Assert-Equal $FirstPath $BinDirNorm "CLAUSE_BIN_DIR is strictly at PATH index 0"
