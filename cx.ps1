@@ -14,6 +14,7 @@ $ErrorActionPreference = 'Stop'
 $ProjectRoot = if ($env:CLAUSE_PROJECT_ROOT) { $env:CLAUSE_PROJECT_ROOT } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
 $env:CLAUSE_PROJECT_ROOT = $ProjectRoot
 $CallerMiseEnv = $env:MISE_ENV
+$CallerRequiredEngines = $env:CLAUSE_REQUIRED_ENGINES
 $CallerClauseStatus = $env:CLAUSE_STATUS
 $CallerMiseDataDir = $env:MISE_DATA_DIR
 
@@ -591,38 +592,38 @@ if ($IsOSWindows) {
     }
 }
 
-# --- Direct Filesystem Probe for Plugin Engine Directories ---
-# Custom [plugins] repos are cloned on the first `mise install` pass on Windows;
-# dynamically discover active [plugins] keys so a second pass completes their tool installs.
-$DiscoveredPlugins = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
-$HasAnyManifest    = $false
-foreach ($ManifestPath in $ActiveManifests) {
-    if (-not (Test-Path -LiteralPath $ManifestPath -PathType Leaf)) { continue }
-    $HasAnyManifest   = $true
-    $InPluginsSection = $false
-    foreach ($RawLine in [System.IO.File]::ReadAllLines($ManifestPath)) {
-        $Line = $RawLine.Trim()
-        if ([string]::IsNullOrWhiteSpace($Line) -or $Line.StartsWith('#')) { continue }
-        if ($Line -match '^\[([a-zA-Z0-9_.-]+)\]$') {
-            $InPluginsSection = ($Matches[1] -eq 'plugins')
-            continue
-        }
-        if ($InPluginsSection -and $Line.IndexOf('=') -gt 0) {
-            $PluginKey = $Line.Substring(0, $Line.IndexOf('=')).Trim().Trim('"', "'")
-            if (-not [string]::IsNullOrWhiteSpace($PluginKey)) {
-                [void]$DiscoveredPlugins.Add($PluginKey)
+# Preserve explicit caller CLAUSE_REQUIRED_ENGINES override; otherwise auto-discover [plugins] from active .mise*.toml
+if (-not [string]::IsNullOrWhiteSpace($CallerRequiredEngines)) {
+    $env:CLAUSE_REQUIRED_ENGINES = $CallerRequiredEngines
+} elseif ([string]::IsNullOrWhiteSpace($env:CLAUSE_REQUIRED_ENGINES)) {
+    $DiscoveredPlugins = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($ManifestPath in $ActiveManifests) {
+        if (-not (Test-Path -LiteralPath $ManifestPath -PathType Leaf)) { continue }
+        $InPluginsSection = $false
+        foreach ($RawLine in [System.IO.File]::ReadAllLines($ManifestPath)) {
+            $Line = $RawLine.Trim()
+            if ([string]::IsNullOrWhiteSpace($Line) -or $Line.StartsWith('#')) { continue }
+            if ($Line -match '^\[([a-zA-Z0-9_.-]+)\]$') {
+                $InPluginsSection = ($Matches[1] -eq 'plugins')
+                continue
+            }
+            if ($InPluginsSection -and $Line.IndexOf('=') -gt 0) {
+                $PluginKey = $Line.Substring(0, $Line.IndexOf('=')).Trim().Trim('"', "'")
+                if (-not [string]::IsNullOrWhiteSpace($PluginKey)) {
+                    [void]$DiscoveredPlugins.Add($PluginKey)
+                }
             }
         }
     }
+    if ($DiscoveredPlugins.Count -gt 0) {
+        $env:CLAUSE_REQUIRED_ENGINES = (@($DiscoveredPlugins) -join ' ')
+    }
 }
 
-$RequiredTools = if ($HasAnyManifest) {
-    @($DiscoveredPlugins)
-} else {
-    ($env:CLAUSE_REQUIRED_ENGINES -split '\s+') | Where-Object { $_ }
-}
+# --- Simplify Stage 2 probe in cx.ps1 (replaces the duplicate $ActiveManifests / [plugins] loop) ---
+$RequiredTools = ($env:CLAUSE_REQUIRED_ENGINES -split '\s+') | Where-Object { $_ }
+
 $MissingTools  = @()
-
 $MiseInstallsBase = $env:MISE_INSTALLS_DIR
 
 Write-ClauseLog "Probing tool installations at: $MiseInstallsBase" -Level DEBUG
