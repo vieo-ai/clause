@@ -28,6 +28,7 @@ else
 fi
 
 _CALLER_MISE_ENV="${MISE_ENV:-}"
+_CALLER_CLAUSE_REQUIRED_ENGINES="${CLAUSE_REQUIRED_ENGINES:-}"
 _CALLER_CLAUSE_STATUS="${CLAUSE_STATUS:-}"
 _CALLER_MISE_DATA_DIR="${MISE_DATA_DIR:-}"
 
@@ -533,51 +534,55 @@ unset has_active_brew_pkg _old_ifs _env_name
 
 
 # --- Direct Filesystem Probe for Plugin Engine Directories (POSIX Compliant) ---
-_ACTIVE_MANIFESTS="${PROJECT_ROOT}/.mise.toml"
-if [ -n "${MISE_ENV:-}" ]; then
-    _OLD_IFS="$IFS"
-    IFS=','
-    for _env_name in $MISE_ENV; do
-        _env_name="${_env_name#"${_env_name%%[![:space:]]*}"}"
-        _env_name="${_env_name%"${_env_name##*[![:space:]]}"}"
-        if [ -n "$_env_name" ]; then
-            _ACTIVE_MANIFESTS="${_ACTIVE_MANIFESTS} ${PROJECT_ROOT}/.mise.${_env_name}.toml ${PROJECT_ROOT}/.mise.${_env_name}.local.toml"
-        fi
-    done
-    IFS="$_OLD_IFS"
-fi
-_ACTIVE_MANIFESTS="${_ACTIVE_MANIFESTS} ${PROJECT_ROOT}/.mise.local.toml"
+# Preserve explicit caller CLAUSE_REQUIRED_ENGINES override; otherwise auto-discover [plugins] from active .mise*.toml
+if [ -n "$_CALLER_CLAUSE_REQUIRED_ENGINES" ]; then
+    export CLAUSE_REQUIRED_ENGINES="$_CALLER_CLAUSE_REQUIRED_ENGINES"
+elif [ -z "${CLAUSE_REQUIRED_ENGINES:-}" ]; then
+    _ACTIVE_MANIFESTS="${PROJECT_ROOT}/.mise.toml"
+    if [ -n "${MISE_ENV:-}" ]; then
+        _OLD_IFS="$IFS"
+        IFS=','
+        for _env_name in $MISE_ENV; do
+            _env_name="${_env_name#"${_env_name%%[![:space:]]*}"}"
+            _env_name="${_env_name%"${_env_name##*[![:space:]]}"}"
+            if [ -n "$_env_name" ]; then
+                _ACTIVE_MANIFESTS="${_ACTIVE_MANIFESTS} ${PROJECT_ROOT}/.mise.${_env_name}.toml ${PROJECT_ROOT}/.mise.${_env_name}.local.toml"
+            fi
+        done
+        IFS="$_OLD_IFS"
+    fi
+    _ACTIVE_MANIFESTS="${_ACTIVE_MANIFESTS} ${PROJECT_ROOT}/.mise.local.toml"
 
-REQUIRED_TOOLS=""
-_HAS_ANY_MANIFEST=0
-for _mfile in $_ACTIVE_MANIFESTS; do
-    [ -f "$_mfile" ] || continue
-    _HAS_ANY_MANIFEST=1
-    _parsed_plugins="$(awk '
-        /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
-        /^[[:space:]]*\[.*\][[:space:]]*$/ {
-            in_plugins = ($0 ~ /^[[:space:]]*\[plugins\][[:space:]]*$/)
-            next
-        }
-        in_plugins && index($0, "=") > 0 {
-            key = substr($0, 1, index($0, "=") - 1)
-            gsub(/^[[:space:]"\x27]+|[[:space:]"\x27]+$/, "", key)
-            if (key != "") print key
-        }
-    ' "$_mfile")"
-    for _p in $_parsed_plugins; do
-        case " ${REQUIRED_TOOLS} " in
-            *" ${_p} "*) ;;
-            *) REQUIRED_TOOLS="${REQUIRED_TOOLS:+${REQUIRED_TOOLS} }${_p}" ;;
-        esac
+    _DISCOVERED_ENGINES=""
+    for _mfile in $_ACTIVE_MANIFESTS; do
+        [ -f "$_mfile" ] || continue
+        _parsed_plugins="$(awk '
+            /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
+            /^[[:space:]]*\[.*\][[:space:]]*$/ {
+                in_plugins = ($0 ~ /^[[:space:]]*\[plugins\][[:space:]]*$/)
+                next
+            }
+            in_plugins && index($0, "=") > 0 {
+                key = substr($0, 1, index($0, "=") - 1)
+                gsub(/^[[:space:]"\x27]+|[[:space:]"\x27]+$/, "", key)
+                if (key != "") print key
+            }
+        ' "$_mfile")"
+        for _p in $_parsed_plugins; do
+            case " ${_DISCOVERED_ENGINES} " in
+                *" ${_p} "*) ;;
+                *) _DISCOVERED_ENGINES="${_DISCOVERED_ENGINES:+${_DISCOVERED_ENGINES} }${_p}" ;;
+            esac
+        done
     done
-done
-unset _ACTIVE_MANIFESTS _OLD_IFS _env_name _mfile _parsed_plugins _p
-
-if [ "$_HAS_ANY_MANIFEST" -eq 0 ]; then
-    REQUIRED_TOOLS="${CLAUSE_REQUIRED_ENGINES}"
+    if [ -n "$_DISCOVERED_ENGINES" ]; then
+        export CLAUSE_REQUIRED_ENGINES="$_DISCOVERED_ENGINES"
+    fi
+    unset _ACTIVE_MANIFESTS _OLD_IFS _env_name _mfile _parsed_plugins _p _DISCOVERED_ENGINES
 fi
-unset _HAS_ANY_MANIFEST
+
+# --- Simplify Stage 2 probe in cx.sh (replaces the duplicate [plugins] awk loop) ---
+REQUIRED_TOOLS="${CLAUSE_REQUIRED_ENGINES:-}"
 
 MISSING_TOOLS=""
 MISE_INSTALLS_BASE="${MISE_INSTALLS_DIR}"
