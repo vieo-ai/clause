@@ -53,6 +53,10 @@ if ($IsWindows -or $env:OS -eq "Windows_NT") {
 }
 
 $PathSep = if ($IsWindows -or $env:OS -eq "Windows_NT") { ";" } else { ":" }
-$FirstPath = (($env:PATH -split [regex]::Escape($PathSep)) | Select-Object -First 1).TrimEnd('\', '/')
+$PathEntries = @($env:PATH -split [regex]::Escape($PathSep) | Where-Object { $_ } | ForEach-Object { $_.TrimEnd('\', '/') })
+$PsHomeNorm = $PSHOME.TrimEnd('\', '/')
 $BinDirNorm = $env:CLAUSE_BIN_DIR.TrimEnd('\', '/')
-Assert-Equal $FirstPath $BinDirNorm "CLAUSE_BIN_DIR is strictly at PATH index 0"
+
+# pwsh prepends $PSHOME to PATH on startup (allowed for host pwsh in CI/CD); CLAUSE_BIN_DIR must be first otherwise
+$EffectiveFirst = ($PathEntries | Where-Object { $_ -ne $PsHomeNorm } | Select-Object -First 1)
+Assert-Equal $EffectiveFirst $BinDirNorm "CLAUSE_BIN_DIR is first in PATH (excluding pwsh PSHOME)"
