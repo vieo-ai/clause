@@ -209,9 +209,9 @@ elif [ -z "${MISE_ENV:-}" ]; then
             _mise_base="${_mise_file##*/}"
             _mise_name="${_mise_base#.mise.}"
             _mise_name="${_mise_name%.toml}"
-            case "$_mise_name" in
-                ""|local|*.local) continue ;;
-            esac
+            [ -n "$_mise_name" ] || continue
+            [ "$_mise_name" != "local" ] || continue
+            [ "${_mise_name%.local}" = "$_mise_name" ] || continue
             printf '%s\n' "$_mise_name"
         done | LC_ALL=C sort
     ); do
