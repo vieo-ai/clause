@@ -32,6 +32,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   # ---------------------------------------------------------------------------
   # Step 1: Detect Runner Availability
@@ -48,12 +52,18 @@ jobs:
         run: |
           if [ "${{ vars.USE_SELF_HOSTED }}" = "true" ]; then
             echo "linux_runner=[\"self-hosted\", \"linux\"]" >> $GITHUB_OUTPUT
-            echo "macos_runner=[\"self-hosted\", \"macOS\"]" >> $GITHUB_OUTPUT
             echo "windows_runner=[\"self-hosted\", \"windows\"]" >> $GITHUB_OUTPUT
           else
             echo "linux_runner=[\"ubuntu-latest\"]" >> $GITHUB_OUTPUT
-            echo "macos_runner=[\"macos-latest\"]" >> $GITHUB_OUTPUT
             echo "windows_runner=[\"windows-latest\"]" >> $GITHUB_OUTPUT
+          fi
+
+          if [ "${{ vars.USE_SELF_HOSTED_MACOS }}" = "true" ]; then
+            echo "macos_runner=[\"self-hosted\", \"macOS\"]" >> $GITHUB_OUTPUT
+          elif [ -n "${{ vars.MACOS_RUNNER }}" ]; then
+            echo "macos_runner=[\"${{ vars.MACOS_RUNNER }}\"]" >> $GITHUB_OUTPUT
+          else
+            echo "macos_runner=[\"macos-latest\"]" >> $GITHUB_OUTPUT
           fi
 
   # ---------------------------------------------------------------------------
@@ -62,6 +72,7 @@ jobs:
   test-workbench:
     name: Test ClauseOS Bootloader (${{ matrix.os }})
     needs: detect-runner
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
