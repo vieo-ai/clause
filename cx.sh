@@ -197,9 +197,29 @@ while [ "$_pass" -lt 8 ]; do
     _pass=$((_pass + 1))
 done
 
-# Preserve explicit caller MISE_ENV override if supplied
+# Preserve explicit caller MISE_ENV override if supplied; otherwise auto-discover root .mise.*.toml overlays
 if [ -n "$_CALLER_MISE_ENV" ]; then
     export MISE_ENV="$_CALLER_MISE_ENV"
+elif [ -z "${MISE_ENV:-}" ]; then
+    _DISCOVERED_MISE_ENV=""
+    for _mise_name in $(
+        for _mise_file in "${PROJECT_ROOT}"/.mise.*.toml; do
+            [ -f "$_mise_file" ] || continue
+            _mise_base="${_mise_file##*/}"
+            _mise_name="${_mise_base#.mise.}"
+            _mise_name="${_mise_name%.toml}"
+            case "$_mise_name" in
+                ""|local|*.local) continue ;;
+            esac
+            printf '%s\n' "$_mise_name"
+        done | LC_ALL=C sort
+    ); do
+        _DISCOVERED_MISE_ENV="${_DISCOVERED_MISE_ENV:+${_DISCOVERED_MISE_ENV},}${_mise_name}"
+    done
+    if [ -n "$_DISCOVERED_MISE_ENV" ]; then
+        export MISE_ENV="$_DISCOVERED_MISE_ENV"
+    fi
+    unset _DISCOVERED_MISE_ENV _mise_file _mise_base _mise_name
 fi
 
 _CLAUSE_HOME_NORM="${CLAUSE_HOME%/}"
