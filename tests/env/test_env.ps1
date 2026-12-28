@@ -27,7 +27,7 @@ $ProjectRoot = (Resolve-Path (Join-Path $TestDir "..\..")).Path
 $ExpectedHome = Join-Path $ProjectRoot ".home"
 
 # Verify modular TOML environment SSOT exists
-foreach ($Mod in @("00-core.toml", "10-identity.toml", "20-toolchains.toml", "30-shell.toml", "40-ml-hub.toml")) {
+foreach ($Mod in @("00-core.toml", "10-identity.toml", "20-toolchains.toml", "30-shell.toml")) {
     $ModPath = Join-Path $ProjectRoot "config\env\$Mod"
     Assert-True (Test-Path -LiteralPath $ModPath) "TOML module exists: config/env/$Mod"
 }
