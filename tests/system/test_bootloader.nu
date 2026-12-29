@@ -53,10 +53,21 @@ export def main [] {
     )
     assert_eq ($unexpanded | length) 0 "No unexpanded ${VAR} tokens in CLAUSE_* environment variables"
 
-    # 4. CLAUSE_BIN_DIR is strictly at index 0 of PATH
+    # 4. CLAUSE_BIN_DIR is in PATH and only hermetic (.home/) paths may precede it
+    #    (Mise hooks legitimately prepend Scoop/Brew/Mise tool paths inside CLAUSE_HOME)
+    let clause_home = ($env.CLAUSE_HOME | path expand)
     let bin_dir = ($env.CLAUSE_BIN_DIR | path expand)
-    let first_path = ($env.PATH | first | path expand)
-    assert_eq $first_path $bin_dir "CLAUSE_BIN_DIR is strictly at PATH index 0"
+    let norm_paths = ($env.PATH | where { |p| ($p | str trim) != "" } | each { |p| if ($p | path exists) { $p | path expand } else { $p } })
+    let bin_idx = ($norm_paths | enumerate | where item == $bin_dir | get -o 0.index)
+    assert_true ($bin_idx != null) $"CLAUSE_BIN_DIR ($bin_dir) is present in PATH"
+    let preceding = if $bin_idx > 0 { $norm_paths | first $bin_idx } else { [] }
+    let home_prefix = if $is_win { $"($clause_home | str downcase)\\" } else { $"($clause_home)/" }
+    let h_cmp = if $is_win { $clause_home | str downcase } else { $clause_home }
+    let host_leaks = ($preceding | where { |p|
+        let p_cmp = if $is_win { $p | str downcase } else { $p }
+        ($p_cmp != $h_cmp) and (not ($p_cmp | str starts-with $home_prefix))
+    })
+    assert_eq ($host_leaks | length) 0 $"No host paths precede CLAUSE_BIN_DIR in PATH (preceding: ($preceding | str join ', '))"
 
     # 5. CLI Router (mod.nu) help & doctor dispatch + exit code propagation
     let mod_nu = ($root | path join "scripts" "cli" "nu" "mod.nu")
