@@ -187,4 +187,58 @@ export def main [] {
     if ($probe_toml | path exists) { rm -f $probe_toml }
     if ($skipped_toml | path exists) { rm -f $skipped_toml }
     if $created_local and ($local_toml | path exists) { rm -f $local_toml }
+
+    # 10. Host-Manager Binary Redlines: unmanaged mise, scoop, brew outside .home/ on PATH (12b A:2)
+    let external_base = if ($env.RUNNER_TEMP? | is-not-empty) and (not (($env.RUNNER_TEMP | path expand) | str starts-with $clause_home)) {
+        $env.RUNNER_TEMP | path expand
+    } else if (not $is_win) and ("/tmp" | path exists) {
+        "/tmp"
+    } else {
+        $root | path dirname
+    }
+    let fake_host_dir = ($external_base | path join $"clause_host_redline_(random uuid)")
+    let host_only_paths = ($norm_paths | where { |p|
+        let p_cmp = if $is_win { $p | str lowercase | str replace -a '/' '\' } else { $p }
+        ($p_cmp != $h_cmp) and (not ($p_cmp | str starts-with $home_prefix))
+    })
+    let polluted_path = ($host_only_paths | prepend $fake_host_dir)
+    let boot_log = ($env.CLAUSE_BOOTSTRAP_LOG? | default ($env.CLAUSE_LOGS_DIR | path join "bootstrap.log"))
+
+    try {
+        for mgr in ["mise", "scoop", "brew"] {
+            if ($fake_host_dir | path exists) { rm -rf $fake_host_dir }
+            mkdir $fake_host_dir
+
+            if $is_win {
+                "@echo off\necho fake-host-manager\n" | save -f ($fake_host_dir | path join $"($mgr).cmd")
+            } else {
+                let fake_bin = ($fake_host_dir | path join $mgr)
+                "#!/usr/bin/env sh\necho fake-host-manager\n" | save -f $fake_bin
+                ^chmod +x $fake_bin
+            }
+
+            let log_lines_before = if ($boot_log | path exists) { (open --raw $boot_log | lines | length) } else { 0 }
+            let mgr_res = (run_cx $root $is_win {
+                CI: ""
+                CLAUSE_ALLOW_HOST_MANAGERS: ""
+                CLAUSE_STATUS: ""
+                MISE_SHELL: ""
+                __MISE_SESSION: ""
+                __MISE_DIFF: ""
+                MISE_DATA_DIR: ""
+                PATH: $polluted_path
+            } ["doctor"])
+            let log_lines_after = if ($boot_log | path exists) { (open --raw $boot_log | lines | length) } else { 0 }
+
+            assert_true ($mgr_res.exit_code != 0) $"Stage 0 aborts non-zero when unmanaged host '($mgr)' is on PATH"
+            let combined_err = $"($mgr_res.stdout)\n($mgr_res.stderr)"
+            assert_true ($combined_err | str contains $"Unmanaged host '($mgr)'") $"Stage 0 reports unmanaged host '($mgr)' redline"
+            assert_eq $log_lines_after $log_lines_before $"Stage 0 aborts before writing bootstrap.log on unmanaged '($mgr)'"
+        }
+    } catch { |err|
+        if ($fake_host_dir | path exists) { rm -rf $fake_host_dir }
+        error make { msg: $"[FAIL] Host-manager binary redline test threw error: ($err.msg)" }
+    }
+
+    if ($fake_host_dir | path exists) { rm -rf $fake_host_dir }
 }
