@@ -267,8 +267,8 @@ if [ "${CI:-false}" = "true" ] || [ "${CLAUSE_ALLOW_HOST_MANAGERS:-0}" = "1" ]; 
     unset _CLEAN_PATH _OLD_IFS _p
 fi
 
-# 3. Verify no unmanaged mise, scoop, or brew remains reachable on PATH
-for _pkg_mgr in mise scoop brew; do
+# 3. Verify no unmanaged mise or brew remains reachable on PATH
+for _pkg_mgr in mise brew; do
     _HOST_MGR="$(command -v "$_pkg_mgr" 2>/dev/null || true)"
     if [ -n "$_HOST_MGR" ]; then
         case "$_HOST_MGR" in
