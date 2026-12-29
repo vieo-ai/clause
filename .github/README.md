@@ -49,6 +49,15 @@ Unlike containers or virtual machines, Clause introduces **zero hypervisor overh
 - **Auto-Pinning Package Router:** `cx pkg:add`, `cx pkg:mise`, `cx pkg:scoop`, and `cx pkg:brew` install tools inside `.home/` and pin resolved versions into `.mise*.toml` via `toml_pin.nu`.
 - **Supply-Chain Tooling:** `cx plugin add|pull|push` manages external Mise Lua plugins as clean Git subtrees; `cx bundle` exports reproducible source snapshots.
 
+### 5. 🐚 Why Nushell (`nu`)?
+
+ClauseOS uses **Nushell (`nu`)** as both its interactive shell (PID 1) and primary scripting engine across Windows NT, Linux, and macOS:
+
+- **One Control Plane Across Every OS:** Stage 0 (`cx.bat`, `cx.ps1`, `cx.sh`) exists solely to enforce host hygiene redlines, compile `config/env/*.toml`, and seed `.home/` before handing off to `nu`. Once booted, contributors and CI runners share the exact same shell, prompt, and scripting engine across Windows, Linux, and macOS.
+- **Structured Data Over Text Scraping:** Control-plane modules (`toml_pin.nu`, `pkg/brew.nu`, `bundle.nu`, `tests/`) parse and mutate `.mise.*.toml` manifests, `brew info --json=v2` payloads, and `$env.PATH` tables as native structured data rather than brittle `sed`/`awk` pipelines.
+- **Stock `nu` + `cx` Polyglot Router:** Raw `nu` stays untouched inside `CLAUSE_BIN_DIR` (`.home/.local/bin/nu` on POSIX; `.home\AppData\Local\Programs\bin\nu.exe` on Windows) for direct `nu script.nu` execution, while `boot.nu` binds `cx` / `clause` to `mod.nu` (`scripts/cli/nu/mod.nu`) for `.nu`, `.ts`, `.py`, `.ps1`, `.sh`, and `.gleam` command routing.
+- **Shell-Level Confinement Without Hypervisor Overhead:** `env.nu` and `config.nu` lock `$HOME`, `$USERPROFILE`, Windows Known Folders, POSIX `XDG_*` paths, SSH/Git config, and `cd ~` navigation strictly inside `.home/` at bare-metal speed.
+
 ---
 
 ## 🧩 OS Primitives Mapping
