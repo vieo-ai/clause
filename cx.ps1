@@ -752,7 +752,7 @@ if (Test-Path $NuBin) {
             & $NuBin --env-config $EnvNu -c "clause $CommandString"
             exit $LASTEXITCODE
         } elseif ($IsNonInteractive) {
-            & $NuBin --env-config $EnvNu -c "clause boot:check"
+            & $NuBin --env-config $EnvNu -c "clause doctor"
             exit $LASTEXITCODE
         } else {
             if (Test-Path $ConfigNu) {
