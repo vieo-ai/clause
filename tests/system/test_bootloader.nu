@@ -281,7 +281,7 @@ export def main [] {
         let path_val = (
             $scrub_env
             | transpose k v
-            | where { |r| ($r.k | str downcase) == "path" }
+            | where { |r| ($r.k | str lowercase) == "path" }
             | get -o 0.v
             | default ""
         )
