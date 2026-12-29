@@ -9,7 +9,7 @@ steward     = "Vieo"
 org         = "vieo-ai"
 repo        = "https://github.com/vieo-ai/clause"
 license     = "Apache-2.0 OR MIT"
-description = "Bare-metal hermetic operating substrate, Clause (.cx) language, and TIGAH sovereign AI & transmedia orchestration platform."
+description = "Hermetic, drop-in bare-metal userland substrate (.home/) with declarative TOML env compilation, Nushell control plane, and Mise overlays."
 
 [bootstrap]
 mise = "2026.12.12"
