@@ -22,7 +22,7 @@ def assert_eq [actual: any, expected: any, msg: string] {
 def run_cx [root: string, is_win: bool, extra_env: record, args: list<string>] {
     let unset_keys = ($extra_env | transpose k v | where { |r| $r.v == null } | get k)
     let set_env = ($extra_env | transpose k v | where { |r| $r.v != null } | reduce -f {} { |r, acc|
-        let val = if $is_win and (($r.k | str downcase) == "path") and (($r.v | describe) | str starts-with "list") {
+        let val = if $is_win and (($r.k | str lowercase) == "path") and (($r.v | describe) | str starts-with "list") {
             $r.v | str join (char esep)
         } else {
             $r.v
