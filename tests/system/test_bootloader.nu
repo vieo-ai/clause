@@ -341,7 +341,12 @@ export def main [] {
     try {
         "[env]\nCLAUSE_CI_CHAIN_A = \"${CLAUSE_DATA_DIR}/ci_probe_a\"\nCLAUSE_CI_CHAIN_B = \"${CLAUSE_CI_CHAIN_A}/ci_probe_b\"\n" | save -f $probe_env_toml
 
-        let chain_res = (run_cx $root $is_win { CI: "true", CLAUSE_STATUS: "online" } ["drv" "exec" "--" "nu" "-c" "print $\"CLAUSE_CI_CHAIN_B=($env.CLAUSE_CI_CHAIN_B? | default '')\""])
+        let probe_args = if $is_win {
+            ["drv" "exec" "--" "cmd" "/c" "set" "CLAUSE_CI_CHAIN_B"]
+        } else {
+            ["drv" "exec" "--" "env"]
+        }
+        let chain_res = (run_cx $root $is_win { CI: "true", CLAUSE_STATUS: "online" } $probe_args)
         if $chain_res.exit_code != 0 {
             print $chain_res.stdout
             print $chain_res.stderr
