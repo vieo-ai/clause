@@ -640,7 +640,7 @@ if [ -x "$NU_BIN" ]; then
         if [ "$_CLAUSE_HAS_ARGS" -eq 1 ]; then
             exec "$NU_BIN" --env-config "$ENV_NU" -c "clause $_CLAUSE_CMD_STRING"
         elif [ "$IS_NON_INTERACTIVE" -eq 1 ]; then
-            exec "$NU_BIN" --env-config "$ENV_NU" -c "clause boot:check"
+            exec "$NU_BIN" --env-config "$ENV_NU" -c "clause doctor"
         else
             if [ -f "$CONFIG_NU" ]; then
                 exec "$NU_BIN" --env-config "$ENV_NU" --config "$CONFIG_NU" -e "clause banner"
