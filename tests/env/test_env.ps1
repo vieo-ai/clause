@@ -56,7 +56,24 @@ $PathSep = if ($IsWindows -or $env:OS -eq "Windows_NT") { ";" } else { ":" }
 $PathEntries = @($env:PATH -split [regex]::Escape($PathSep) | Where-Object { $_ } | ForEach-Object { $_.TrimEnd('\', '/') })
 $PsHomeNorm = $PSHOME.TrimEnd('\', '/')
 $BinDirNorm = $env:CLAUSE_BIN_DIR.TrimEnd('\', '/')
+$HomeNorm = $env:CLAUSE_HOME.TrimEnd('\', '/')
+$StrCmp = if ($IsWindows -or $env:OS -eq "Windows_NT") { [System.StringComparison]::OrdinalIgnoreCase } else { [System.StringComparison]::Ordinal }
 
-# pwsh prepends $PSHOME to PATH on startup (allowed for host pwsh in CI/CD); CLAUSE_BIN_DIR must be first otherwise
-$EffectiveFirst = ($PathEntries | Where-Object { $_ -ne $PsHomeNorm } | Select-Object -First 1)
-Assert-Equal $EffectiveFirst $BinDirNorm "CLAUSE_BIN_DIR is first in PATH (excluding pwsh PSHOME)"
+# pwsh prepends $PSHOME to PATH on startup; hermetic .home/ paths (Scoop/Brew/Mise) may also precede CLAUSE_BIN_DIR
+$EffectiveEntries = @($PathEntries | Where-Object { -not [string]::Equals($_, $PsHomeNorm, $StrCmp) })
+$BinIndex = -1
+for ($i = 0; $i -lt $EffectiveEntries.Count; $i++) {
+    if ([string]::Equals($EffectiveEntries[$i], $BinDirNorm, $StrCmp)) {
+        $BinIndex = $i
+        break
+    }
+}
+Assert-True ($BinIndex -ge 0) "CLAUSE_BIN_DIR is present in PATH"
+
+$Preceding = if ($BinIndex -gt 0) { $EffectiveEntries[0..($BinIndex - 1)] } else { @() }
+$HostLeaks = @($Preceding | Where-Object {
+    -not [string]::Equals($_, $HomeNorm, $StrCmp) -and
+    -not $_.StartsWith($HomeNorm + [System.IO.Path]::DirectorySeparatorChar, $StrCmp) -and
+    -not $_.StartsWith($HomeNorm + '/', $StrCmp)
+})
+Assert-Equal $HostLeaks.Count 0 "No host paths precede CLAUSE_BIN_DIR in PATH"
