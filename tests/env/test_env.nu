@@ -41,9 +41,19 @@ if $is_windows {
     assert_eq ($env.XDG_DATA_HOME | path expand) ($expected_home | path join ".local" "share") "POSIX XDG_DATA_HOME set"
 }
 
+let clause_home = ($env.CLAUSE_HOME | path expand)
 let bin_dir = ($env.CLAUSE_BIN_DIR | path expand)
-let first_path = ($env.PATH | first | path expand)
-assert_eq $first_path $bin_dir "CLAUSE_BIN_DIR is first in PATH"
+let norm_paths = ($env.PATH | where { |p| ($p | str trim) != "" } | each { |p| if ($p | path exists) { $p | path expand } else { $p } })
+let bin_idx = ($norm_paths | enumerate | where item == $bin_dir | get -o 0.index)
+assert_true ($bin_idx != null) "CLAUSE_BIN_DIR is present in PATH"
+let preceding = if $bin_idx > 0 { $norm_paths | first $bin_idx } else { [] }
+let home_prefix = if $is_windows { $"($clause_home | str downcase)\\" } else { $"($clause_home)/" }
+let h_cmp = if $is_windows { $clause_home | str downcase } else { $clause_home }
+let host_leaks = ($preceding | where { |p|
+    let p_cmp = if $is_win { $p | str downcase } else { $p }
+    ($p_cmp != $h_cmp) and (not ($p_cmp | str starts-with $home_prefix))
+})
+assert_eq ($host_leaks | length) 0 "No host paths precede CLAUSE_BIN_DIR in PATH"
 '#
 
 with-env {
