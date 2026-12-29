@@ -34,10 +34,10 @@ for mod in 00-core.toml 10-identity.toml 20-toolchains.toml 30-shell.toml; do
     pass "TOML module exists: config/env/$mod"
 done
 
-# If not already inside an active ClauseOS session, verify Stage 0 boot:check passes
+# If not already inside an active ClauseOS session, verify Stage 0 doctor passes
 if [ "${CLAUSE_STATUS:-}" != "online" ]; then
-    CI=true "$PROJECT_ROOT/cx.sh" boot:check >/dev/null || fail "cx.sh boot:check failed"
-    pass "cx.sh TOML environment compilation & boot:check passed"
+    CI=true "$PROJECT_ROOT/cx.sh" doctor >/dev/null || fail "cx.sh doctor failed"
+    pass "cx.sh TOML environment compilation & doctor passed"
     exit 0
 fi
 
