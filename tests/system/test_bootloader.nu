@@ -21,7 +21,14 @@ def assert_eq [actual: any, expected: any, msg: string] {
 
 def run_cx [root: string, is_win: bool, extra_env: record, args: list<string>] {
     let unset_keys = ($extra_env | transpose k v | where { |r| $r.v == null } | get k)
-    let set_env = ($extra_env | transpose k v | where { |r| $r.v != null } | reduce -f {} { |r, acc| $acc | upsert $r.k $r.v })
+    let set_env = ($extra_env | transpose k v | where { |r| $r.v != null } | reduce -f {} { |r, acc|
+        let val = if $is_win and (($r.k | str downcase) == "path") and (($r.v | describe) | str starts-with "list") {
+            $r.v | str join (char esep)
+        } else {
+            $r.v
+        }
+        $acc | upsert $r.k $val
+    })
 
     if $is_win {
         let cx_ps1 = ($root | path join "cx.ps1")
@@ -30,6 +37,7 @@ def run_cx [root: string, is_win: bool, extra_env: record, args: list<string>] {
         do {
             if ("PATH" in $set_env) {
                 hide-env -i Path
+                hide-env -i PATH
             }
             for k in $unset_keys {
                 hide-env -i $k
@@ -204,7 +212,7 @@ export def main [] {
     if ($skipped_toml | path exists) { rm -f $skipped_toml }
     if $created_local and ($local_toml | path exists) { rm -f $local_toml }
 
-    # 10. Host-Manager Binary Redlines: unmanaged mise, scoop, brew outside .home/ on PATH (12b A:2)
+    # 10. Host-Manager Binary Redlines: platform-scoped unmanaged managers outside .home/ on PATH (12b A:2)
     let external_base = if ($env.RUNNER_TEMP? | is-not-empty) and (not (($env.RUNNER_TEMP | path expand) | str starts-with $clause_home)) {
         $env.RUNNER_TEMP | path expand
     } else if (not $is_win) and ("/tmp" | path exists) {
@@ -217,21 +225,26 @@ export def main [] {
         ($p_cmp != $h_cmp) and (not ($p_cmp | str starts-with $home_prefix))
     })
     let boot_log = ($env.CLAUSE_BOOTSTRAP_LOG? | default ($env.CLAUSE_LOGS_DIR | path join "bootstrap.log"))
+    let host_mgrs = if $is_win { ["mise", "scoop"] } else { ["mise", "brew"] }
 
-    for mgr in ["mise", "scoop", "brew"] {
+    for mgr in $host_mgrs {
         let fake_host_dir = ($external_base | path join $"clause_host_redline_($mgr)_(random uuid)")
         let polluted_path = ($host_only_paths | prepend $fake_host_dir)
 
         try {
             mkdir $fake_host_dir
 
-            if $is_win {
-                "@echo off\necho fake-host-manager\n" | save -f ($fake_host_dir | path join $"($mgr).cmd")
+            let fake_bin = if $is_win {
+                let p = ($fake_host_dir | path join $"($mgr).cmd")
+                "@echo off\necho fake-host-manager\n" | save -f $p
+                $p
             } else {
-                let fake_bin = ($fake_host_dir | path join $mgr)
-                "#!/usr/bin/env sh\necho fake-host-manager\n" | save -f $fake_bin
-                ^chmod +x $fake_bin
+                let p = ($fake_host_dir | path join $mgr)
+                "#!/usr/bin/env sh\necho fake-host-manager\n" | save -f $p
+                ^chmod +x $p
+                $p
             }
+            assert_true ($fake_bin | path exists) $"Staged dummy host manager ($fake_bin)"
 
             let log_lines_before = if ($boot_log | path exists) { (open --raw $boot_log | lines | length) } else { 0 }
             let mgr_res = (run_cx $root $is_win {
@@ -247,7 +260,7 @@ export def main [] {
             let log_lines_after = if ($boot_log | path exists) { (open --raw $boot_log | lines | length) } else { 0 }
 
             if $mgr_res.exit_code == 0 {
-                print $"[DEBUG] fake_host_dir=($fake_host_dir) polluted_path_head=($polluted_path | first 2 | str join ', ')"
+                print $"[DEBUG] fake_bin=($fake_bin) exists=($fake_bin | path exists) polluted_path_count=($polluted_path | length) head=($polluted_path | first 2 | str join ', ')"
                 print $mgr_res.stdout
                 print $mgr_res.stderr
             }
