@@ -8,10 +8,12 @@ PROJECT_ROOT="${PROJECT_ROOT:-}"
 while [ $# -gt 0 ]; do
     case "$1" in
         --version|-v)
+            [ $# -ge 2 ] || { echo "[ClauseOS] FATAL: $1 requires a value" >&2; return 1 2>/dev/null || exit 1; }
             VERSION="$2"
             shift 2
             ;;
         --project-root|-p)
+            [ $# -ge 2 ] || { echo "[ClauseOS] FATAL: $1 requires a value" >&2; return 1 2>/dev/null || exit 1; }
             PROJECT_ROOT="$2"
             shift 2
             ;;
