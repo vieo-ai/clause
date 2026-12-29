@@ -6,28 +6,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ---
 
-## [v0.9.0-dev.5] — Starter Kernel Extraction, `cx drv` / `cx svc` / `cx doctor` & Verification Hardening (`2026-12-26` – `2026-12-29`)
+## [v0.9.0-dev.6] — `cx drv` / `cx svc` / `cx doctor`, Dynamic `MISE_ENV` Discovery & Verification Hardening (`2026-12-26` – `2026-12-29`)
 
 ### ✨ New Features
 
-* **Minimal Starter Kernel Extraction (`000-paths,990-env`)**: Stripped heavy community overlays and extra CLI layers into the minimal **Clause Starter** substrate (`49bc4d9`), keeping only the zero-leak `.home/` sandbox, `config/env/*.toml` compiler, Stage 0/1 bootloaders, and core `cx` control plane.
 * **Driver & Overlay Engine CLI (`cx drv`)**: Added `scripts/cli/nu/commands/drv.nu` (`e1afead`) exposing hermetic Mise driver subcommands (`doctor`, `env`, `ls`, `plugins ls`, `tasks`, `daemons`, `bootstrap`, `exec`) while blocking `-g` / `--global` leaks and `self-update`.
 * **Service Supervisor (`cx svc:*`)**: Added `scripts/cli/nu/commands/svc/` (`163adb4` – `71230fa`) wrapping Pitchfork-backed `mise daemons` with `cx svc:status`, `cx svc:up [service]`, `cx svc:down [service]`, and `cx svc:logs [service] [-n <lines>] [--since <dur>] [--grep <pat>]`.
 * **Startup & Substrate Diagnostics (`cx doctor`)**: Replaced `boot:check` with `scripts/cli/nu/commands/doctor.nu` (`3c89aff`, `59f66fc`, `23287fd` – `9de7e1f`) verifying Tier 1 (`Scoop` / `Homebrew`) and Tier 2 (`Mise`) engines.
 * **Bootloader & Package Verification Suites (`cx test`)**: Added `tests/system/test_bootloader.nu` (`089794c`) and `tests/system/test_pkg.nu` (`a8c50b5`) to `tests/system/run_all.nu` (`f4ee6b6`), validating `.mise.toml` `settings.experimental = false`, unexpanded `${VAR}` checks, `CLAUSE_BIN_DIR` PATH precedence, negative host-hygiene redlines, and live end-to-end `cx pkg:add` + `jq --version` execution (`814ecc6` – `e84784e`).
-* **Dynamic `MISE_ENV` Auto-Discovery**: Updated `cx.ps1` and `cx.sh` (`7744683`, `57099ec`, `0c0d516`) to auto-discover root `.mise.*.toml` overlays (skipping `local` and `.local`) when `MISE_ENV` is not explicitly set.
+* **Dynamic `MISE_ENV` & Engine Auto-Discovery**: Updated `cx.ps1` and `cx.sh` (`7744683`, `57099ec`, `0c0d516`) to auto-discover root `.mise.*.toml` overlays (skipping `local` and `.local`) when `MISE_ENV` is not explicitly set, and to auto-discover `CLAUSE_REQUIRED_ENGINES` from active `[plugins]` sections (`dce2c64` – `ed2d3da`).
 
 ### 🔧 Improvements
 
-* **Universal Router Discovery & Fallback (`mod.nu`)**: Added dynamic `.nu` command discovery in `cx --help` (`608e212`), hermetic PATH binary fallback (`d71d661`), and backward-compatible flat package aliases (`scoop`, `brew`, `mise`, `add`) (`a6091c3`).
+* **Universal Router Discovery & Fallback (`mod.nu`)**: Added dynamic `.nu` command discovery in `cx --help` (`608e212`), hermetic PATH binary fallback (`d71d661`), backward-compatible flat package aliases (`scoop`, `brew`, `mise`, `add`) (`a6091c3`), and removed unused `get-jet-entrypoint` (`63fd2ed`).
 * **Cross-Shell Environment Matrix (`tests/env/`)**: Added `tests/env/run_tests.nu` (`04d9ae3`) and `tests/env/run_test.sh` (`0bf65ee`), refactored `test_env.{ps1,nu,sh}` (`bad181f` – `1a6872e`), and excluded `PSHOME` and hermetic `.home/` subpaths from `CLAUSE_BIN_DIR` precedence checks (`56852ce`, `af02210` – `ea1f36b`).
 * **Brew Keg-Only Support & Scoop Bootstrap**: Updated `pkg/brew.nu` for keg-only formula handling (`98ad6b5`), updated `brew` bootstrap checks to require active `[bootstrap.packages]` entries (`10734fd`, `38770f3`), and added `scoop` bootstrap support (`f5511d1`).
 * **Installer Argument Validation**: Hardened Stage 0/1 installer argument capture and `--version` / `--project-root` validation (`ac5a5de`, `776c89f` – `ccca8c6`).
-* **Documentation & README**: Updated `README.md` (`fb0bdc2`, `3f6ff1a`, `bc01fa0`, `a4c5abb`, `c611e01`) covering `cx drv`, `cx svc:*`, `cx doctor`, `cx test`, and Pillar 5 (*Why Nushell (`nu`)?*).
+* **Documentation & README**: Updated `README.md` (`fb0bdc2`, `3f6ff1a`, `bc01fa0`, `a4c5abb`, `c611e01`) covering `cx drv`, `cx svc:*`, `cx doctor`, `cx test`, and Pillar 5 (*Why Nushell (`nu`)?*), and updated `bundle.nu` (`adf825c`).
 
 ### 🐛 Fixes
 
-* **CI Verification Gate Re-Enabled (`DEF-03`)**: Uncommented `./cx.sh test` and `.\cx.ps1 test` in `.github/workflows/ci.yml` (`553f7fd`) and removed stale `test_stage1.nu` (`1485e2d`).
+* **CI Verification Gate Re-Enabled (`DEF-03`)**: Uncommented `./cx.sh test` and `.\cx.ps1 test` in `.github/workflows/ci.yml` (`553f7fd`), improved macOS runner detection (`986e23e`), and removed stale `test_stage1.nu` (`1485e2d`).
 * **Batch 3 Substrate & Package Fixes**:
   * Fixed `pkg:scoop` and `pkg:brew` delegation in `scripts/cli/nu/commands/pkg/add.nu` (`65c393d`, `DEF-09`).
   * Added `SCOOP_SHIMS` PATH injection in `cx.ps1` (`2a5a271`, `DEF-08`).
@@ -36,7 +35,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### 💥 Breaking Changes & Cleanup
 
-* **Starter Kit Pruning**: Removed `TASK.md` (`b4ef408`), unused `installer_wsl.ps1` (`d1e23a7`), and obsolete subdirectory READMEs (`697c284`, `3564a37`) from the minimal starter repository.
+* **Starter Kit Pruning**: Removed `TASK.md` (`b4ef408`), unused `installer_wsl.ps1` (`d1e23a7`), temporary refactoring reports (`9bc13fc`), and obsolete subdirectory READMEs (`697c284`, `3564a37`) from the minimal starter repository.
+
+---
+
+## [v0.9.0-dev.5] — Minimal Starter Kernel Extraction (`2026-12-26`)
+
+### 💥 Breaking Changes & Extraction
+
+* **Minimal Starter Kernel Extraction (`000-paths,990-env`)**: Stripped heavy community overlays (`.mise.010-bootstrap.toml`..`.mise.050-cloud.toml`) and extra CLI layers into the minimal **Clause Starter** substrate (`49bc4d9`), keeping only the zero-leak `.home/` sandbox, `config/env/*.toml` compiler, Stage 0/1 bootloaders, and core `cx` control plane, and bumped `.clause.toml` to `v0.9.0-dev.5`.
 
 ---
 
