@@ -28,12 +28,13 @@ def resolve-command-script [commands_dir: string, cmd: string, ext: string] {
 }
 
 def --wrapped main [cmd?: string, ...args: string] {
+    let root = ($env.CLAUSE_PROJECT_ROOT? | default ($env.PWD))
+
     if ($cmd | is-empty) or ($cmd == "list") or ($cmd == "--help") or ($cmd == "-h") {
-        show-help
+        show-help $root
         return
     }
 
-    let root = ($env.CLAUSE_PROJECT_ROOT? | default ($env.PWD))
     let bin_dir = ($env.CLAUSE_BIN_DIR? | default ($root | path join ".home" ".local" "bin"))
     let nu_bin = $nu.current-exe
 
@@ -64,7 +65,7 @@ def --wrapped main [cmd?: string, ...args: string] {
         let is_win = (($nu.os-info.name | str lowercase) == "windows")
         let pwsh_name = if $is_win { "pwsh.exe" } else { "pwsh" }
         let pwsh_bin = ($bin_dir | path join $pwsh_name)
-        
+
         let pwsh_cmd = if ($pwsh_bin | path exists) { $pwsh_bin } else { "powershell" }
         ^$pwsh_cmd -NoProfile -ExecutionPolicy Bypass -File $ps_script ...$args
         return
@@ -73,8 +74,7 @@ def --wrapped main [cmd?: string, ...args: string] {
     # 5. Search POSIX/Bash Engine: scripts/cli/sh/commands/<command>.sh
     let sh_script = (resolve-command-script ($root | path join "scripts" "cli" "sh" "commands") $cmd "sh")
     if ($sh_script | path exists) {
-        let bash_cmd = "bash"
-        ^$bash_cmd $sh_script ...$args
+        ^bash $sh_script ...$args
         return
     }
 
@@ -97,15 +97,48 @@ def --wrapped main [cmd?: string, ...args: string] {
     exit 1
 }
 
-def show-help [] {
+def discover-nu-commands [root: string] {
+    let commands_dir = ($root | path join "scripts" "cli" "nu" "commands")
+    if not ($commands_dir | path exists) {
+        return []
+    }
+
+    let norm_dir = ($commands_dir | path expand | str replace -a "\\" "/")
+    glob $"($norm_dir)/**/*.nu"
+    | each {|f|
+        let rel = ($f | str replace -a "\\" "/" | str replace $"($norm_dir)/" "" | str replace -r '\.nu$' "")
+        let parts = ($rel | split row "/")
+        let last = ($parts | last)
+        if $last == "_default" {
+            $parts | drop 1 | str join ":"
+        } else {
+            $parts | str join ":"
+        }
+    }
+    | where {|c| ($c | is-not-empty) }
+    | uniq
+    | sort
+}
+
+def show-help [root: string] {
     print $"(ansi cyan_bold)ClauseOS Workbench — Universal Console Engine(ansi reset)"
-    print "Usage: clause <command> [...args]\n"
-    print "Engine Search Routes:"
+    print "Usage: cx <command> [...args]\n"
+
+    let cmds = (discover-nu-commands $root)
+    if ($cmds | is-not-empty) {
+        print $"(ansi yellow_bold)Available Commands:(ansi reset)"
+        for c in $cmds {
+            print $"  • (ansi green)cx ($c)(ansi reset)"
+        }
+        print ""
+    }
+
+    print $"(ansi yellow_bold)Engine Search Routes:(ansi reset)"
     print "  • scripts/cli/nu/commands/*.nu"
     print "  • scripts/cli/ts/commands/*.ts"
     print "  • scripts/cli/py/commands/*.py"
     print "  • scripts/cli/ps1/commands/*.ps1"
     print "  • scripts/cli/sh/commands/*.sh"
     print "  • packages/clause_cli/ (.gleam)"
-    print "  • Hermetic PATH binaries"
+    print "  • Hermetic PATH binaries (e.g. `cx jq --version`)"
 }
