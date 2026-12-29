@@ -58,13 +58,17 @@ export def main [] {
     let clause_home = ($env.CLAUSE_HOME | path expand)
     let bin_dir = ($env.CLAUSE_BIN_DIR | path expand)
     let norm_paths = ($env.PATH | where { |p| ($p | str trim) != "" } | each { |p| if ($p | path exists) { $p | path expand } else { $p } })
-    let bin_idx = ($norm_paths | enumerate | where item == $bin_dir | get -o 0.index)
+    let bin_cmp = if $is_win { $bin_dir | str downcase | str replace -a '/' '\' } else { $bin_dir }
+    let bin_idx = ($norm_paths | enumerate | where { |row|
+        let item_cmp = if $is_win { $row.item | str downcase | str replace -a '/' '\' } else { $row.item }
+        $item_cmp == $bin_cmp
+    } | get -o 0.index)
     assert_true ($bin_idx != null) $"CLAUSE_BIN_DIR ($bin_dir) is present in PATH"
     let preceding = if $bin_idx > 0 { $norm_paths | first $bin_idx } else { [] }
-    let home_prefix = if $is_win { $"($clause_home | str downcase)\\" } else { $"($clause_home)/" }
-    let h_cmp = if $is_win { $clause_home | str downcase } else { $clause_home }
+    let h_cmp = if $is_win { $clause_home | str downcase | str replace -a '/' '\' } else { $clause_home }
+    let home_prefix = if $is_win { $"($h_cmp)\\" } else { $"($h_cmp)/" }
     let host_leaks = ($preceding | where { |p|
-        let p_cmp = if $is_win { $p | str downcase } else { $p }
+        let p_cmp = if $is_win { $p | str downcase | str replace -a '/' '\' } else { $p }
         ($p_cmp != $h_cmp) and (not ($p_cmp | str starts-with $home_prefix))
     })
     assert_eq ($host_leaks | length) 0 $"No host paths precede CLAUSE_BIN_DIR in PATH (preceding: ($preceding | str join ', '))"
