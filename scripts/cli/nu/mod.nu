@@ -87,7 +87,14 @@ def --wrapped main [cmd?: string, ...args: string] {
         } catch {}
     }
 
-    print $"(ansi red)FAIL(ansi reset) Command [($cmd)] not found in .nu, .ts, .py, .ps1, .sh, or .gleam formats."
+    # 7. Fallback: Execute hermetic binary on PATH (e.g. `cx jq --version`)
+    if (which $cmd | is-not-empty) {
+        ^$cmd ...$args
+        return
+    }
+
+    print $"(ansi red)FAIL(ansi reset) Command [($cmd)] not found in .nu, .ts, .py, .ps1, .sh, .gleam, or PATH."
+    exit 1
 }
 
 def show-help [] {
@@ -100,4 +107,5 @@ def show-help [] {
     print "  • scripts/cli/ps1/commands/*.ps1"
     print "  • scripts/cli/sh/commands/*.sh"
     print "  • packages/clause_cli/ (.gleam)"
+    print "  • Hermetic PATH binaries"
 }
