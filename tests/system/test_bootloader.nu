@@ -74,7 +74,7 @@ export def main [] {
     let leaks_str = ($host_leaks | str join ', ')
     assert_eq ($host_leaks | length) 0 $"No host paths precede CLAUSE_BIN_DIR in PATH [leaks: ($leaks_str)]"
 
-    # 5. CLI Router (mod.nu) help & doctor dispatch + exit code propagation
+    # 5. CLI Router (mod.nu) help, version & doctor dispatch + exit code propagation
     let mod_nu = ($root | path join "scripts" "cli" "nu" "mod.nu")
     assert_true ($mod_nu | path exists) "scripts/cli/nu/mod.nu exists"
 
@@ -86,7 +86,34 @@ export def main [] {
     assert_eq $doctor_res.exit_code 0 "mod.nu doctor exits 0"
     assert_true ($doctor_res.stdout | str contains "Welcome to the ClauseOS Workbench") "mod.nu doctor prints welcome"
 
-    # 6. Negative Host-Hygiene Redline: cx must abort if active host MISE_SHELL leaks in outside CLAUSE_STATUS=online
+    let manifest_path = ($env.CLAUSE_MANIFEST? | default ($root | path join ".clause.toml"))
+    assert_true ($manifest_path | path exists) ".clause.toml manifest exists"
+    let expected_ver = (open $manifest_path | get -o project.version | default "")
+    assert_true ($expected_ver | is-not-empty) ".clause.toml defines [project].version"
+
+    let ver_res = (^$nu.current-exe $mod_nu --version | complete)
+    assert_eq $ver_res.exit_code 0 "mod.nu --version exits 0"
+    assert_true ($ver_res.stdout | str contains $"v($expected_ver)") $"mod.nu --version prints v($expected_ver)"
+
+    let ver_short_res = (^$nu.current-exe $mod_nu --version --short | complete)
+    assert_eq $ver_short_res.exit_code 0 "mod.nu --version --short exits 0"
+    assert_eq ($ver_short_res.stdout | str trim) $expected_ver "mod.nu --version --short prints exact version"
+
+    let ver_flag_res = (^$nu.current-exe $mod_nu -V | complete)
+    assert_eq $ver_flag_res.exit_code 0 "mod.nu -V exits 0"
+
+    # 6. boot.nu cleanliness & raw `nu` non-REPL script execution
+    let boot_nu = ($root | path join "scripts" "cli" "nu" "core" "boot.nu")
+    assert_true ($boot_nu | path exists) "scripts/cli/nu/core/boot.nu exists"
+    let boot_raw = (open --raw $boot_nu)
+    assert_true (not ($boot_raw | str contains "carrier_jet")) "boot.nu has no stale carrier_jet reference"
+    assert_true (not ($boot_raw | str contains "get-jet-entrypoint")) "boot.nu has no stale get-jet-entrypoint"
+
+    let raw_nu_res = (^$nu.current-exe -c "print 'raw-nu-ok'" | complete)
+    assert_eq $raw_nu_res.exit_code 0 "Raw nu -c executes cleanly inside ClauseOS"
+    assert_eq ($raw_nu_res.stdout | str trim) "raw-nu-ok" "Raw nu -c returns expected stdout"
+
+    # 7. Negative Host-Hygiene Redline: cx must abort if active host MISE_SHELL leaks in outside CLAUSE_STATUS=online
     let neg_res = if $is_win {
         let cx_ps1 = ($root | path join "cx.ps1")
         let pwsh_bin = ($env.CLAUSE_BIN_DIR | path join "pwsh.exe")
@@ -102,7 +129,7 @@ export def main [] {
     }
     assert_true ($neg_res.exit_code != 0) "Stage 0 aborts non-zero when external MISE_SHELL leaks in"
 
-    # 7. Nested Session Guard: cx doctor succeeds when CLAUSE_STATUS=online from inside .home
+    # 8. Nested Session Guard: cx doctor succeeds when CLAUSE_STATUS=online from inside .home
     let nested_res = if $is_win {
         let cx_ps1 = ($root | path join "cx.ps1")
         let pwsh_bin = ($env.CLAUSE_BIN_DIR | path join "pwsh.exe")
