@@ -27,11 +27,47 @@ def resolve-command-script [commands_dir: string, cmd: string, ext: string] {
     ($commands_dir | path join $"($flat_rel).($ext)")
 }
 
+def show-version [root: string, ...args: string] {
+    let manifest = ($env.CLAUSE_MANIFEST? | default ($root | path join ".clause.toml"))
+    if not ($manifest | path exists) {
+        error make { msg: $"[ClauseOS] Manifest not found at ($manifest)" }
+    }
+
+    let doc = (open $manifest)
+    let proj = ($doc | get -o project | default {})
+    let name = ($proj | get -o name | default "ClauseOS")
+    let ver = ($proj | get -o version | default "")
+
+    if ($ver | is-empty) {
+        error make { msg: $"[ClauseOS] Missing [project].version in ($manifest)" }
+    }
+
+    if ($args | any {|a| $a in ["--short", "-s"] }) {
+        print $ver
+        return
+    }
+
+    let edition = ($proj | get -o edition | default "")
+    let channel = ($proj | get -o channel | default "")
+    let meta = ([$edition $channel] | where {|x| ($x | is-not-empty) } | str join "/")
+
+    if ($meta | is-not-empty) {
+        print $"($name) v($ver) \(($meta)\)"
+    } else {
+        print $"($name) v($ver)"
+    }
+}
+
 def --wrapped main [cmd?: string, ...args: string] {
     let root = ($env.CLAUSE_PROJECT_ROOT? | default ($env.PWD))
 
     if ($cmd | is-empty) or ($cmd == "list") or ($cmd == "--help") or ($cmd == "-h") {
         show-help $root
+        return
+    }
+
+    if ($cmd in ["--version", "-V", "-v", "version"]) {
+        show-version $root ...$args
         return
     }
 
@@ -122,7 +158,8 @@ def discover-nu-commands [root: string] {
 
 def show-help [root: string] {
     print $"(ansi cyan_bold)ClauseOS Workbench — Universal Console Engine(ansi reset)"
-    print "Usage: cx <command> [...args]\n"
+    print "Usage: cx <command> [...args]"
+    print "       cx [--version | -V | -v] [--short]\n"
 
     let cmds = (discover-nu-commands $root)
     if ($cmds | is-not-empty) {
