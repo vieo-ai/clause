@@ -252,8 +252,14 @@ if [ "${CI:-false}" = "true" ] || [ "${CLAUSE_ALLOW_HOST_MANAGERS:-0}" = "1" ]; 
     IFS=':'
     for _p in $PATH; do
         case "$_p" in
-            /opt/homebrew/*|/usr/local/Homebrew/*|/home/linuxbrew/*) ;;
-            *) _CLEAN_PATH="${_CLEAN_PATH:+${_CLEAN_PATH}:}${_p}" ;;
+            "${_CLAUSE_HOME_NORM}"|"${_CLAUSE_HOME_NORM}"/*)
+                _CLEAN_PATH="${_CLEAN_PATH:+${_CLEAN_PATH}:}${_p}"
+                ;;
+            /opt/homebrew|/opt/homebrew/*|/usr/local/Homebrew|/usr/local/Homebrew/*|/home/linuxbrew|/home/linuxbrew/*|*/homebrew|*/homebrew/*|*/linuxbrew|*/linuxbrew/*)
+                ;;
+            *)
+                _CLEAN_PATH="${_CLEAN_PATH:+${_CLEAN_PATH}:}${_p}"
+                ;;
         esac
     done
     IFS="$_OLD_IFS"
