@@ -24,8 +24,15 @@ def run_cx [root: string, is_win: bool, extra_env: record, args: list<string>] {
         let cx_ps1 = ($root | path join "cx.ps1")
         let pwsh_bin = ($env.CLAUSE_BIN_DIR | path join "pwsh.exe")
         let pwsh_cmd = if ($pwsh_bin | path exists) { $pwsh_bin } else if (which pwsh | is-not-empty) { "pwsh" } else { "powershell" }
-        with-env $extra_env {
-            ^$pwsh_cmd -NoProfile -ExecutionPolicy Bypass -File $cx_ps1 ...$args | complete
+        # On Windows, mise.nu / OS may set `Path` (mixed-case) alongside `PATH`.
+        # Clear `Path` when overriding `PATH` so CreateProcess never receives a stale `Path`.
+        do {
+            if ("PATH" in $extra_env) {
+                hide-env -i Path
+            }
+            with-env $extra_env {
+                ^$pwsh_cmd -NoProfile -ExecutionPolicy Bypass -File $cx_ps1 ...$args | complete
+            }
         }
     } else {
         let cx_sh = ($root | path join "cx.sh")
@@ -230,6 +237,10 @@ export def main [] {
             } ["doctor"])
             let log_lines_after = if ($boot_log | path exists) { (open --raw $boot_log | lines | length) } else { 0 }
 
+            if $mgr_res.exit_code == 0 {
+                print $mgr_res.stdout
+                print $mgr_res.stderr
+            }
             assert_true ($mgr_res.exit_code != 0) $"Stage 0 aborts non-zero when unmanaged host '($mgr)' is on PATH"
             let combined_err = $"($mgr_res.stdout)\n($mgr_res.stderr)"
             assert_true ($combined_err | str contains $"Unmanaged host '($mgr)'") $"Stage 0 reports unmanaged host '($mgr)' redline"
