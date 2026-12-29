@@ -1,5 +1,5 @@
-# scripts/cli/nu/commands/brew.nu
-# Hijacked Homebrew CLI (`cx brew`)
+# scripts/cli/nu/commands/pkg/brew.nu
+# Hijacked Homebrew CLI (`cx pkg:brew` / `cx brew`)
 
 use ../../core/toml_pin.nu [pin-bootstrap-pkg]
 
@@ -41,8 +41,15 @@ def --wrapped main [...args: string] {
         for raw_pkg in $pkg_args {
             let pkg_name = ($raw_pkg | split row "/" | last | split row "@" | get 0)
             let info = (^$brew_bin info --json=v2 $pkg_name | from json)
-            let ver = ($info.formulae | first | get versions.stable)
-            pin-bootstrap-pkg "brew" $pkg_name $ver {} [] $target_env
+            let formula = ($info.formulae | first)
+            let ver = ($formula | get versions.stable)
+            let is_keg_only = ($formula | get -o keg_only | default false)
+            let brew_paths = if $is_keg_only {
+                [$"{{ env.HOMEBREW_PREFIX }}/opt/($pkg_name)/bin", "{{ env.HOMEBREW_PREFIX }}/bin"]
+            } else {
+                ["{{ env.HOMEBREW_PREFIX }}/bin"]
+            }
+            pin-bootstrap-pkg "brew" $pkg_name $ver {} $brew_paths $target_env
         }
     }
 }
