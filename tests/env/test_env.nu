@@ -50,7 +50,7 @@ let preceding = if $bin_idx > 0 { $norm_paths | first $bin_idx } else { [] }
 let home_prefix = if $is_windows { $"($clause_home | str downcase)\\" } else { $"($clause_home)/" }
 let h_cmp = if $is_windows { $clause_home | str downcase } else { $clause_home }
 let host_leaks = ($preceding | where { |p|
-    let p_cmp = if $is_win { $p | str downcase } else { $p }
+    let p_cmp = if $is_windows { $p | str downcase } else { $p }
     ($p_cmp != $h_cmp) and (not ($p_cmp | str starts-with $home_prefix))
 })
 assert_eq ($host_leaks | length) 0 "No host paths precede CLAUSE_BIN_DIR in PATH"
