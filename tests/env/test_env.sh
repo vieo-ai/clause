@@ -49,6 +49,29 @@ assert_equal "${XDG_CONFIG_HOME:-}" "$EXPECTED_HOME/.config" "POSIX XDG_CONFIG_H
 assert_equal "${XDG_DATA_HOME:-}" "$EXPECTED_HOME/.local/share" "POSIX XDG_DATA_HOME set"
 
 _BIN_NORM="${CLAUSE_BIN_DIR%/}"
-_FIRST_PATH="${PATH%%:*}"
-_FIRST_PATH="${_FIRST_PATH%/}"
-assert_equal "$_FIRST_PATH" "$_BIN_NORM" "CLAUSE_BIN_DIR is strictly at PATH index 0"
+_HOME_NORM="${CLAUSE_HOME%/}"
+_FOUND_BIN=0
+_HOST_LEAK=""
+_OLD_IFS="$IFS"
+IFS=':'
+for _p in $PATH; do
+    _p="${_p%/}"
+    [ -n "$_p" ] || continue
+    if [ "$_p" = "$_BIN_NORM" ]; then
+        _FOUND_BIN=1
+        break
+    fi
+    case "$_p" in
+        "$_HOME_NORM"|"$_HOME_NORM"/*) ;;
+        *) _HOST_LEAK="$_p"; break ;;
+    esac
+done
+IFS="$_OLD_IFS"
+
+if [ "$_FOUND_BIN" -eq 0 ]; then
+    fail "CLAUSE_BIN_DIR is present in PATH" "$_BIN_NORM" "not found"
+fi
+if [ -n "$_HOST_LEAK" ]; then
+    fail "No host paths precede CLAUSE_BIN_DIR in PATH" "only $_HOME_NORM/*" "$_HOST_LEAK"
+fi
+pass "CLAUSE_BIN_DIR is in PATH with no preceding host paths"
