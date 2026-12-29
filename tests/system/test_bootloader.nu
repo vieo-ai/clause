@@ -58,7 +58,7 @@ export def main [] {
     let first_path = ($env.PATH | first | path expand)
     assert_eq $first_path $bin_dir "CLAUSE_BIN_DIR is strictly at PATH index 0"
 
-    # 5. CLI Router (mod.nu) help & boot:check dispatch + exit code propagation
+    # 5. CLI Router (mod.nu) help & doctor dispatch + exit code propagation
     let mod_nu = ($root | path join "scripts" "cli" "nu" "mod.nu")
     assert_true ($mod_nu | path exists) "scripts/cli/nu/mod.nu exists"
 
@@ -66,9 +66,9 @@ export def main [] {
     assert_eq $help_res.exit_code 0 "mod.nu --help exits 0"
     assert_true ($help_res.stdout | str contains "ClauseOS Workbench") "mod.nu --help prints banner"
 
-    let boot_res = (^$nu.current-exe $mod_nu boot:check | complete)
-    assert_eq $boot_res.exit_code 0 "mod.nu boot:check exits 0"
-    assert_true ($boot_res.stdout | str contains "Welcome to the ClauseOS Workbench") "mod.nu boot:check prints welcome"
+    let doctor_res = (^$nu.current-exe $mod_nu doctor | complete)
+    assert_eq $doctor_res.exit_code 0 "mod.nu doctor exits 0"
+    assert_true ($doctor_res.stdout | str contains "Welcome to the ClauseOS Workbench") "mod.nu doctor prints welcome"
 
     # 6. Negative Host-Hygiene Redline: cx must abort if active host MISE_SHELL leaks in outside CLAUSE_STATUS=online
     let neg_res = if $is_win {
@@ -76,29 +76,29 @@ export def main [] {
         let pwsh_bin = ($env.CLAUSE_BIN_DIR | path join "pwsh.exe")
         let pwsh_cmd = if ($pwsh_bin | path exists) { $pwsh_bin } else if (which pwsh | is-not-empty) { "pwsh" } else { "powershell" }
         with-env { CLAUSE_STATUS: "", MISE_SHELL: "pwsh", MISE_DATA_DIR: "" } {
-            ^$pwsh_cmd -NoProfile -ExecutionPolicy Bypass -File $cx_ps1 boot:check | complete
+            ^$pwsh_cmd -NoProfile -ExecutionPolicy Bypass -File $cx_ps1 doctor | complete
         }
     } else {
         let cx_sh = ($root | path join "cx.sh")
         with-env { CLAUSE_STATUS: "", MISE_SHELL: "bash", MISE_DATA_DIR: "" } {
-            ^sh $cx_sh boot:check | complete
+            ^sh $cx_sh doctor | complete
         }
     }
     assert_true ($neg_res.exit_code != 0) "Stage 0 aborts non-zero when external MISE_SHELL leaks in"
 
-    # 7. Nested Session Guard: cx boot:check succeeds when CLAUSE_STATUS=online from inside .home
+    # 7. Nested Session Guard: cx doctor succeeds when CLAUSE_STATUS=online from inside .home
     let nested_res = if $is_win {
         let cx_ps1 = ($root | path join "cx.ps1")
         let pwsh_bin = ($env.CLAUSE_BIN_DIR | path join "pwsh.exe")
         let pwsh_cmd = if ($pwsh_bin | path exists) { $pwsh_bin } else if (which pwsh | is-not-empty) { "pwsh" } else { "powershell" }
         with-env { CI: "true", CLAUSE_STATUS: "online" } {
-            ^$pwsh_cmd -NoProfile -ExecutionPolicy Bypass -File $cx_ps1 boot:check | complete
+            ^$pwsh_cmd -NoProfile -ExecutionPolicy Bypass -File $cx_ps1 doctor | complete
         }
     } else {
         let cx_sh = ($root | path join "cx.sh")
         with-env { CI: "true", CLAUSE_STATUS: "online" } {
-            ^sh $cx_sh boot:check | complete
+            ^sh $cx_sh doctor | complete
         }
     }
-    assert_eq $nested_res.exit_code 0 "Nested cx boot:check succeeds when CLAUSE_STATUS=online"
+    assert_eq $nested_res.exit_code 0 "Nested cx doctor succeeds when CLAUSE_STATUS=online"
 }
