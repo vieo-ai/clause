@@ -10,7 +10,7 @@
 </div>
 
 > **Starter Kernel (`v0.9.0-dev.5`)**
-> This repository is the minimal **Clause Starter** substrate (`000-paths,990-env`). It provides the zero-leak `.home/` sandbox, modular `config/env/*.toml` environment compiler, Stage 0/1 cross-platform bootloaders, and `cx` package/plugin control plane—without forcing any language runtime, AI stack, cloud orchestrator, or project layout on your workspace.
+> This repository is the minimal **Clause Starter** substrate (`000-paths,990-env`). It provides the zero-leak `.home/` sandbox, modular `config/env/*.toml` environment compiler, Stage 0/1 cross-platform bootloaders, and `cx` driver/package/plugin control plane—without forcing any language runtime, AI stack, cloud orchestrator, or project layout on your workspace.
 
 ---
 
@@ -37,28 +37,32 @@ Unlike containers or virtual machines, Clause introduces **zero hypervisor overh
 - **Single Source of Truth:** Environment variables, platform anchors (`[anchors.windows]`, `[anchors.posix]`), and provisioned directories (`[provision]`) are declared in lexically ordered TOML modules (`00-core.toml` through `30-shell.toml`).
 - **8-Pass Symbol Expansion:** Both `cx.ps1` and `cx.sh` compile `${VAR}` references iteratively before Mise or Nushell starts, normalizing path separators across Windows and POSIX hosts.
 
-### 3. 🔌 Layered Mise Kernel & Manifest-Driven Overlays
+### 3. 🔌 Driver & Overlay Engine (`cx drv` + `mise` + `pitchfork`)
 
 - **Minimal Default Kernel:** Boots with `MISE_ENV="000-paths,990-env"` (`experimental = false`), providing path confinement and environment anchoring with zero heavy toolchains baked in.
-- **Manifest-Driven Package Bootstrap:** POSIX `brew:*` bootstrap hooks only execute when an active `.mise*.toml` overlay explicitly declares `[bootstrap.packages]` entries—so the starter kernel never invokes `brew` unnecessarily.
+- **Full Substrate Control (`cx drv`):** Exposes the hermetic Mise driver (`cx drv doctor`, `cx drv env`, `cx drv plugins`, `cx drv tasks`, `cx drv daemons`, `cx drv bootstrap`) while blocking `-g` / `--global` leaks and `self-update`.
+- **Manifest-Driven Package Bootstrap:** POSIX `brew:*` and Windows `scoop:*` bootstrap hooks only execute when an active `.mise*.toml` overlay explicitly declares `[bootstrap.packages]` entries.
 
-### 4. 📦 Unified Polyglot Package & Plugin Control Plane (`cx pkg:*` & `cx plugin`)
+### 4. 📦 Unified Polyglot Package & Plugin Control Plane (`cx pkg:*`, `cx plugin`, `cx bundle`)
 
 - **Pre-Seeded Stage 1 Primitives (`.clause.toml`):** Bootstraps `mise`, `nu` (Nushell), sterilized `scoop` (Windows—in-place patched to block `HKCU:\Environment` writes and Start Menu `.lnk` shortcuts), and confined `brew` (POSIX).
 - **Auto-Pinning Package Router:** `cx pkg:add`, `cx pkg:mise`, `cx pkg:scoop`, and `cx pkg:brew` install tools inside `.home/` and pin resolved versions into `.mise*.toml` via `toml_pin.nu`.
-- **Git Subtree Plugin Sync:** `cx plugin add|pull|push` manages external Mise Lua plugins as clean Git subtrees.
+- **Supply-Chain Tooling:** `cx plugin add|pull|push` manages external Mise Lua plugins as clean Git subtrees; `cx bundle` exports reproducible source snapshots.
 
 ---
 
 ## 🧩 OS Primitives Mapping
 
-| Primitive | Starter Component | Location | Responsibility |
-| :--- | :--- | :--- | :--- |
-| **Stage 0 Bootloader** | `cx.bat` / `cx.ps1` / `cx.sh` | `CLAUSE_PROJECT_ROOT/cx.*` | Host hygiene redlines, `config/env/*.toml` compiler, `.home/` provisioning |
-| **Shell & Router (PID 1)** | Nushell (`nu`) | `.home/.../bin/nu` | Interactive shell, `mod.nu` command router, `cx` / `clause` CLI |
-| **Driver & Overlay Engine** | Mise (`mise`) | `.home/.../bin/mise` | `MISE_ENV` overlay composition, shim generation, `mise.nu` activation |
-| **Package Adapters** | `cx pkg:*` (`Scoop` / `Brew`) | `scripts/cli/nu/commands/pkg/` | Sterilized Windows Scoop & confined POSIX Brew with `toml_pin.nu` |
-| **Verification Harness** | `cx test` | `tests/{env,system}/` | Hermeticity assertions, Stage 0/1 checks, cross-shell env invariants |
+| # | OS Primitive | Kernel Component | Location | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| **1** | **Stage 0 Bootloader** | `cx.bat` / `cx.ps1` / `cx.sh` + `installers/*` | `cx.*`, `scripts/cli/{pwsh,posix}/installers/` | Host hygiene redlines, 8-pass `${VAR}` compilation, `.home/` provisioning, Stage 0/1 seeding |
+| **2** | **Kernel Manifest & Env SSOT** | `.clause.toml` + `config/env/*.toml` | `.clause.toml`, `config/env/{00..30}-*.toml` | Pinned bootstrap versions + lexically ordered platform anchors (`[anchors.*]`, `[env.*]`, `[provision.*]`) |
+| **3** | **Identity & Containment** | `10-identity.toml` + SSH/Git hooks | `config/env/10-identity.toml`, `cx.ps1`, `env.nu` | Confines `HOME`, `USERPROFILE`, `GIT_CONFIG_GLOBAL`, `GIT_SSH_COMMAND`, and `cd ~` inside `.home/` |
+| **4** | **Shell & Router (PID 1)** | Nushell (`nu`) + `boot.nu` + `mod.nu` | `.home/.../bin/nu`, `scripts/cli/nu/` | Interactive shell, polyglot command router, fail-closed `cx` / `clause` dispatch |
+| **5** | **Driver & Overlay Engine** | `cx drv` (`mise`) + `.mise*.toml` | `.home/.../bin/mise`, `.mise.{000-paths,990-env}.toml` | `MISE_ENV` overlay composition, shims, plugins, tasks, `mise.nu` activation |
+| **6** | **Service Supervisor** | `pitchfork` + `mise daemons` | `.mise.toml`, `20-toolchains.toml` | Background daemon lifecycle & health DAGs (`PITCHFORK_{CONFIG,STATE,LOGS}_DIR` in `.home/`) |
+| **7** | **Package & Supply-Chain Plane** | `cx pkg:*` + `cx plugin` + `cx bundle` | `scripts/cli/nu/commands/{pkg/,plugin.nu,bundle.nu}` | Sterilized `scoop`/`brew`/`mise` + `toml_pin.nu`, Git subtree plugin sync, source bundling |
+| **8** | **Verification Harness** | `cx test` | `tests/{env,system}/` | Real end-to-end hermeticity, Stage 0/1, cross-shell, and package install assertions |
 
 ---
 
@@ -120,11 +124,16 @@ cx
 
 Stage 0 compiles `config/env/*.toml`, seeds `mise`, `nu`, and your OS package adapter into `.home/`, generates the Nushell Mise activation overlay, and drops you into the isolated `[ClauseOS]` shell.
 
-### 2. Manage Hermetic Packages & Plugins
+### 2. Control the Driver, Packages & Plugins
 
-Inside the active shell:
+Inside the active shell (or directly from the host via `cx <command>`):
 
 ```nushell
+# Inspect the Driver & Overlay Engine (overlays, env, shims, plugins, daemons)
+cx drv doctor
+cx drv env
+cx drv plugins ls
+
 # Install and pin tools via Mise, sterilized Scoop (Windows), or confined Brew (POSIX)
 cx pkg:add mise:ripgrep
 cx pkg:scoop install jq
