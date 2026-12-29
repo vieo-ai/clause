@@ -34,8 +34,8 @@ foreach ($Mod in @("00-core.toml", "10-identity.toml", "20-toolchains.toml", "30
 
 if ($env:CLAUSE_STATUS -ne "online") {
     $env:CI = "true"
-    & (Join-Path $ProjectRoot "cx.ps1") boot:check | Out-Null
-    Assert-True ($LASTEXITCODE -eq 0) "cx.ps1 TOML environment compilation & boot:check passed"
+    & (Join-Path $ProjectRoot "cx.ps1") doctor | Out-Null
+    Assert-True ($LASTEXITCODE -eq 0) "cx.ps1 TOML environment compilation & doctor passed"
     exit 0
 }
 
