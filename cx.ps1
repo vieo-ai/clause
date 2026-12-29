@@ -214,7 +214,7 @@ if ($IsCI) {
 
 # 3. Verify no unmanaged mise, scoop, or brew remains reachable on PATH
 foreach ($HostPkgMgr in @("mise", "scoop", "brew")) {
-    $ExternalMgr = Get-Command $HostPkgMgr -CommandType Application -ErrorAction SilentlyContinue | Where-Object {
+    $ExternalMgr = Get-Command $HostPkgMgr -All -CommandType Application -ErrorAction SilentlyContinue | Where-Object {
         $CmdPath = [System.IO.Path]::GetFullPath($_.Source)
         -not $CmdPath.StartsWith($ClauseHomeNorm, [System.StringComparison]::OrdinalIgnoreCase)
     } | Select-Object -First 1
