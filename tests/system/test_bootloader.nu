@@ -19,6 +19,28 @@ def assert_eq [actual: any, expected: any, msg: string] {
     print $"(ansi green) [PASS] ($msg)(ansi reset)"
 }
 
+def run_cx [root: string, is_win: bool, extra_env: record, args: list<string>] {
+    if $is_win {
+        let cx_ps1 = ($root | path join "cx.ps1")
+        let pwsh_bin = ($env.CLAUSE_BIN_DIR | path join "pwsh.exe")
+        let pwsh_cmd = if ($pwsh_bin | path exists) { $pwsh_bin } else if (which pwsh | is-not-empty) { "pwsh" } else { "powershell" }
+        with-env $extra_env {
+            ^$pwsh_cmd -NoProfile -ExecutionPolicy Bypass -File $cx_ps1 ...$args | complete
+        }
+    } else {
+        let cx_sh = ($root | path join "cx.sh")
+        with-env $extra_env {
+            ^sh $cx_sh ...$args | complete
+        }
+    }
+}
+
+def extract_json_obj [raw: string] {
+    let parsed = ($raw | parse -r '(?s)(\{.*\})\s*$')
+    assert_true ($parsed | is-not-empty) "Expected JSON object in cx drv env --json stdout"
+    $parsed | get 0.capture0 | from json
+}
+
 export def main [] {
     print $"\n(ansi cyan)--- Running Bootloader & Guardrail Verification ---(ansi reset)"
 
@@ -114,34 +136,55 @@ export def main [] {
     assert_eq ($raw_nu_res.stdout | str trim) "raw-nu-ok" "Raw nu -c returns expected stdout"
 
     # 7. Negative Host-Hygiene Redline: cx must abort if active host MISE_SHELL leaks in outside CLAUSE_STATUS=online
-    let neg_res = if $is_win {
-        let cx_ps1 = ($root | path join "cx.ps1")
-        let pwsh_bin = ($env.CLAUSE_BIN_DIR | path join "pwsh.exe")
-        let pwsh_cmd = if ($pwsh_bin | path exists) { $pwsh_bin } else if (which pwsh | is-not-empty) { "pwsh" } else { "powershell" }
-        with-env { CLAUSE_STATUS: "", MISE_SHELL: "pwsh", MISE_DATA_DIR: "" } {
-            ^$pwsh_cmd -NoProfile -ExecutionPolicy Bypass -File $cx_ps1 doctor | complete
-        }
-    } else {
-        let cx_sh = ($root | path join "cx.sh")
-        with-env { CLAUSE_STATUS: "", MISE_SHELL: "bash", MISE_DATA_DIR: "" } {
-            ^sh $cx_sh doctor | complete
-        }
-    }
+    let neg_res = (run_cx $root $is_win { CLAUSE_STATUS: "", MISE_SHELL: "pwsh", MISE_DATA_DIR: "" } ["doctor"])
     assert_true ($neg_res.exit_code != 0) "Stage 0 aborts non-zero when external MISE_SHELL leaks in"
 
     # 8. Nested Session Guard: cx doctor succeeds when CLAUSE_STATUS=online from inside .home
-    let nested_res = if $is_win {
-        let cx_ps1 = ($root | path join "cx.ps1")
-        let pwsh_bin = ($env.CLAUSE_BIN_DIR | path join "pwsh.exe")
-        let pwsh_cmd = if ($pwsh_bin | path exists) { $pwsh_bin } else if (which pwsh | is-not-empty) { "pwsh" } else { "powershell" }
-        with-env { CI: "true", CLAUSE_STATUS: "online" } {
-            ^$pwsh_cmd -NoProfile -ExecutionPolicy Bypass -File $cx_ps1 doctor | complete
-        }
-    } else {
-        let cx_sh = ($root | path join "cx.sh")
-        with-env { CI: "true", CLAUSE_STATUS: "online" } {
-            ^sh $cx_sh doctor | complete
-        }
-    }
+    let nested_res = (run_cx $root $is_win { CI: "true", CLAUSE_STATUS: "online" } ["doctor"])
     assert_eq $nested_res.exit_code 0 "Nested cx doctor succeeds when CLAUSE_STATUS=online"
+
+    # 9. Runtime MISE_ENV & CLAUSE_REQUIRED_ENGINES Auto-Discovery (12b A:1)
+    let probe_toml   = ($root | path join ".mise.ci_probe.toml")
+    let skipped_toml = ($root | path join ".mise.ci_skipped.local.toml")
+    let local_toml   = ($root | path join ".mise.local.toml")
+    let created_local = (not ($local_toml | path exists))
+
+    try {
+        "[env]\nCLAUSE_CI_PROBE_ENV = \"discovered\"\n" | save -f $probe_toml
+        "[env]\nCLAUSE_CI_LOCAL_PROBE = \"should_not_auto_discover\"\n" | save -f $skipped_toml
+        if $created_local {
+            "# transient ci local probe\n" | save -f $local_toml
+        }
+
+        # 9a. Unset MISE_ENV auto-discovers ci_probe while skipping *.local overlays
+        let disc_res = (run_cx $root $is_win { CI: "true", CLAUSE_STATUS: "online", MISE_ENV: "", CLAUSE_REQUIRED_ENGINES: "" } ["drv" "env" "--json"])
+        if $disc_res.exit_code != 0 {
+            print $disc_res.stdout
+            print $disc_res.stderr
+        }
+        assert_eq $disc_res.exit_code 0 "cx drv env --json exits 0 with unset MISE_ENV"
+        let disc_env = (extract_json_obj $disc_res.stdout)
+        assert_eq ($disc_env | get -o CLAUSE_CI_PROBE_ENV | default "") "discovered" "Stage 0 auto-discovers .mise.ci_probe.toml when MISE_ENV is unset"
+        assert_true (not ("CLAUSE_CI_LOCAL_PROBE" in $disc_env)) "Stage 0 skips *.local overlays during MISE_ENV auto-discovery"
+
+        # 9b. Explicit caller MISE_ENV=000-paths override is preserved
+        let ovr_res = (run_cx $root $is_win { CI: "true", CLAUSE_STATUS: "online", MISE_ENV: "000-paths" } ["drv" "env" "--json"])
+        assert_eq $ovr_res.exit_code 0 "cx drv env --json exits 0 with explicit MISE_ENV=000-paths"
+        let ovr_env = (extract_json_obj $ovr_res.stdout)
+        assert_true (not ("CLAUSE_CI_PROBE_ENV" in $ovr_env)) "Explicit caller MISE_ENV=000-paths override is preserved"
+
+        # 9c. Explicit caller CLAUSE_REQUIRED_ENGINES override is preserved through Stage 2 probe
+        let eng_res = (run_cx $root $is_win { CI: "true", CLAUSE_STATUS: "online", CLAUSE_REQUIRED_ENGINES: "ci_probe_engine" } ["doctor"])
+        assert_eq $eng_res.exit_code 0 "cx doctor succeeds with explicit CLAUSE_REQUIRED_ENGINES override"
+        assert_true (($eng_res.stdout | str contains "ci_probe_engine") or ($eng_res.stderr | str contains "ci_probe_engine")) "Explicit CLAUSE_REQUIRED_ENGINES override is preserved in Stage 2 probe"
+    } catch { |err|
+        if ($probe_toml | path exists) { rm -f $probe_toml }
+        if ($skipped_toml | path exists) { rm -f $skipped_toml }
+        if $created_local and ($local_toml | path exists) { rm -f $local_toml }
+        error make { msg: $"[FAIL] Runtime MISE_ENV discovery test threw error: ($err.msg)" }
+    }
+
+    if ($probe_toml | path exists) { rm -f $probe_toml }
+    if ($skipped_toml | path exists) { rm -f $skipped_toml }
+    if $created_local and ($local_toml | path exists) { rm -f $local_toml }
 }
