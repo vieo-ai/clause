@@ -241,4 +241,64 @@ export def main [] {
     }
 
     if ($fake_host_dir | path exists) { rm -rf $fake_host_dir }
+
+    # 11. CI=true Runner PATH Scrubbing: runner scoop/homebrew dirs are scrubbed while .home/ leads PATH (12b A:3)
+    let fake_ci_root = ($external_base | path join $"clause_ci_scrub_(random uuid)")
+    let fake_ci_runner_dir = if $is_win {
+        $fake_ci_root | path join "scoop" "shims"
+    } else {
+        $fake_ci_root | path join "homebrew" "bin"
+    }
+    let ci_polluted_path = ($host_only_paths | prepend $fake_ci_runner_dir)
+
+    try {
+        mkdir $fake_ci_runner_dir
+        if $is_win {
+            "@echo off\necho fake-runner-scoop\n" | save -f ($fake_ci_runner_dir | path join "scoop.cmd")
+        } else {
+            let fake_brew = ($fake_ci_runner_dir | path join "brew")
+            "#!/usr/bin/env sh\necho fake-runner-brew\n" | save -f $fake_brew
+            ^chmod +x $fake_brew
+        }
+
+        let scrub_res = (run_cx $root $is_win {
+            CI: "true"
+            CLAUSE_ALLOW_HOST_MANAGERS: ""
+            CLAUSE_STATUS: ""
+            MISE_SHELL: ""
+            __MISE_SESSION: ""
+            __MISE_DIFF: ""
+            MISE_DATA_DIR: ""
+            PATH: $ci_polluted_path
+        } ["drv" "env" "--json"])
+        if $scrub_res.exit_code != 0 {
+            print $scrub_res.stdout
+            print $scrub_res.stderr
+        }
+        assert_eq $scrub_res.exit_code 0 "Stage 0 succeeds with CI=true by scrubbing runner scoop/homebrew dir before redlines"
+
+        let scrub_env = (extract_json_obj $scrub_res.stdout)
+        let path_val = (
+            $scrub_env
+            | transpose k v
+            | where { |r| ($r.k | str downcase) == "path" }
+            | get -o 0.v
+            | default ""
+        )
+        assert_true ($path_val | is-not-empty) "Compiled CI environment exports PATH"
+
+        let scrubbed_entries = ($path_val | split row (char esep) | where { |p| ($p | str trim) != "" })
+        let scrub_tag = ($fake_ci_root | path basename | str lowercase)
+        let has_runner_leak = ($scrubbed_entries | any { |p| ($p | str lowercase | str contains $scrub_tag) })
+        assert_true (not $has_runner_leak) "CI=true scrubbed runner scoop/homebrew directory from PATH"
+
+        let first_entry = ($scrubbed_entries | first | path expand)
+        let first_cmp = if $is_win { $first_entry | str lowercase | str replace -a '/' '\' } else { $first_entry }
+        assert_true (($first_cmp == $h_cmp) or ($first_cmp | str starts-with $home_prefix)) $"CI=true keeps .home/ at PATH index 0 [head: ($first_entry)]"
+    } catch { |err|
+        if ($fake_ci_root | path exists) { rm -rf $fake_ci_root }
+        error make { msg: $"[FAIL] CI=true runner PATH scrubbing test threw error: ($err.msg)" }
+    }
+
+    if ($fake_ci_root | path exists) { rm -rf $fake_ci_root }
 }
