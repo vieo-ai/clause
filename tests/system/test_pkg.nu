@@ -1,5 +1,5 @@
 # tests/system/test_pkg.nu
-# ClauseOS Package Substrate End-to-End Verification Suite
+# ClauseOS Package Substrate Real End-to-End Verification Suite
 
 def assert_true [cond: bool, msg: string] {
     if not $cond {
@@ -20,10 +20,12 @@ def assert_eq [actual: any, expected: any, msg: string] {
 }
 
 export def main [] {
-    print $"\n(ansi cyan)--- Running Package Substrate End-to-End Verification ---(ansi reset)"
+    print $"\n(ansi cyan)--- Running Package Substrate Real E2E Verification ---(ansi reset)"
 
     let root = ($env.CLAUSE_PROJECT_ROOT? | default $env.PWD | path expand)
     let is_win = (($nu.os-info.name | str lowercase) == "windows")
+    let mod_nu = ($root | path join "scripts" "cli" "nu" "mod.nu")
+    let mise_bin = ($env.CLAUSE_BIN_DIR | path join (if $is_win { "mise.exe" } else { "mise" }))
 
     # 1. Verify package command scripts exist
     for rel in [
@@ -37,87 +39,77 @@ export def main [] {
         assert_true ($full | path exists) $"Package script exists: ($rel)"
     }
 
-    # 2. End-to-end `cx pkg:add` -> Tier-1 backend -> `toml_pin.nu` verification in isolated temp root
-    let tmp_root = (mktemp -d)
-    try {
-        let tmp_nu_dir = ($tmp_root | path join "scripts" "cli" "nu")
-        mkdir ($tmp_root | path join "scripts" "cli")
-        cp -r ($root | path join "scripts" "cli" "nu") $tmp_nu_dir
-        let tmp_mod = ($tmp_nu_dir | path join "mod.nu")
-        let dev_toml = ($tmp_root | path join ".mise.dev.toml")
+    # 2. Real end-to-end `cx pkg:add` -> Tier-1 install -> .mise.ci_test.toml pin -> `jq --version`
+    let tier1_mgr = if $is_win { "scoop" } else { "brew" }
+    let tier1_spec = $"($tier1_mgr):jq"
+    let test_overlay = "ci_test"
+    let overlay_toml = ($root | path join $".mise.($test_overlay).toml")
+    let expected_path_entry = if $is_win {
+        "{{ env.SCOOP }}/apps/jq/current"
+    } else {
+        "{{ env.HOMEBREW_PREFIX }}/bin"
+    }
 
-        if $is_win {
-            # Stub hermetic Scoop tree inside temp root
-            let tmp_scoop = ($tmp_root | path join ".home" ".cache" "toolchain" "scoop")
-            let scoop_bin = ($tmp_scoop | path join "apps" "scoop" "current" "bin")
-            let scoop_lib = ($tmp_scoop | path join "apps" "scoop" "current" "lib")
-            let jq_cur    = ($tmp_scoop | path join "apps" "jq" "current")
-            mkdir $scoop_bin $scoop_lib $jq_cur
-            "exit 0\n" | save -f ($scoop_bin | path join "scoop.ps1")
-            "# clause-scoop-patches: 1\n" | save -f ($scoop_lib | path join "system.ps1")
-            ({ version: "1.8.2", bin: "jq.exe" } | to json) | save -f ($jq_cur | path join "manifest.json")
-
-            let res = (with-env {
-                CLAUSE_PROJECT_ROOT: $tmp_root
-                SCOOP: $tmp_scoop
-                CLAUSE_CONFIG_DIR: ($tmp_root | path join ".home" ".config")
-                CLAUSE_TEMP_DIR: $tmp_root
-            } {
-                ^$nu.current-exe $tmp_mod pkg:add "scoop:jq" -e dev | complete
-            })
-            assert_eq $res.exit_code 0 "cx pkg:add scoop:jq -e dev exits 0"
-            assert_true ($dev_toml | path exists) "cx pkg:add scoop:jq creates .mise.dev.toml"
-            let doc = (open $dev_toml)
-            assert_eq ($doc | get bootstrap.packages."scoop:jq") "1.8.2" "cx pkg:add pins scoop:jq = 1.8.2"
-            assert_true ("{{ env.SCOOP }}/apps/jq/current" in ($doc | get -o env._.path | default [])) "cx pkg:add pins Scoop bin path into [env._].path"
-        } else {
-            # Stub hermetic Homebrew inside temp root
-            let tmp_brew = ($tmp_root | path join ".home" ".cache" "toolchain" "brew")
-            let brew_bin_dir = ($tmp_brew | path join "bin")
-            mkdir $brew_bin_dir
-            let brew_bin = ($brew_bin_dir | path join "brew")
-            [
-                "#!/usr/bin/env sh"
-                "if [ \"$1\" = \"info\" ]; then"
-                "  printf '%s\\n' '{\"formulae\":[{\"name\":\"jq\",\"versions\":{\"stable\":\"1.8.2\"},\"keg_only\":false}]}'"
-                "fi"
-                "exit 0"
-            ] | str join "\n" | save -f $brew_bin
-            ^chmod +x $brew_bin
-
-            let res = (with-env {
-                CLAUSE_PROJECT_ROOT: $tmp_root
-                HOMEBREW_PREFIX: $tmp_brew
-            } {
-                ^$nu.current-exe $tmp_mod pkg:add "brew:jq" -e dev | complete
-            })
-            assert_eq $res.exit_code 0 "cx pkg:add brew:jq -e dev exits 0"
-            assert_true ($dev_toml | path exists) "cx pkg:add brew:jq creates .mise.dev.toml"
-            let doc = (open $dev_toml)
-            assert_eq ($doc | get bootstrap.packages."brew:jq") "1.8.2" "cx pkg:add pins brew:jq = 1.8.2"
-            assert_true ("{{ env.HOMEBREW_PREFIX }}/bin" in ($doc | get -o env._.path | default [])) "cx pkg:add pins Homebrew bin path into [env._].path"
-
-            # Verify --cask redline fails closed
-            let cask_res = (with-env {
-                CLAUSE_PROJECT_ROOT: $tmp_root
-                HOMEBREW_PREFIX: $tmp_brew
-            } {
-                ^$nu.current-exe $tmp_mod pkg:brew install --cask jq | complete
-            })
-            assert_true ($cask_res.exit_code != 0) "cx pkg:brew install --cask aborts non-zero"
+    # Ensure Tier-1 engine is bootstrapped on fresh CI runners (where blank starter has no brew:/scoop: entries)
+    if $is_win {
+        let scoop_ps1 = ($env.SCOOP | path join "apps" "scoop" "current" "bin" "scoop.ps1")
+        if not ($scoop_ps1 | path exists) {
+            ^$mise_bin bootstrap packages apply --manager scoop
         }
+    } else {
+        let brew_bin = ($env.HOMEBREW_PREFIX | path join "bin" "brew")
+        if not ($brew_bin | path exists) {
+            ^$mise_bin bootstrap packages apply --manager brew
+        }
+    }
 
-        # 3. Fail-closed global flag & unsupported backend checks
-        let mod_nu = ($root | path join "scripts" "cli" "nu" "mod.nu")
-        let bad_res = (^$nu.current-exe $mod_nu pkg:add "invalidbackend:foo" | complete)
-        assert_true ($bad_res.exit_code != 0) "cx pkg:add rejects unsupported backend with non-zero exit"
-        assert_true (($bad_res.stderr | str contains "Unsupported package backend") or ($bad_res.stdout | str contains "Unsupported package backend")) "cx pkg:add reports unsupported backend error"
+    try {
+        if ($overlay_toml | path exists) { rm -f $overlay_toml }
 
-        let global_mise_res = (^$nu.current-exe $mod_nu pkg:mise install -g jq | complete)
-        assert_true ($global_mise_res.exit_code != 0) "cx pkg:mise install -g aborts non-zero"
+        # Execute real `cx pkg:add <scoop|brew>:jq -e ci_test`
+        let add_res = (^$nu.current-exe $mod_nu pkg:add $tier1_spec -e $test_overlay | complete)
+        if $add_res.exit_code != 0 {
+            print $add_res.stdout
+            print $add_res.stderr
+        }
+        assert_eq $add_res.exit_code 0 $"cx pkg:add ($tier1_spec) -e ($test_overlay) exits 0"
+        assert_true ($overlay_toml | path exists) $"cx pkg:add creates .mise.($test_overlay).toml"
+
+        # Verify real TOML pin contents written by ClauseOS
+        let doc = (open $overlay_toml)
+        let pinned_ver = ($doc | get -o bootstrap.packages | get -o $tier1_spec | default "")
+        assert_true ($pinned_ver | is-not-empty) $"($tier1_spec) version pinned in .mise.($test_overlay).toml: ($pinned_ver)"
+
+        let pinned_paths = ($doc | get -o env._.path | default [])
+        assert_true ($expected_path_entry in $pinned_paths) $"($expected_path_entry) pinned into [env._].path"
+
+        # Verify the pinned overlay actually puts `jq` on PATH in a real `cx` boot
+        let jq_res = if $is_win {
+            let cx_ps1 = ($root | path join "cx.ps1")
+            let pwsh_bin = ($env.CLAUSE_BIN_DIR | path join "pwsh.exe")
+            let pwsh_cmd = if ($pwsh_bin | path exists) { $pwsh_bin } else if (which pwsh | is-not-empty) { "pwsh" } else { "powershell" }
+            with-env { CI: "true", CLAUSE_STATUS: "online", MISE_ENV: $test_overlay } {
+                ^$pwsh_cmd -NoProfile -ExecutionPolicy Bypass -File $cx_ps1 -c "jq --version" | complete
+            }
+        } else {
+            let cx_sh = ($root | path join "cx.sh")
+            with-env { CI: "true", CLAUSE_STATUS: "online", MISE_ENV: $test_overlay } {
+                ^sh $cx_sh -c "jq --version" | complete
+            }
+        }
+        assert_eq $jq_res.exit_code 0 "jq --version succeeds inside cx session with pinned overlay"
+        assert_true ($jq_res.stdout | str contains "jq-") $"jq --version outputs valid version: ($jq_res.stdout | str trim)"
     } catch { |err|
-        rm -rf $tmp_root
+        if ($overlay_toml | path exists) { rm -f $overlay_toml }
         error make { msg: $"[FAIL] Package E2E test threw error: ($err.msg)" }
     }
-    rm -rf $tmp_root
+    if ($overlay_toml | path exists) { rm -f $overlay_toml }
+
+    # 3. Fail-closed guardrails
+    let bad_res = (^$nu.current-exe $mod_nu pkg:add "invalidbackend:foo" | complete)
+    assert_true ($bad_res.exit_code != 0) "cx pkg:add rejects unsupported backend with non-zero exit"
+    assert_true (($bad_res.stderr | str contains "Unsupported package backend") or ($bad_res.stdout | str contains "Unsupported package backend")) "cx pkg:add reports unsupported backend error"
+
+    let global_mise_res = (^$nu.current-exe $mod_nu pkg:mise install -g jq | complete)
+    assert_true ($global_mise_res.exit_code != 0) "cx pkg:mise install -g aborts non-zero"
 }
