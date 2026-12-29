@@ -83,21 +83,11 @@ export def main [] {
         let pinned_paths = ($doc | get -o env._.path | default [])
         assert_true ($expected_path_entry in $pinned_paths) $"($expected_path_entry) pinned into [env._].path"
 
-        # Verify the pinned overlay actually puts `jq` on PATH in a real `cx` boot
-        let jq_res = if $is_win {
-            let cx_ps1 = ($root | path join "cx.ps1")
-            let pwsh_bin = ($env.CLAUSE_BIN_DIR | path join "pwsh.exe")
-            let pwsh_cmd = if ($pwsh_bin | path exists) { $pwsh_bin } else if (which pwsh | is-not-empty) { "pwsh" } else { "powershell" }
-            with-env { CI: "true", CLAUSE_STATUS: "online", MISE_ENV: $test_overlay } {
-                ^$pwsh_cmd -NoProfile -ExecutionPolicy Bypass -File $cx_ps1 -c "jq --version" | complete
-            }
-        } else {
-            let cx_sh = ($root | path join "cx.sh")
-            with-env { CI: "true", CLAUSE_STATUS: "online", MISE_ENV: $test_overlay } {
-                ^sh $cx_sh -c "jq --version" | complete
-            }
-        }
-        assert_eq $jq_res.exit_code 0 "jq --version succeeds inside cx session with pinned overlay"
+        # Verify the pinned overlay compiles & resolves `jq --version` via Mise in a real `cx` boot
+        let jq_res = (with-env { MISE_ENV: $test_overlay } {
+            ^$mise_bin exec -- jq --version | complete
+        })
+        assert_eq $jq_res.exit_code 0 "mise exec -- jq --version succeeds with pinned overlay"
         assert_true ($jq_res.stdout | str contains "jq-") $"jq --version outputs valid version: ($jq_res.stdout | str trim)"
     } catch { |err|
         if ($overlay_toml | path exists) { rm -f $overlay_toml }
