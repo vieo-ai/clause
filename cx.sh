@@ -4,16 +4,14 @@
 # ==============================================================================
 set -e
 
-# ==============================================================================
-# 1. ADD AT THE VERY TOP OF cx.sh (right after `set -e`, before `. "$recipe"`)
-# ==============================================================================
-# Capture CLI arguments before sourced Stage 0/1 installers (`while [ $# -gt 0 ]; do shift; done`)
-# overwrite positional parameters in POSIX sh.
+# Capture CLI arguments and clear positional parameters so sourced Stage 0/1
+# installers do not misinterpret user flags (e.g. `cx jq --version`) as their own.
 _CLAUSE_HAS_ARGS=0
 _CLAUSE_CMD_STRING=""
 if [ $# -gt 0 ]; then
     _CLAUSE_HAS_ARGS=1
     _CLAUSE_CMD_STRING="$*"
+    set --
 fi
 
 # ==============================================================================
