@@ -84,5 +84,20 @@ export def main [] {
     assert ($log_file | path exists) $"[Hermeticity Failure] Bootstrap log file missing at ($log_file)"
     assert (($log_file | open | str length) > 0) $"[Hermeticity Failure] Bootstrap log file at ($log_file) is empty"
 
+    # 6. Assert Identity, Git & SSH Confinement (10-identity.toml)
+    let expected_gitconfig = ($clause_home | path join ".gitconfig" | path expand)
+    let current_gitconfig = ($env.GIT_CONFIG_GLOBAL? | default "" | path expand)
+    assert ($current_gitconfig == $expected_gitconfig) $"[Hermeticity Failure] GIT_CONFIG_GLOBAL not confined! Expected ($expected_gitconfig), got ($current_gitconfig)"
+
+    let expected_ssh_dir = ($clause_home | path join ".ssh" | path expand)
+    let current_ssh_dir = ($env.CLAUSE_SSH_DIR? | default "" | path expand)
+    assert ($current_ssh_dir == $expected_ssh_dir) $"[Hermeticity Failure] CLAUSE_SSH_DIR not confined! Expected ($expected_ssh_dir), got ($current_ssh_dir)"
+    assert ($expected_ssh_dir | path exists) $"[Hermeticity Failure] Confined SSH directory missing at ($expected_ssh_dir)"
+
+    let git_ssh_cmd = ($env.GIT_SSH_COMMAND? | default "")
+    let ssh_dir_fwd = ($expected_ssh_dir | str replace -a '\' '/')
+    assert ($git_ssh_cmd | is-not-empty) "[Hermeticity Failure] GIT_SSH_COMMAND is not set"
+    assert ($git_ssh_cmd | str contains $ssh_dir_fwd) $"[Hermeticity Failure] GIT_SSH_COMMAND does not reference confined SSH dir ($ssh_dir_fwd): ($git_ssh_cmd)"
+
     print "  [✓] Hermeticity & State Isolation Verified Successfully."
 }
