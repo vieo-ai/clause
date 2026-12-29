@@ -341,14 +341,14 @@ export def main [] {
     try {
         "[env]\nCLAUSE_CI_CHAIN_A = \"${CLAUSE_DATA_DIR}/ci_probe_a\"\nCLAUSE_CI_CHAIN_B = \"${CLAUSE_CI_CHAIN_A}/ci_probe_b\"\n" | save -f $probe_env_toml
 
-        let chain_res = (run_cx $root $is_win { CI: "true", CLAUSE_STATUS: "online" } ["drv" "env" "--json"])
+        let chain_res = (run_cx $root $is_win { CI: "true", CLAUSE_STATUS: "online" } ["drv" "exec" "--" "nu" "-c" "print $\"CLAUSE_CI_CHAIN_B=($env.CLAUSE_CI_CHAIN_B? | default '')\""])
         if $chain_res.exit_code != 0 {
             print $chain_res.stdout
             print $chain_res.stderr
         }
-        assert_eq $chain_res.exit_code 0 "cx drv env --json exits 0 with config/env/99-ci-probe.toml"
-        let chain_env = (extract_json_obj $chain_res.stdout)
-        let chain_b = ($chain_env | get -o CLAUSE_CI_CHAIN_B | default "")
+        assert_eq $chain_res.exit_code 0 "cx drv exec exits 0 with config/env/99-ci-probe.toml"
+        let parsed_chain = ($chain_res.stdout | parse -r 'CLAUSE_CI_CHAIN_B=([^\r\n]+)')
+        let chain_b = if ($parsed_chain | is-not-empty) { $parsed_chain | get 0.capture0 | str trim } else { "" }
         assert_true ($chain_b | is-not-empty) "Stage 0 lexically discovers config/env/99-ci-probe.toml"
         assert_true (not ($chain_b =~ '\$\{[A-Za-z0-9_]+\}')) "Chained ${VAR} references in 99-ci-probe.toml are fully expanded"
 
