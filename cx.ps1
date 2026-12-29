@@ -212,8 +212,9 @@ if ($IsCI) {
     $env:PATH = $FilteredPath -join $PathSep
 }
 
-# 3. Verify no unmanaged mise, scoop, or brew remains reachable on PATH
-foreach ($HostPkgMgr in @("mise", "scoop", "brew")) {
+# 3. Verify no unmanaged platform host package manager remains reachable on PATH
+$HostPkgManagers = if ($IsOSWindows) { @("mise", "scoop") } else { @("mise", "brew") }
+foreach ($HostPkgMgr in $HostPkgManagers) {
     $ExternalMgr = Get-Command $HostPkgMgr -All -CommandType Application -ErrorAction SilentlyContinue | Where-Object {
         $CmdPath = [System.IO.Path]::GetFullPath($_.Source)
         -not $CmdPath.StartsWith($ClauseHomeNorm, [System.StringComparison]::OrdinalIgnoreCase)
