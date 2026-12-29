@@ -1,5 +1,5 @@
 # scripts/cli/nu/commands/bundle.nu
-# ClauseOS Source Bundle & Git History Exporter (`cx bundle [--out <path>] [--pdf]`)
+# ClauseOS Source Bundle & Git History Exporter (`cx bundle [--out <path>] [--pdf] [--include-docs]`)
 # Packs all git-tracked source files, ADRs, TOML configs, and scripts into
 # .ground/hermetics/06-clauseos-source-bundle.md and dumps git history into
 # .ground/hermetics/11-git-history.csv.
@@ -8,7 +8,7 @@ export def main [
     --out (-o): string = ""          # Output Markdown path (defaults to .ground/hermetics/06-clauseos-source-bundle.md)
     --git-out: string = ""           # Output CSV path (defaults to <out_dir>/11-git-history.csv)
     --pdf                            # Also attempt direct PDF conversion via pandoc/typst/weasyprint
-    --include-docs                   # Include docs/ markdown files alongside source code (default: true)
+    --include-docs                   # Include docs/ markdown files alongside source code
 ] {
     let root = ($env.CLAUSE_PROJECT_ROOT? | default (pwd))
     let default_export_dir = ($root | path join ".ground" "hermetics")
@@ -39,7 +39,7 @@ export def main [
         | each {|p| $p | path relative-to $root }
     }
 
-    # Filter out binary assets, lockfiles, and .home/ artifacts
+    # Filter out binary assets, lockfiles, .home/ artifacts, and optionally docs/
     let skip_exts = [
         "png" "jpg" "jpeg" "gif" "webp" "ico" "svg" "pdf" "zip" "tar" "gz" "7z"
         "exe" "dll" "so" "dylib" "beam" "wasm" "vhdx" "qcow2" "iso" "lock" "woff" "woff2" "ttf"
@@ -51,8 +51,9 @@ export def main [
             let norm = ($rel | str replace -a "\\" "/")
             let ext = ($norm | path parse | get extension | str lowercase)
             let is_hidden_state = ($norm | str starts-with ".home/")
+            let is_doc_excluded = (not $include_docs) and ($norm | str starts-with "docs/")
             let is_bin = ($ext in $skip_exts) or ($norm | str ends-with "Cargo.lock") or ($norm | str ends-with "manifest.lock")
-            (not $is_hidden_state) and (not $is_bin) and (($root | path join $rel) | path exists)
+            (not $is_hidden_state) and (not $is_doc_excluded) and (not $is_bin) and (($root | path join $rel) | path exists)
         }
         | sort
     )
