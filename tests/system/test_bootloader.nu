@@ -338,34 +338,33 @@ export def main [] {
 
     # 12. Lexical config/env/*.toml Discovery & 8-Pass ${VAR} Expansion (12b A:4)
     let probe_env_toml = ($root | path join "config" "env" "99-ci-probe.toml")
+    let probe_mise_toml = ($root | path join ".mise.ci_probe.toml")
     try {
-        "[env]\nCLAUSE_CI_CHAIN_A = \"${CLAUSE_DATA_DIR}/ci_probe_a\"\nCLAUSE_CI_CHAIN_B = \"${CLAUSE_CI_CHAIN_A}/ci_probe_b\"\n" | save -f $probe_env_toml
+        "[env]\nCLAUSE_CI_CHAIN_A = \"${CLAUSE_CACHE_DIR}/ci_probe_a\"\nCLAUSE_CI_CHAIN_B = \"${CLAUSE_CI_CHAIN_A}/ci_probe_b\"\n" | save -f $probe_env_toml
+        "[env]\nCLAUSE_CI_ECHO = \"{{ env.CLAUSE_CI_CHAIN_B }}\"\n" | save -f $probe_mise_toml
 
-        let probe_args = if $is_win {
-            ["drv" "exec" "--" "cmd" "/c" "set" "CLAUSE_CI_CHAIN_B"]
-        } else {
-            ["drv" "exec" "--" "env"]
-        }
-        let chain_res = (run_cx $root $is_win { CI: "true", CLAUSE_STATUS: "online" } $probe_args)
+        let chain_res = (run_cx $root $is_win { CI: "true", CLAUSE_STATUS: "online", MISE_ENV: null } ["drv" "env" "--json"])
         if $chain_res.exit_code != 0 {
             print $chain_res.stdout
             print $chain_res.stderr
         }
-        assert_eq $chain_res.exit_code 0 "cx drv exec exits 0 with config/env/99-ci-probe.toml"
-        let parsed_chain = ($chain_res.stdout | parse -r 'CLAUSE_CI_CHAIN_B=([^\r\n]+)')
-        let chain_b = if ($parsed_chain | is-not-empty) { $parsed_chain | get 0.capture0 | str trim } else { "" }
+        assert_eq $chain_res.exit_code 0 "cx drv env --json exits 0 with config/env/99-ci-probe.toml"
+        let chain_env = (extract_json_obj $chain_res.stdout)
+        let chain_b = ($chain_env | get -o CLAUSE_CI_ECHO | default "" | str trim)
         assert_true ($chain_b | is-not-empty) "Stage 0 lexically discovers config/env/99-ci-probe.toml"
         assert_true (not ($chain_b =~ '\$\{[A-Za-z0-9_]+\}')) "Chained ${VAR} references in 99-ci-probe.toml are fully expanded"
 
-        let data_dir_cmp = ($env.CLAUSE_DATA_DIR | path expand)
-        let expected_chain_b = ($data_dir_cmp | path join "ci_probe_a" "ci_probe_b")
+        let cache_dir_cmp = ($env.CLAUSE_CACHE_DIR | path expand)
+        let expected_chain_b = ($cache_dir_cmp | path join "ci_probe_a" "ci_probe_b")
         let chain_b_cmp = if $is_win { $chain_b | str lowercase | str replace -a '/' '\' } else { $chain_b }
         let exp_b_cmp = if $is_win { $expected_chain_b | str lowercase | str replace -a '/' '\' } else { $expected_chain_b }
-        assert_eq $chain_b_cmp $exp_b_cmp "8-pass expansion resolves chained CLAUSE_CI_CHAIN_B to CLAUSE_DATA_DIR/ci_probe_a/ci_probe_b"
+        assert_eq $chain_b_cmp $exp_b_cmp "8-pass expansion resolves chained CLAUSE_CI_CHAIN_B to CLAUSE_CACHE_DIR/ci_probe_a/ci_probe_b"
     } catch { |err|
         if ($probe_env_toml | path exists) { rm -f $probe_env_toml }
+        if ($probe_mise_toml | path exists) { rm -f $probe_mise_toml }
         error make { msg: $"[FAIL] Lexical config/env/*.toml expansion test threw error: ($err.msg)" }
     }
 
     if ($probe_env_toml | path exists) { rm -f $probe_env_toml }
+    if ($probe_mise_toml | path exists) { rm -f $probe_mise_toml }
 }
