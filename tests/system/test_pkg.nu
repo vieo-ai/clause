@@ -39,7 +39,7 @@ export def main [] {
         assert_true ($full | path exists) $"Package script exists: ($rel)"
     }
 
-    # 2. Real end-to-end `cx pkg:add` -> Tier-1 install -> .mise.ci_test.toml pin -> `jq --version`
+    # 2. Real end-to-end `cx pkg:add` -> Tier-1 install -> .mise.ci_test.toml pin -> `cx jq --version`
     let tier1_mgr = if $is_win { "scoop" } else { "brew" }
     let tier1_spec = $"($tier1_mgr):jq"
     let test_overlay = "ci_test"
@@ -83,12 +83,26 @@ export def main [] {
         let pinned_paths = ($doc | get -o env._.path | default [])
         assert_true ($expected_path_entry in $pinned_paths) $"($expected_path_entry) pinned into [env._].path"
 
-        # Verify the pinned overlay compiles & resolves `jq --version` via Mise in a real `cx` boot
-        let jq_res = (with-env { MISE_ENV: $test_overlay } {
-            ^$mise_bin exec -- jq --version | complete
-        })
-        assert_eq $jq_res.exit_code 0 "mise exec -- jq --version succeeds with pinned overlay"
-        assert_true ($jq_res.stdout | str contains "jq-") $"jq --version outputs valid version: ($jq_res.stdout | str trim)"
+        # Verify `cx jq --version` boots with the pinned overlay and executes the installed binary
+        let jq_res = if $is_win {
+            let cx_ps1 = ($root | path join "cx.ps1")
+            let pwsh_bin = ($env.CLAUSE_BIN_DIR | path join "pwsh.exe")
+            let pwsh_cmd = if ($pwsh_bin | path exists) { $pwsh_bin } else if (which pwsh | is-not-empty) { "pwsh" } else { "powershell" }
+            with-env { CI: "true", CLAUSE_STATUS: "online", MISE_ENV: $test_overlay } {
+                ^$pwsh_cmd -NoProfile -ExecutionPolicy Bypass -File $cx_ps1 jq --version | complete
+            }
+        } else {
+            let cx_sh = ($root | path join "cx.sh")
+            with-env { CI: "true", CLAUSE_STATUS: "online", MISE_ENV: $test_overlay } {
+                ^sh $cx_sh jq --version | complete
+            }
+        }
+        if $jq_res.exit_code != 0 {
+            print $jq_res.stdout
+            print $jq_res.stderr
+        }
+        assert_eq $jq_res.exit_code 0 "cx jq --version succeeds with pinned overlay"
+        assert_true ($jq_res.stdout | str contains "jq-") $"cx jq --version outputs valid version: ($jq_res.stdout | str trim)"
     } catch { |err|
         if ($overlay_toml | path exists) { rm -f $overlay_toml }
         error make { msg: $"[FAIL] Package E2E test threw error: ($err.msg)" }
