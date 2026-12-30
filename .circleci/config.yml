@@ -1,19 +1,15 @@
 version: 2.1
 
-orbs:
-  win: circleci/windows@5.0
-
 parameters:
   run_macos:
     type: boolean
     default: true
-    description: "Run macOS job (disable if conserving CircleCI free-tier credits)"
+    description: "Run macOS workflow (set to false to conserve CircleCI free-tier credits)"
 
 jobs:
   test-linux:
-    machine:
-      image: ubuntu-2404:current
-    resource_class: medium
+    docker:
+      - image: cimg/base:current
     environment:
       CI: "true"
     steps:
@@ -31,6 +27,7 @@ jobs:
           name: Test ClauseOS Stage 0 Boot & Assertion Suite (Linux)
           no_output_timeout: 30m
           command: |
+            echo "=== Booting ClauseOS on Linux ==="
             chmod +x cx.sh
             CI=true ./cx.sh
             CI=true ./cx.sh test
@@ -56,29 +53,30 @@ jobs:
           name: Test ClauseOS Stage 0 Boot & Assertion Suite (macOS)
           no_output_timeout: 30m
           command: |
+            echo "=== Booting ClauseOS on macOS ==="
             chmod +x cx.sh
             CI=true ./cx.sh
             CI=true ./cx.sh test
 
   test-windows:
-    executor:
-      name: win/default
-      size: medium
+    machine:
+      image: windows-server-2022-gui:current
+      shell: powershell.exe
+    resource_class: windows.medium
     environment:
       CI: "true"
     steps:
       - checkout
       - run:
           name: Configure Git Settings
-          shell: powershell.exe
           command: |
             git config --global core.fileMode false
             git config --global core.symlinks true
       - run:
           name: Test ClauseOS Stage 0 Boot & Assertion Suite (Windows)
-          shell: powershell.exe
           no_output_timeout: 30m
           command: |
+            Write-Host "=== Booting ClauseOS on Windows ==="
             $env:CI = "true"
             if ($env:GITHUB_TOKEN) {
               if (-not $env:GH_TOKEN) { $env:GH_TOKEN = $env:GITHUB_TOKEN }
@@ -96,5 +94,8 @@ workflows:
     jobs:
       - test-linux
       - test-windows
-      - test-macos:
-          when: << pipeline.parameters.run_macos >>
+
+  test-workbench-macos:
+    when: << pipeline.parameters.run_macos >>
+    jobs:
+      - test-macos
