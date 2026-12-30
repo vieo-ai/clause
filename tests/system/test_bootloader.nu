@@ -383,4 +383,29 @@ export def main [] {
 
     if ($probe_env_toml | path exists) { rm -f $probe_env_toml }
     if ($probe_mise_toml | path exists) { rm -f $probe_mise_toml }
+
+    # 13. Windows cx.bat Entrypoint Parity (12b A:5)
+    if $is_win {
+        let cx_bat = ($root | path join "cx.bat")
+        assert_true ($cx_bat | path exists) "cx.bat entrypoint exists at project root"
+
+        let bat_ver = (with-env { CI: "true", CLAUSE_STATUS: "online" } { ^cmd /c $cx_bat --version | complete })
+        if $bat_ver.exit_code != 0 {
+            print $bat_ver.stdout
+            print $bat_ver.stderr
+        }
+        assert_eq $bat_ver.exit_code 0 "cx.bat --version exits 0"
+        assert_true ($bat_ver.stdout | str contains $"v($expected_ver)") $"cx.bat --version prints v($expected_ver)"
+
+        let bat_short = (with-env { CI: "true", CLAUSE_STATUS: "online" } { ^cmd /c $cx_bat --version --short | complete })
+        assert_eq $bat_short.exit_code 0 "cx.bat --version --short exits 0"
+        assert_true ($bat_short.stdout | str contains $expected_ver) $"cx.bat --version --short prints ($expected_ver)"
+
+        let bat_doc = (with-env { CI: "true", CLAUSE_STATUS: "online" } { ^cmd /c $cx_bat doctor | complete })
+        assert_eq $bat_doc.exit_code 0 "cx.bat doctor exits 0"
+        assert_true ($bat_doc.stdout | str contains "Welcome to the ClauseOS Workbench") "cx.bat doctor prints welcome"
+
+        let bat_fail = (with-env { CI: "true", CLAUSE_STATUS: "online" } { ^cmd /c $cx_bat drv install -g jq | complete })
+        assert_true ($bat_fail.exit_code != 0) "cx.bat propagates non-zero exit codes from cx.ps1"
+    }
 }
