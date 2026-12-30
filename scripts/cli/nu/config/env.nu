@@ -127,7 +127,7 @@ if ($ssh_config | path exists) {
 }
 
 # Standalone SSH routing proxy for interactive commands in Nushell
-def --env ssh [...args: string] {
+def --env --wrapped ssh [...args: string] {
     let cfg = ($env.CLAUSE_SSH_CONFIG? | default ($env.CLAUSE_HOME | path join ".ssh" "config") | str replace -a '\' '/')
     if ($cfg | path exists) {
         ^ssh -F $cfg ...$args
@@ -147,10 +147,15 @@ let raw_paths = if ($env.PATH | describe | str starts-with "list") {
     $env.PATH | split row (char esep)
 }
 
+# Split only on the host OS path separator (splitting on ':' on Windows corrupts C:\... drive paths)
 let current_paths = ($raw_paths
-    | each { |p| $p | split row ";" }
-    | flatten
-    | each { |p| $p | split row ":" }
+    | each { |p|
+        if $is_windows {
+            $p | split row ";"
+        } else {
+            $p | split row ":"
+        }
+    }
     | flatten
     | where { |p| ($p | str trim) != "" }
 )
