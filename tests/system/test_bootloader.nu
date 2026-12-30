@@ -21,7 +21,7 @@ def assert_eq [actual: any, expected: any, msg: string] {
 
 def run_cx_windows [root: string, extra_env: record, args: list<string>] {
     let unset_keys = ($extra_env | transpose k v | where { |r| $r.v == null } | get k)
-    let has_path_override = ($extra_env | transpose k v | any { |r| ($r.k | str downcase) == "path" and $r.v != null })
+    let has_path_override = ($extra_env | transpose k v | any { |r| ($r.k | str lowercase) == "path" and $r.v != null })
     let set_env = ($extra_env | transpose k v | where { |r| $r.v != null } | reduce -f {} { |r, acc|
         let is_path_key = (($r.k | str lowercase) == "path")
         let key = if $is_path_key { "Path" } else { $r.k }
