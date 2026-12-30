@@ -1,7 +1,7 @@
 #!/usr/bin/env nu
 # tests/env/run_tests.nu - Cross-OS Shell Matrix Environment Test Orchestrator
 #   Windows:       powershell + nu (+ pwsh if present; required in CI)
-#   Linux / macOS: sh + nu (+ pwsh if present; required in CI)
+#   Linux / macOS: sh + nu (+ pwsh if present; optional on host & CI)
 
 def is-ci [] {
     (($env.CI? | default "" | str lowercase) in ["true" "1"]) or (($env.GITHUB_ACTIONS? | default "" | str lowercase) == "true")
@@ -56,13 +56,11 @@ def main [] {
         print $"\n(ansi yellow)[TEST] POSIX Shell \(sh -> test_env.sh\)...(ansi reset)"
         ^sh $test_sh
 
-        # 2. PowerShell 7 (required in CI; optional on local bare-metal host)
+        # 2. PowerShell 7 (optional on POSIX; ClauseOS does not install pwsh on POSIX by default)
         let pwsh_cmd = (resolve-pwsh false)
         if ($pwsh_cmd | is-not-empty) {
             print $"\n(ansi yellow)[TEST] PowerShell 7 \(pwsh -> test_env.ps1\)...(ansi reset)"
             ^$pwsh_cmd -NoProfile -File $test_ps1
-        } else if (is-ci) {
-            error make { msg: "[ClauseOS] PowerShell 7 (pwsh) not found in CLAUSE_BIN_DIR or PATH (required in CI)." }
         } else {
             print $"\n(ansi dark_gray) [SKIP] pwsh not installed on host; skipping pwsh contract test.(ansi reset)"
         }
