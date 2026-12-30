@@ -19,43 +19,59 @@ def assert_eq [actual: any, expected: any, msg: string] {
     print $"(ansi green) [PASS] ($msg)(ansi reset)"
 }
 
-def run_cx [root: string, is_win: bool, extra_env: record, args: list<string>] {
+def run_cx_windows [root: string, extra_env: record, args: list<string>] {
     let unset_keys = ($extra_env | transpose k v | where { |r| $r.v == null } | get k)
+    let has_path_override = ($extra_env | transpose k v | any { |r| ($r.k | str downcase) == "path" and $r.v != null })
     let set_env = ($extra_env | transpose k v | where { |r| $r.v != null } | reduce -f {} { |r, acc|
-        let val = if $is_win and (($r.k | str lowercase) == "path") and (($r.v | describe) | str starts-with "list") {
+        let is_path_key = (($r.k | str lowercase) == "path")
+        let key = if $is_path_key { "Path" } else { $r.k }
+        let val = if $is_path_key and (($r.v | describe) | str starts-with "list") {
             $r.v | str join (char esep)
         } else {
             $r.v
         }
-        $acc | upsert $r.k $val
+        $acc | upsert $key $val
     })
 
+    let cx_ps1 = ($root | path join "cx.ps1")
+    let pwsh_bin = ($env.CLAUSE_BIN_DIR | path join "pwsh.exe")
+    let pwsh_cmd = if ($pwsh_bin | path exists) { $pwsh_bin } else if (which pwsh | is-not-empty) { "pwsh" } else { "powershell" }
+    do {
+        if $has_path_override {
+            hide-env -i Path
+            hide-env -i PATH
+        }
+        for k in $unset_keys {
+            hide-env -i $k
+        }
+        with-env $set_env {
+            ^$pwsh_cmd -NoProfile -ExecutionPolicy Bypass -File $cx_ps1 ...$args | complete
+        }
+    }
+}
+
+def run_cx_posix [root: string, extra_env: record, args: list<string>] {
+    let unset_keys = ($extra_env | transpose k v | where { |r| $r.v == null } | get k)
+    let set_env = ($extra_env | transpose k v | where { |r| $r.v != null } | reduce -f {} { |r, acc|
+        $acc | upsert $r.k $r.v
+    })
+
+    let cx_sh = ($root | path join "cx.sh")
+    do {
+        for k in $unset_keys {
+            hide-env -i $k
+        }
+        with-env $set_env {
+            ^sh $cx_sh ...$args | complete
+        }
+    }
+}
+
+def run_cx [root: string, is_win: bool, extra_env: record, args: list<string>] {
     if $is_win {
-        let cx_ps1 = ($root | path join "cx.ps1")
-        let pwsh_bin = ($env.CLAUSE_BIN_DIR | path join "pwsh.exe")
-        let pwsh_cmd = if ($pwsh_bin | path exists) { $pwsh_bin } else if (which pwsh | is-not-empty) { "pwsh" } else { "powershell" }
-        do {
-            if ("PATH" in $set_env) {
-                hide-env -i Path
-                hide-env -i PATH
-            }
-            for k in $unset_keys {
-                hide-env -i $k
-            }
-            with-env $set_env {
-                ^$pwsh_cmd -NoProfile -ExecutionPolicy Bypass -File $cx_ps1 ...$args | complete
-            }
-        }
+        run_cx_windows $root $extra_env $args
     } else {
-        let cx_sh = ($root | path join "cx.sh")
-        do {
-            for k in $unset_keys {
-                hide-env -i $k
-            }
-            with-env $set_env {
-                ^sh $cx_sh ...$args | complete
-            }
-        }
+        run_cx_posix $root $extra_env $args
     }
 }
 
