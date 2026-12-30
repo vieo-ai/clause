@@ -1,0 +1,100 @@
+version: 2.1
+
+orbs:
+  win: circleci/windows@5.0
+
+parameters:
+  run_macos:
+    type: boolean
+    default: true
+    description: "Run macOS job (disable if conserving CircleCI free-tier credits)"
+
+jobs:
+  test-linux:
+    machine:
+      image: ubuntu-2404:current
+    resource_class: medium
+    environment:
+      CI: "true"
+    steps:
+      - checkout
+      - run:
+          name: Configure Git Settings & Optional Token Env
+          command: |
+            git config --global core.fileMode false
+            git config --global core.symlinks true
+            if [ -n "${GITHUB_TOKEN:-}" ]; then
+              echo "export GH_TOKEN=\"${GITHUB_TOKEN}\"" >> "$BASH_ENV"
+              echo "export MISE_GITHUB_TOKEN=\"${GITHUB_TOKEN}\"" >> "$BASH_ENV"
+            fi
+      - run:
+          name: Test ClauseOS Stage 0 Boot & Assertion Suite (Linux)
+          no_output_timeout: 30m
+          command: |
+            chmod +x cx.sh
+            CI=true ./cx.sh
+            CI=true ./cx.sh test
+
+  test-macos:
+    macos:
+      xcode: "16.2.0"
+    resource_class: macos.m1.medium.gen1
+    environment:
+      CI: "true"
+    steps:
+      - checkout
+      - run:
+          name: Configure Git Settings & Optional Token Env
+          command: |
+            git config --global core.fileMode false
+            git config --global core.symlinks true
+            if [ -n "${GITHUB_TOKEN:-}" ]; then
+              echo "export GH_TOKEN=\"${GITHUB_TOKEN}\"" >> "$BASH_ENV"
+              echo "export MISE_GITHUB_TOKEN=\"${GITHUB_TOKEN}\"" >> "$BASH_ENV"
+            fi
+      - run:
+          name: Test ClauseOS Stage 0 Boot & Assertion Suite (macOS)
+          no_output_timeout: 30m
+          command: |
+            chmod +x cx.sh
+            CI=true ./cx.sh
+            CI=true ./cx.sh test
+
+  test-windows:
+    executor:
+      name: win/default
+      size: medium
+    environment:
+      CI: "true"
+    steps:
+      - checkout
+      - run:
+          name: Configure Git Settings
+          shell: powershell.exe
+          command: |
+            git config --global core.fileMode false
+            git config --global core.symlinks true
+      - run:
+          name: Test ClauseOS Stage 0 Boot & Assertion Suite (Windows)
+          shell: powershell.exe
+          no_output_timeout: 30m
+          command: |
+            $env:CI = "true"
+            if ($env:GITHUB_TOKEN) {
+              if (-not $env:GH_TOKEN) { $env:GH_TOKEN = $env:GITHUB_TOKEN }
+              if (-not $env:MISE_GITHUB_TOKEN) { $env:MISE_GITHUB_TOKEN = $env:GITHUB_TOKEN }
+            }
+            .\cx.bat --version
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            .\cx.ps1
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            .\cx.ps1 test
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+workflows:
+  test-workbench:
+    jobs:
+      - test-linux
+      - test-windows
+      - test-macos:
+          when: << pipeline.parameters.run_macos >>
