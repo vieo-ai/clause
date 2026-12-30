@@ -99,5 +99,107 @@ export def main [] {
     assert ($git_ssh_cmd | is-not-empty) "[Hermeticity Failure] GIT_SSH_COMMAND is not set"
     assert ($git_ssh_cmd | str contains $ssh_dir_fwd) $"[Hermeticity Failure] GIT_SSH_COMMAND does not reference confined SSH dir ($ssh_dir_fwd): ($git_ssh_cmd)"
 
+    # 7. Real Git Identity Isolation (12b B:1)
+    let gitconfig_existed = ($expected_gitconfig | path exists)
+    let gitconfig_backup = if $gitconfig_existed { open --raw $expected_gitconfig } else { "" }
+    try {
+        let probe_val = "clause-hermetic-git-probe"
+        let set_res = (^git config --global clause.ciProbe $probe_val | complete)
+        assert ($set_res.exit_code == 0) $"[Hermeticity Failure] git config --global write failed: ($set_res.stderr)"
+
+        let origin_res = (^git config --global --show-origin --get clause.ciProbe | complete)
+        assert ($origin_res.exit_code == 0) $"[Hermeticity Failure] git config --global --show-origin failed: ($origin_res.stderr)"
+        let origin_line = ($origin_res.stdout | str trim)
+        assert ($origin_line | str contains $probe_val) $"[Hermeticity Failure] git config --global did not return written value: ($origin_line)"
+
+        let origin_path = ($origin_line | split row "\t" | first | str replace -r '^file:' '' | str trim --char '"')
+        let origin_cmp = if $is_windows {
+            ($origin_path | path expand | str lowercase | str replace -a '\' '/')
+        } else {
+            ($origin_path | path expand)
+        }
+        let expected_gc_cmp = if $is_windows {
+            ($expected_gitconfig | str lowercase | str replace -a '\' '/')
+        } else {
+            $expected_gitconfig
+        }
+        assert ($origin_cmp == $expected_gc_cmp) $"[Hermeticity Failure] git config --global wrote to ($origin_cmp) instead of ($expected_gc_cmp)"
+        assert ($expected_gitconfig | path exists) $"[Hermeticity Failure] Confined .gitconfig was not created at ($expected_gitconfig)"
+    } catch { |err|
+        if $gitconfig_existed {
+            $gitconfig_backup | save -f $expected_gitconfig
+        } else if ($expected_gitconfig | path exists) {
+            rm -f $expected_gitconfig
+        }
+        error make { msg: $err.msg }
+    }
+    if $gitconfig_existed {
+        $gitconfig_backup | save -f $expected_gitconfig
+    } else if ($expected_gitconfig | path exists) {
+        rm -f $expected_gitconfig
+    }
+
+    # 8. Real SSH / GIT_SSH_COMMAND Containment (12b B:2)
+    let ssh_bin = (which ssh | get -o 0.path | default "")
+    if ($ssh_bin | is-not-empty) {
+        let ssh_config_path = ($expected_ssh_dir | path join "config")
+        let ssh_cfg_existed = ($ssh_config_path | path exists)
+        let ssh_cfg_backup = if $ssh_cfg_existed { open --raw $ssh_config_path } else { "" }
+        let env_nu = ($nu_config_dir | path join "env.nu")
+        let config_nu = ($nu_config_dir | path join "config.nu")
+        assert ($env_nu | path exists) $"[Hermeticity Failure] env.nu missing at ($env_nu)"
+        assert ($config_nu | path exists) $"[Hermeticity Failure] config.nu missing at ($config_nu)"
+
+        try {
+            let probe_cfg = "Host clause-hermetic-probe\n    HostName 127.0.0.1\n    User clause_probe_user\n    Port 2222\n"
+            $probe_cfg | save -f $ssh_config_path
+
+            let ssh_cfg_fwd = ($ssh_config_path | str replace -a '\' '/')
+            let direct_ssh = (^$ssh_bin -F $ssh_cfg_fwd -G clause-hermetic-probe | complete)
+            assert ($direct_ssh.exit_code == 0) $"[Hermeticity Failure] ssh -F -G failed: ($direct_ssh.stderr)"
+            assert ($direct_ssh.stdout | str contains "user clause_probe_user") "[Hermeticity Failure] ssh -F did not read confined .home/.ssh/config user"
+            assert ($direct_ssh.stdout | str contains "port 2222") "[Hermeticity Failure] ssh -F did not read confined .home/.ssh/config port"
+
+            let nu_ssh = (^$nu.current-exe --env-config $env_nu --config $config_nu -c "ssh -G clause-hermetic-probe" | complete)
+            assert ($nu_ssh.exit_code == 0) $"[Hermeticity Failure] Nushell ssh wrapper -G failed: ($nu_ssh.stderr)"
+            assert ($nu_ssh.stdout | str contains "user clause_probe_user") $"[Hermeticity Failure] Nushell ssh wrapper did not route through .home/.ssh/config. Output:
+($nu_ssh.stdout | lines | first 10 | str join (char nl))"
+            assert ($nu_ssh.stdout | str contains "port 2222") "[Hermeticity Failure] Nushell ssh wrapper port mismatch"
+        } catch { |err|
+            if $ssh_cfg_existed {
+                $ssh_cfg_backup | save -f $ssh_config_path
+            } else if ($ssh_config_path | path exists) {
+                rm -f $ssh_config_path
+            }
+            error make { msg: $err.msg }
+        }
+        if $ssh_cfg_existed {
+            $ssh_cfg_backup | save -f $ssh_config_path
+        } else if ($ssh_config_path | path exists) {
+            rm -f $ssh_config_path
+        }
+    } else {
+        print "  [SKIP] OpenSSH client (ssh) not installed on host; skipping ssh -G containment probe."
+    }
+
+    # 9. Nushell `cd ~` Confinement (12b B:3)
+    let env_nu = ($nu_config_dir | path join "env.nu")
+    let config_nu = ($nu_config_dir | path join "config.nu")
+    assert ($config_nu | path exists) $"[Hermeticity Failure] config.nu missing at ($config_nu)"
+
+    let cd_tilde = (^$nu.current-exe --env-config $env_nu --config $config_nu -c "cd ~; pwd" | complete)
+    assert ($cd_tilde.exit_code == 0) $"[Hermeticity Failure] Nushell cd ~ failed: ($cd_tilde.stderr)"
+    let tilde_pwd = ($cd_tilde.stdout | lines | last | str trim | path expand)
+    let home_cmp = if $is_windows { $clause_home | str lowercase | str replace -a '\' '/' } else { $clause_home }
+    let tilde_cmp = if $is_windows { $tilde_pwd | str lowercase | str replace -a '\' '/' } else { $tilde_pwd }
+    assert ($tilde_cmp == $home_cmp) $"[Hermeticity Failure] Nushell `cd ~` resolved to ($tilde_pwd) instead of ($clause_home)"
+
+    let cd_sub = (^$nu.current-exe --env-config $env_nu --config $config_nu -c "cd ~/.ssh; pwd" | complete)
+    assert ($cd_sub.exit_code == 0) $"[Hermeticity Failure] Nushell cd ~/.ssh failed: ($cd_sub.stderr)"
+    let sub_pwd = ($cd_sub.stdout | lines | last | str trim | path expand)
+    let ssh_cmp = if $is_windows { $expected_ssh_dir | str lowercase | str replace -a '\' '/' } else { $expected_ssh_dir }
+    let sub_cmp = if $is_windows { $sub_pwd | str lowercase | str replace -a '\' '/' } else { $sub_pwd }
+    assert ($sub_cmp == $ssh_cmp) $"[Hermeticity Failure] Nushell `cd ~/.ssh` resolved to ($sub_pwd) instead of ($expected_ssh_dir)"
+
     print "  [✓] Hermeticity & State Isolation Verified Successfully."
 }
