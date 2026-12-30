@@ -23,6 +23,16 @@ def --env cd [path?: string] {
     nu_cd $target
 }
 
+# Confine interactive ssh invocations to .home/.ssh/config
+def --env --wrapped ssh [...args: string] {
+    let cfg = ($env.CLAUSE_SSH_CONFIG? | default ($env.CLAUSE_HOME | path join ".ssh" "config") | str replace -a '\' '/')
+    if ($cfg | path exists) {
+        ^ssh -F $cfg ...$args
+    } else {
+        ^ssh ...$args
+    }
+}
+
 # 2. Re-establish top priority for ClauseOS hermetic binary directory
 let hermetic_bin = ($env.CLAUSE_BIN_DIR | path expand)
 $env.PATH = (
