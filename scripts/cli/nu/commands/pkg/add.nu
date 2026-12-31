@@ -1,7 +1,7 @@
 # scripts/cli/nu/commands/pkg/add.nu
 # Unified package installer: `cx pkg:add <mise|scoop|brew>:<pkg[@ver]> [--target (-e) <overlay>]`
 
-use ../../core/toml_pin.nu [pin-bootstrap-pkg]
+use ../../core/toml_pin.nu [pin-mise-tool]
 
 def main [
     spec: string,
@@ -21,10 +21,27 @@ def main [
 
     match $parsed.backend {
         "mise" => {
-            ^$mise_bin use --pin $parsed.target
+            ^$mise_bin install --yes $parsed.target
             let pkg_name = ($parsed.target | split row "@" | get 0)
-            let ver = (^$mise_bin current $pkg_name | str trim)
-            pin-bootstrap-pkg "mise" $pkg_name $ver {} [] $target
+            let raw_ver = if ($parsed.target | str contains "@") {
+                ($parsed.target | split row "@" | get 1)
+            } else {
+                ""
+            }
+            let ver = if ($raw_ver | is-not-empty) {
+                $raw_ver
+            } else {
+                let ls_out = (^$mise_bin ls --installed $pkg_name --json | from json | get -o $pkg_name | default [])
+                if ($ls_out | is-not-empty) {
+                    ($ls_out | last | get -o version | default "")
+                } else {
+                    (^$mise_bin current $pkg_name | str trim)
+                }
+            }
+            if ($ver | is-not-empty) {
+                pin-mise-tool $pkg_name $ver $target
+            }
+            ^$mise_bin reshim
         }
         "scoop" => {
             if ($target | is-not-empty) {
