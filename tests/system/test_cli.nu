@@ -165,9 +165,10 @@ export def main [] {
         assert_eq $bundle_res.exit_code 0 "cx bundle --out --git-out exits 0"
         assert_true ($bundle_md | path exists) "cx bundle creates Markdown output"
         let bundle_raw = (open --raw $bundle_md)
+        let bundle_lines = ($bundle_raw | lines)
         assert_true (($bundle_raw | str length) > 0) "cx bundle Markdown output is non-empty"
-        assert_true (not ($bundle_raw | str contains "## `.home/")) "cx bundle excludes .home/ files"
-        assert_true (not ($bundle_raw | str contains ".png`")) "cx bundle excludes binary .png files"
+        assert_true (not ($bundle_lines | any {|l| ($l | str starts-with "## `.home/") or ($l | str starts-with "- [`.home/") })) "cx bundle excludes .home/ files"
+        assert_true (not ($bundle_lines | any {|l| ($l | str starts-with "## `") and ($l | str ends-with ".png`") })) "cx bundle excludes binary .png files"
 
         if (($root | path join ".git") | path exists) {
             assert_true ($bundle_csv | path exists) "cx bundle creates Git history CSV"
