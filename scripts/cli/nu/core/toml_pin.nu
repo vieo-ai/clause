@@ -1,5 +1,5 @@
 # scripts/cli/nu/core/toml_pin.nu
-# Reads & updates [bootstrap.packages] and [env] in .mise.<env>.toml
+# Reads & updates [tools], [bootstrap.packages], and [env] in .mise.<env>.toml
 
 export def resolve-target-manifest [target_env?: string] {
     let root = $env.CLAUSE_PROJECT_ROOT
@@ -11,6 +11,21 @@ export def resolve-target-manifest [target_env?: string] {
         "local"
     }
     $root | path join $".mise.($env_name).toml"
+}
+
+export def pin-mise-tool [
+    pkg: string,
+    version: string,
+    target_env?: string
+] {
+    let toml_path = (resolve-target-manifest $target_env)
+    mut doc = if ($toml_path | path exists) { open $toml_path } else { {} }
+
+    let tools = ($doc | get -o tools | default {} | upsert $pkg $version)
+    $doc = ($doc | upsert tools $tools)
+
+    $doc | to toml | save -f $toml_path
+    print $"(ansi cyan)[ClauseOS](ansi reset) Pinned ($pkg) = \"($version)\" -> ($toml_path | path basename) [tools]"
 }
 
 export def pin-bootstrap-pkg [
