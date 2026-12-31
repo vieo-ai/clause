@@ -197,11 +197,16 @@ export def main [] {
             ^git commit -m "seed bundle contract repo" | complete
         }
 
+        let bundle_nu = ($root | path join "scripts" "cli" "nu" "commands" "bundle.nu")
         let b_no_docs = ($bundle_dir | path join "no-docs.md")
         let b_no_csv  = ($bundle_dir | path join "no-docs.csv")
         let res_no_docs = (with-env { CLAUSE_PROJECT_ROOT: $bundle_repo } {
-            ^$nu.current-exe $mod_nu bundle --out $b_no_docs --git-out $b_no_csv | complete
+            ^$nu.current-exe $bundle_nu --out $b_no_docs --git-out $b_no_csv | complete
         })
+        if $res_no_docs.exit_code != 0 {
+            print $res_no_docs.stdout
+            print $res_no_docs.stderr
+        }
         assert_eq $res_no_docs.exit_code 0 "cx bundle (default, no --include-docs) exits 0"
         let raw_no_docs = (open --raw $b_no_docs)
         assert_true ($raw_no_docs | str contains "src/app.nu") "cx bundle includes tracked source files"
@@ -212,8 +217,12 @@ export def main [] {
         let b_with_docs = ($bundle_dir | path join "with-docs.md")
         let b_with_csv  = ($bundle_dir | path join "with-docs.csv")
         let res_with_docs = (with-env { CLAUSE_PROJECT_ROOT: $bundle_repo } {
-            ^$nu.current-exe $mod_nu bundle --out $b_with_docs --git-out $b_with_csv --include-docs | complete
+            ^$nu.current-exe $bundle_nu --out $b_with_docs --git-out $b_with_csv --include-docs | complete
         })
+        if $res_with_docs.exit_code != 0 {
+            print $res_with_docs.stdout
+            print $res_with_docs.stderr
+        }
         assert_eq $res_with_docs.exit_code 0 "cx bundle --include-docs exits 0"
         let raw_with_docs = (open --raw $b_with_docs)
         assert_true ($raw_with_docs | str contains "docs/ci-doc-probe.md") "cx bundle --include-docs includes docs/ markdown"
