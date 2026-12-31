@@ -3,6 +3,33 @@
 
 use ../../core/toml_pin.nu [pin-mise-tool]
 
+def resolve-mise-version [mise_bin: string, pkg_name: string] {
+    let ls_res = (^$mise_bin ls --installed $pkg_name --json | complete)
+    if $ls_res.exit_code == 0 and ($ls_res.stdout | str trim | is-not-empty) {
+        let parsed = ($ls_res.stdout | from json)
+        let desc = ($parsed | describe)
+        let entries = if ($desc | str starts-with "record") {
+            ($parsed | get -o $pkg_name | default [])
+        } else if ($desc | str starts-with "list") or ($desc | str starts-with "table") {
+            $parsed
+        } else {
+            []
+        }
+        if ($entries | is-not-empty) {
+            let v = ($entries | last | get -o version | default "")
+            if ($v | is-not-empty) { return $v }
+        }
+    }
+
+    let cur_res = (^$mise_bin current $pkg_name | complete)
+    if $cur_res.exit_code == 0 {
+        let v = ($cur_res.stdout | str trim)
+        if ($v | is-not-empty) { return $v }
+    }
+
+    ""
+}
+
 def main [
     spec: string,
     --target (-e): string = ""
@@ -31,16 +58,12 @@ def main [
             let ver = if ($raw_ver | is-not-empty) {
                 $raw_ver
             } else {
-                let ls_out = (^$mise_bin ls --installed $pkg_name --json | from json | get -o $pkg_name | default [])
-                if ($ls_out | is-not-empty) {
-                    ($ls_out | last | get -o version | default "")
-                } else {
-                    (^$mise_bin current $pkg_name | str trim)
-                }
+                resolve-mise-version $mise_bin $pkg_name
             }
-            if ($ver | is-not-empty) {
-                pin-mise-tool $pkg_name $ver $target
+            if ($ver | is-empty) {
+                error make { msg: $"[ClauseOS] Installed '($pkg_name)' but could not resolve its version for TOML pinning." }
             }
+            pin-mise-tool $pkg_name $ver $target
             ^$mise_bin reshim
         }
         "scoop" => {
