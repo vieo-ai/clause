@@ -9,7 +9,7 @@
 
 </div>
 
-> **Starter Kernel (`v0.9.0-dev.5`)**
+> **Starter Kernel (`v0.9.0-dev.7`)**
 > This repository is the minimal **Clause Starter** substrate (`000-paths,990-env`). It provides the zero-leak `.home/` sandbox, modular `config/env/*.toml` environment compiler, Stage 0/1 cross-platform bootloaders, and `cx` driver/service/package/plugin control plane—without forcing any language runtime, AI stack, cloud orchestrator, or project layout on your workspace.
 
 ---
@@ -47,7 +47,7 @@ Unlike containers or virtual machines, Clause introduces **zero hypervisor overh
 ### 4. 📦 Unified Polyglot Package & Plugin Control Plane (`cx pkg:*`, `cx plugin`, `cx bundle`)
 
 - **Pre-Seeded Stage 1 Primitives (`.clause.toml`):** Bootstraps `mise`, `nu` (Nushell), sterilized `scoop` (Windows—in-place patched to block `HKCU:\Environment` writes and Start Menu `.lnk` shortcuts), and confined `brew` (POSIX).
-- **Auto-Pinning Package Router:** `cx pkg:add`, `cx pkg:mise`, `cx pkg:scoop`, and `cx pkg:brew` install tools inside `.home/` and pin resolved versions into `.mise.<env>.toml` (`[bootstrap.packages]` and `[env._].path`) via `toml_pin.nu`.
+- **Auto-Pinning Package Router:** `cx pkg:add`, `cx pkg:mise`, `cx pkg:scoop`, and `cx pkg:brew` install tools inside `.home/` and pin resolved versions into `.mise.<env>.toml` (`[tools]` for `mise:` packages, `[bootstrap.packages]` and `[env._].path` for `scoop:`/`brew:` packages) via `toml_pin.nu`, with non-interactive `cx <tool>` `mise exec` fallback in `mod.nu`.
 - **Supply-Chain Tooling:** `cx plugin add|pull|push` manages external Mise Lua plugins as clean Git subtrees; `cx bundle [--out <path>] [--pdf] [--include-docs]` exports reproducible source snapshots and Git history CSVs.
 
 ### 5. 🐚 Why Nushell (`nu`)?
@@ -67,8 +67,8 @@ ClauseOS uses **Nushell (`nu`)** as both its interactive shell (PID 1) and prima
 | :--- | :--- | :--- | :--- | :--- |
 | **1** | **Stage 0 Bootloader** | `cx.bat` / `cx.ps1` / `cx.sh` + `installers/*` | `cx.*`, `scripts/cli/{pwsh,posix}/installers/` | Host hygiene redlines, 8-pass `${VAR}` compilation, `.home/` provisioning, Stage 0/1 seeding |
 | **2** | **Kernel Manifest & Env SSOT** | `.clause.toml` + `config/env/*.toml` | `.clause.toml`, `config/env/{00..30}-*.toml` | Pinned bootstrap versions + lexically ordered platform anchors (`[anchors.*]`, `[env.*]`, `[provision.*]`) |
-| **3** | **Identity & Containment** | `10-identity.toml` + SSH/Git hooks | `config/env/10-identity.toml`, `cx.ps1`, `env.nu` | Confines `HOME`, `USERPROFILE`, `GIT_CONFIG_GLOBAL`, `GIT_SSH_COMMAND`, and `cd ~` inside `.home/` |
-| **4** | **Shell & Router (PID 1)** | Nushell (`nu`) + `boot.nu` + `mod.nu` | `.home/.../bin/nu`, `scripts/cli/nu/` | Interactive shell, polyglot command router, fail-closed `cx` / `clause` dispatch, `cx doctor` diagnostics |
+| **3** | **Identity & Containment** | `10-identity.toml` + `ssh`/Git hooks | `config/env/10-identity.toml`, `cx.ps1`, `env.nu` | Confines `HOME`, `USERPROFILE`, `GIT_CONFIG_GLOBAL`, `GIT_SSH_COMMAND`, `ssh` wrapper (`.home/.ssh/config`), and `cd ~` inside `.home/` |
+| **4** | **Shell & Router (PID 1)** | Nushell (`nu`) + `boot.nu` + `mod.nu` | `.home/.../bin/nu`, `scripts/cli/nu/` | Interactive shell, polyglot command router (`cx --version`, `mise exec` fallback), fail-closed `cx` / `clause` dispatch, `cx doctor` |
 | **5** | **Driver & Overlay Engine** | `cx drv` (`mise`) + `.mise*.toml` | `.home/.../bin/mise`, `.mise.{000-paths,990-env}.toml` | `MISE_ENV` overlay composition, shims, plugins, tasks, `mise.nu` activation |
 | **6** | **Service Supervisor** | `cx svc:*` + `pitchfork` + `mise daemons` | `scripts/cli/nu/commands/svc/`, `20-toolchains.toml` | Background daemon lifecycle (`up`/`down`/`status`/`logs`) & health DAGs (`PITCHFORK_*_DIR` in `.home/`) |
 | **7** | **Package & Supply-Chain Plane** | `cx pkg:*` + `cx plugin` + `cx bundle` | `scripts/cli/nu/commands/{pkg/,plugin.nu,bundle.nu}` | Sterilized `scoop`/`brew`/`mise` + `toml_pin.nu`, Git subtree plugin sync, source bundling |
@@ -143,7 +143,8 @@ Stage 0 compiles `config/env/*.toml`, seeds `mise`, `nu`, and your OS package ad
 Inside the active shell (or directly from the host via `cx <command>`):
 
 ```nushell
-# Verify substrate health & active Tier 1/2 engines
+# Print kernel version metadata from .clause.toml & verify substrate health
+cx --version
 cx doctor
 
 # Inspect the Driver & Overlay Engine (overlays, env, shims, plugins, daemons)
@@ -159,6 +160,7 @@ cx svc:down
 
 # Install and pin tools via Mise, sterilized Scoop (Windows), or confined Brew (POSIX)
 cx pkg:add mise:ripgrep
+cx rg --version
 cx pkg:scoop install jq
 cx pkg:brew install htop
 
@@ -210,7 +212,7 @@ nu tests/env/run_tests.nu
 pwsh tests/env/run_tests.ps1
 ```
 
-`cx test` validates Stage 0 binary seeding, `.home/` confinement (ensuring no host paths precede `CLAUSE_BIN_DIR` in `PATH`), bootloader/CLI dispatch, cross-shell environment parity (`powershell`/`pwsh`/`nu` on Windows; `sh`/`pwsh`/`nu` on POSIX), and live `cx pkg:add` pinning + binary execution.
+`cx test` (verified across GitHub Actions and CircleCI `.circleci/config.yml` on Windows, Linux, and macOS) validates Stage 0 binary seeding, `.home/` confinement (`GIT_CONFIG_GLOBAL`, `ssh -G`, `cd ~`, and zero host paths preceding `CLAUSE_BIN_DIR` in `PATH`), dynamic `MISE_ENV` / `CLAUSE_REQUIRED_ENGINES` auto-discovery, host-manager binary redlines (`mise`, `scoop`, `brew`), `CI=true` `PATH` scrubbing, `99-ci-probe.toml` 8-pass `${VAR}` expansion, `cx.bat` parity, `cx --version`, `cx drv`/`cx svc:*`/`cx plugin`/`cx bundle` control-plane contracts, cross-shell environment parity (`powershell`/`pwsh`/`nu` on Windows; `sh`/`pwsh`/`nu` on POSIX), and live `cx pkg:add` pinning (`mise:ripgrep` + `cx rg --version`, `scoop`/`brew:jq`, and Windows `HKCU:\Environment\Path` / Start Menu invariance).
 
 ---
 
