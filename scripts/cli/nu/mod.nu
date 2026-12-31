@@ -129,6 +129,17 @@ def --wrapped main [cmd?: string, ...args: string] {
         return
     }
 
+    # 8. Fallback: Execute Mise-managed tool via `mise exec` (e.g. `cx rg --version`)
+    let is_win = (($nu.os-info.name | str lowercase) == "windows")
+    let mise_bin = ($bin_dir | path join (if $is_win { "mise.exe" } else { "mise" }))
+    if ($mise_bin | path exists) {
+        let has_tool = ((^$mise_bin which $cmd | complete).exit_code == 0)
+        if $has_tool {
+            ^$mise_bin exec -- $cmd ...$args
+            return
+        }
+    }
+
     print $"(ansi red)FAIL(ansi reset) Command [($cmd)] not found in .nu, .ts, .py, .ps1, .sh, .gleam, or PATH."
     exit 1
 }
