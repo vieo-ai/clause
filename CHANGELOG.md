@@ -2,7 +2,7 @@
 
 All notable changes to the **ClauseOS** (`clause` / `cx`) substrate, toolchain supply chain, compiler blueprints, and governance specifications are documented in this ledger.
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and tracks chronological development from initial commit `559d454` (`2026-10-19`) through `531ffea` (`2026-12-31`).
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and tracks chronological development from initial commit `559d454` (`2026-10-19`) through `8449b07` (`2026-12-31`).
 
 ---
 
@@ -17,7 +17,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### 🔧 Improvements
 
 * **Package E2E & Windows Registry Invariance (`tests/system/test_pkg.nu`)**: Added `run_cx_cmd`, `cx pkg:add mise:ripgrep -e ci_test` + `cx rg --version` E2E verification, and Windows `HKCU:\Environment\Path` / Start Menu `.lnk` invariance assertions (`7e35f36`).
-* **Plugin Subtree & Bundle Exclusion E2E (`tests/system/test_cli.nu`)**: Expanded `test_cli.nu` (`06a`) with local bare-remote `cx plugin add`/`pull` tests and isolated `cx bundle` exclusion / `--include-docs` assertions.
+* **Plugin Subtree & Bundle Exclusion E2E (`tests/system/test_cli.nu`)**: Expanded `test_cli.nu` with local bare-remote `cx plugin add`/`pull` tests and isolated `cx bundle` exclusion / `--include-docs` assertions (`6bb900e`), line-anchored `.home/` and `.png` exclusion checks (`449e880`), and direct `bundle.nu` invocation under `CLAUSE_PROJECT_ROOT` override (`9181f1a`).
+* **Changelog Synchronization (`CHANGELOG.md`)**: Recorded `v0.9.0-dev.8.alpha` release notes (`8449b07`).
 
 ---
 
