@@ -2,7 +2,44 @@
 
 All notable changes to the **ClauseOS** (`clause` / `cx`) substrate, toolchain supply chain, compiler blueprints, and governance specifications are documented in this ledger.
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and tracks chronological development from initial commit `559d454` (`2026-10-19`) through `c611e01` (`2026-12-29`).
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and tracks chronological development from initial commit `559d454` (`2026-10-19`) through `531ffea` (`2026-12-31`).
+
+---
+
+## [v0.9.0-dev.8.alpha] — Mise `[tools]` Pinning, Non-Interactive Fallback, Registry/Bundle/Plugin E2E (`2026-12-30` – `2026-12-31`)
+
+### ✨ New Features
+
+* **Non-Interactive Mise Tool Fallback (`cx <tool>`)**: Added `mise exec` fallback in `scripts/cli/nu/mod.nu` (`d344a88`) so Mise-managed `[tools]` binaries (e.g., `cx rg --version`) execute cleanly in non-interactive `cx` subshells.
+* **Mise `[tools]` Pinning & Version Resolution (`toml_pin.nu`, `pkg/add.nu`, `pkg/mise.nu`)**: Added `[tools]` section pinning (`pin-mise-tool`) in `scripts/cli/nu/core/toml_pin.nu` (`d828687`) and `resolve-mise-version` across `scripts/cli/nu/commands/pkg/add.nu` (`fef9752`, `e661905`) and `scripts/cli/nu/commands/pkg/mise.nu` (`7a73d57`, `531ffea`) to resolve and pin `mise:` packages into `.mise.<env>.toml`.
+* **Source Bundle `--include-docs` Contract (`bundle.nu`)**: Updated `scripts/cli/nu/commands/bundle.nu` (`06a`) so `docs/` markdown files are excluded by default and included when `--include-docs` is passed.
+
+### 🔧 Improvements
+
+* **Package E2E & Windows Registry Invariance (`tests/system/test_pkg.nu`)**: Added `run_cx_cmd`, `cx pkg:add mise:ripgrep -e ci_test` + `cx rg --version` E2E verification, and Windows `HKCU:\Environment\Path` / Start Menu `.lnk` invariance assertions (`7e35f36`).
+* **Plugin Subtree & Bundle Exclusion E2E (`tests/system/test_cli.nu`)**: Expanded `test_cli.nu` (`06a`) with local bare-remote `cx plugin add`/`pull` tests and isolated `cx bundle` exclusion / `--include-docs` assertions.
+
+---
+
+## [v0.9.0-dev.7] — Control-Plane CLI, CircleCI Matrix, Stage 0 Hygiene & Identity Confinement (`2026-12-29` – `2026-12-30`)
+
+### ✨ New Features
+
+* **CLI Version Reporting (`cx --version` / `-V` / `-v` / `--short`)**: Added `show-version` to `scripts/cli/nu/mod.nu` (`40abfa8`) reading `[project]` metadata (`name`, `version`, `edition`, `channel`) directly from `.clause.toml`.
+* **CircleCI Multi-Platform Workflow (`.circleci/config.yml`)**: Added CircleCI pipeline (`306a30e` – `d49f2b0`) covering `test-linux`, `test-macos` (Xcode `16.4.0`, `HOMEBREW_NO_AUTO_UPDATE=1`), and `test-windows` (`.\cx.bat --version`, `.\cx.ps1`, `.\cx.ps1 test`).
+* **Control-Plane CLI Test Suite (`tests/system/test_cli.nu`)**: Added `test_cli.nu` (`5ea188b`) and wired it into `tests/system/run_all.nu` (`90ae313`), verifying `cx drv` fail-closed guardrails (`install -g`, `use --global`, `self-update`), `cx svc:*` script presence and `--help` dispatch, `cx plugin` usage, and real `cx bundle --out --git-out` export.
+* **Hermetic SSH Wrapper (`ssh`)**: Added an `ssh` command wrapper (`8f314ec`, `657e78c`) using `--wrapped` and cross-platform path splitting to confine interactive SSH invocations to `.home/.ssh/config`.
+
+### 🔧 Improvements
+
+* **Stage 0 Bootloader & Host-Hygiene Tests (`tests/system/test_bootloader.nu`)**: Expanded `test_bootloader.nu` (`4035b70`, `d2afc06` – `2446291`) with cross-platform `run_cx` execution, `cx --version` / `-V` / `--short` assertions, `boot.nu` cleanliness checks, runtime `MISE_ENV` & `CLAUSE_REQUIRED_ENGINES` auto-discovery, host-manager binary redlines (`mise`, `scoop`, `brew` on `PATH`), `CI=true` runner `PATH` scrubbing, `99-ci-probe.toml` chained `${VAR}` expansion, and Windows `cx.bat` entrypoint parity.
+* **Hermeticity Identity & Containment Tests (`tests/system/test_hermeticity.nu`)**: Added `10-identity.toml` assertions (`GIT_CONFIG_GLOBAL`, `CLAUSE_SSH_DIR`, `GIT_SSH_COMMAND`) (`67cde92`) and runtime containment tests (`ad12bbb`) for `git config --global` isolation, `ssh -G` confinement, and Nushell `cd ~` resolution.
+* **Edition & Version Metadata (`.clause.toml`)**: Set `edition = "starter"` (`e6917b5`), bumped `.clause.toml` to `0.9.0-dev.6` (`1216a77`), and cut `0.9.0-dev.7` (`8d20e8f`).
+* **Cross-Shell Test Orchestrator (`tests/env/run_tests.nu`)**: Clarified PowerShell 7 (`pwsh`) requirements on POSIX systems (`8fd8a2d`).
+
+### 🐛 Fixes
+
+* **Windows `Path` Case Sensitivity & `CI=true` `PATH` Scrubbing**: Cleared mixed-case `Path` when overriding `PATH` on Windows (`11b3d14`, `ead97d5`, `f8027d0`) and normalized `homebrew` / `linuxbrew` directory scrubbing across `cx.ps1` and `cx.sh` (`0adbdd1`, `7d360e8`, `f7c6d8c`).
 
 ---
 
