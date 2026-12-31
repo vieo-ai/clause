@@ -1,7 +1,7 @@
 # scripts/cli/nu/commands/pkg/mise.nu
 # Hijacked Mise CLI (`cx pkg:mise`)
 
-use ../../core/toml_pin.nu [pin-bootstrap-pkg]
+use ../../core/toml_pin.nu [pin-mise-tool]
 
 def --wrapped main [...args: string] {
     # Parse optional --env / -e flag safely even when $args is empty
@@ -36,15 +36,21 @@ def --wrapped main [...args: string] {
 
     ^$mise_bin ...$clean_args
 
-    # On `install` or `use`, pin resolved tool version into .mise.<env>.toml
+    # On `install` or `use`, pin resolved tool version into .mise.<env>.toml [tools]
     if ($cmd in ["install", "use"]) {
         let pkg_args = ($clean_args | skip 1 | where {|a| not ($a | str starts-with "-") })
         for raw_pkg in $pkg_args {
             let tool_spec = ($raw_pkg | split row "@" | get 0)
-            let resolved_ver = (^$mise_bin current $tool_spec | str trim)
+            let ls_out = (^$mise_bin ls --installed $tool_spec --json | from json | get -o $tool_spec | default [])
+            let resolved_ver = if ($ls_out | is-not-empty) {
+                ($ls_out | last | get -o version | default "")
+            } else {
+                (^$mise_bin current $tool_spec | str trim)
+            }
             if ($resolved_ver | is-not-empty) {
-                pin-bootstrap-pkg "mise" $tool_spec $resolved_ver {} [] $target_env
+                pin-mise-tool $tool_spec $resolved_ver $target_env
             }
         }
+        ^$mise_bin reshim
     }
 }
