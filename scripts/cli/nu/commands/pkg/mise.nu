@@ -3,6 +3,33 @@
 
 use ../../core/toml_pin.nu [pin-mise-tool]
 
+def resolve-mise-version [mise_bin: string, pkg_name: string] {
+    let ls_res = (^$mise_bin ls --installed $pkg_name --json | complete)
+    if $ls_res.exit_code == 0 and ($ls_res.stdout | str trim | is-not-empty) {
+        let parsed = ($ls_res.stdout | from json)
+        let desc = ($parsed | describe)
+        let entries = if ($desc | str starts-with "record") {
+            ($parsed | get -o $pkg_name | default [])
+        } else if ($desc | str starts-with "list") or ($desc | str starts-with "table") {
+            $parsed
+        } else {
+            []
+        }
+        if ($entries | is-not-empty) {
+            let v = ($entries | last | get -o version | default "")
+            if ($v | is-not-empty) { return $v }
+        }
+    }
+
+    let cur_res = (^$mise_bin current $pkg_name | complete)
+    if $cur_res.exit_code == 0 {
+        let v = ($cur_res.stdout | str trim)
+        if ($v | is-not-empty) { return $v }
+    }
+
+    ""
+}
+
 def --wrapped main [...args: string] {
     # Parse optional --env / -e flag safely even when $args is empty
     mut target_env = ""
@@ -41,12 +68,7 @@ def --wrapped main [...args: string] {
         let pkg_args = ($clean_args | skip 1 | where {|a| not ($a | str starts-with "-") })
         for raw_pkg in $pkg_args {
             let tool_spec = ($raw_pkg | split row "@" | get 0)
-            let ls_out = (^$mise_bin ls --installed $tool_spec --json | from json | get -o $tool_spec | default [])
-            let resolved_ver = if ($ls_out | is-not-empty) {
-                ($ls_out | last | get -o version | default "")
-            } else {
-                (^$mise_bin current $tool_spec | str trim)
-            }
+            let resolved_ver = (resolve-mise-version $mise_bin $tool_spec)
             if ($resolved_ver | is-not-empty) {
                 pin-mise-tool $tool_spec $resolved_ver $target_env
             }
