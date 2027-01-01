@@ -1,12 +1,15 @@
 # ==============================================================================
-# CLAUSE OS - USER & WORKSPACE ENVIRONMENT OVERLAY (MISE_ENV=env)
+# CLAUSE OS - USER & WORKSPACE ENVIRONMENT OVERLAY (MISE_ENV=990-env)
 # ==============================================================================
-# Low-friction drop-in for custom environment variables without modifying
-# config/env/*.toml or authoring a Lua plugin.
+# Band: 990-999 | User Insertion Slots: .mise.991-*.toml .. .mise.999-*.toml
+#
+# Loaded last in MISE_ENV order so workspace variables can reference or
+# override earlier overlays without modifying config/env/*.toml.
 #
 # Guardrail: Do NOT override Stage 0 hermetic anchors:
 #   CLAUSE_HOME, CLAUSE_DATA_DIR, CLAUSE_BIN_DIR, HOME, USERPROFILE
 
 [env]
+# APP_ENV           = "development"
 # MY_CUSTOM_API_URL = "http://127.0.0.1:8080"
 # MY_FEATURE_FLAG   = "true"
