@@ -1,11 +1,23 @@
 # ==============================================================================
 # CLAUSE OS - HERMETIC KERNEL BASE MANIFEST (MISE_ENV=)
 # ==============================================================================
-
-[tools]
-pitchfork = "2.39.0"
+# Kernel-level Mise engine settings only. Do NOT pin user runtimes, packages,
+# plugins, daemons, or tasks here — use the numbered OS base overlays instead:
+#
+#   .mise.000-paths.toml     (000-009) Hermetic PATH & shim anchoring
+#   .mise.010-host.toml      (010-019) Host OS prerequisites (apt/dnf/pacman)
+#   .mise.020-packages.toml  (020-029) Hermetic packages & runtimes ([tools] / scoop / brew)
+#   .mise.030-plugins.toml   (030-039) Mise Lua & Git-subtree plugins ([plugins])
+#   .mise.040-services.toml  (040-049) Service supervisor (pitchfork) & [daemons.*]
+#   .mise.050-tasks.toml     (050-059) Workspace tasks & workflows ([tasks.*])
+#   .mise.990-env.toml       (990-999) Workspace environment variables ([env])
+#
+# Note: Stage 0 auto-discovers .mise.<num>-<name>.toml in lexical order.
+#       Use .mise.local.toml (gitignored) for machine-specific overrides.
 
 [settings]
 auto_install = false
 legacy_version_file = false
 github_attestations = false
+# experimental = true
+# jobs = 4
