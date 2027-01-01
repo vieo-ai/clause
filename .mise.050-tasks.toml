@@ -1,0 +1,21 @@
+# ==============================================================================
+# CLAUSE OS - TASKS & WORKFLOWS OVERLAY (MISE_ENV=050-tasks)
+# ==============================================================================
+# Band: 050-059 | User Insertion Slots: .mise.051-*.toml .. .mise.059-*.toml
+#
+# Owns declarative project tasks ([tasks.*]) executed via `cx drv tasks` or
+# `cx drv run <task>`.
+
+# --- Example Tasks (uncomment or copy into .mise.051-*.toml) ---
+# [tasks.check]
+# description = "Run substrate diagnostics and verification suite"
+# run = "cx doctor && cx test"
+
+# [tasks.build]
+# description = "Build project artifacts"
+# depends = ["check"]
+# run = "echo 'Building project...'"
+
+# [tasks.clean]
+# description = "Remove local build artifacts"
+# run = "rm -rf target/ dist/"
