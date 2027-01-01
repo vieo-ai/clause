@@ -1,0 +1,29 @@
+# ==============================================================================
+# CLAUSE OS - HERMETIC PACKAGES & RUNTIMES OVERLAY (MISE_ENV=020-packages)
+# ==============================================================================
+# Band: 020-029 | User Insertion Slots: .mise.021-*.toml .. .mise.029-*.toml
+#
+# Owns hermetic language runtimes, compilers, and CLI tools installed inside
+# .home/ via `cx pkg:add` (Mise [tools] and sterilized Scoop/Brew [bootstrap.packages]).
+#
+# Tip: For self-contained language/stack appliances (e.g., Rust, BEAM, XAMP),
+#      create a dedicated slot like .mise.021-rust.toml or pass `-e 021-rust`.
+
+[tools]
+# --- Language Runtimes & Compilers (Mise) ---
+# rust   = "1.85.0"
+# node   = "26.15.1"
+# python = "3.12.9"
+# erlang = "29.2"
+# elixir = "1.20.5-otp-29"
+# gleam  = "1.19.2"
+
+# --- CLI Utilities & Package Managers ---
+# ripgrep = "14.1.1"
+# uv      = "0.13.17"
+# pnpm    = "12.4.2"
+
+[bootstrap.packages]
+# --- Confined OS Package Adapters (Windows Scoop / POSIX Homebrew) ---
+# "scoop:jq" = "latest"
+# "brew:jq"  = "latest"
