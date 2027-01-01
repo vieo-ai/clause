@@ -1,6 +1,16 @@
 # ==============================================================================
-# CLAUSE OS - HERMETIC PATHS BASE MANIFEST (MISE_ENV=paths)
+# CLAUSE OS - HERMETIC PATHS BASE OVERLAY (MISE_ENV=000-paths)
 # ==============================================================================
+# Band: 000-009 | User Insertion Slots: .mise.001-*.toml .. .mise.009-*.toml
+#
+# Owns session PATH ordering and shim/binary directories inside .home/.
+# Loaded first so CLAUSE_BIN_DIR and confined tool shims always take precedence
+# over any downstream overlay or host paths.
 
 [env]
-_.path = ["{{ env.CLAUSE_BIN_DIR }}"]
+_.path = [
+    "{{ env.CLAUSE_BIN_DIR }}",
+    # "{{ env.SCOOP_SHIMS }}",
+    # "{{ env.HOMEBREW_PREFIX }}/bin",
+    # "{{ env.CLAUSE_PROJECT_ROOT }}/bin",
+]
