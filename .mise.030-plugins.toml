@@ -1,0 +1,16 @@
+# ==============================================================================
+# CLAUSE OS - PLUGINS BASE OVERLAY (MISE_ENV=030-plugins)
+# ==============================================================================
+# Band: 030-039 | User Insertion Slots: .mise.031-*.toml .. .mise.039-*.toml
+#
+# Owns Mise Lua plugin registrations ([plugins]) mounted under plugins/ via
+# `cx plugin add <name> <git-url>`.
+#
+# Note: Stage 0 automatically inspects active [plugins] sections to populate
+#       CLAUSE_REQUIRED_ENGINES for post-boot engine verification.
+
+[plugins]
+# --- ClauseOS & Custom Mise Plugins (examples) ---
+# code       = "./plugins/cx-vscode"
+# lemonade   = "./plugins/cx-lemonade"
+# custom     = "<git-url>"
