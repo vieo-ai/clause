@@ -1,0 +1,40 @@
+# ==============================================================================
+# CLAUSE OS - HOST OS PREREQUISITES OVERLAY (MISE_ENV=010-host)
+# ==============================================================================
+# Band: 010-019 | User Insertion Slots: .mise.011-*.toml .. .mise.019-*.toml
+#
+# Owns non-hermetic host OS build dependencies (apt:, dnf:, pacman:) required
+# to compile native toolchains from source (e.g., Erlang/OTP, C/C++ NIFs).
+#
+# Guardrail: Ships empty by default so a clean starter boot never mutates the
+# host OS. Uncomment or add a named slot (e.g., .mise.011-erlang-host.toml)
+# only when host-level system libraries are explicitly required.
+
+[bootstrap.packages]
+# --- Debian / Ubuntu (apt) ---
+# "apt:build-essential" = "latest"
+# "apt:gcc"             = "latest"
+# "apt:g++"             = "latest"
+# "apt:make"            = "latest"
+# "apt:autoconf"        = "latest"
+# "apt:m4"              = "latest"
+# "apt:libncurses-dev"  = "latest"
+# "apt:libssl-dev"      = "latest"
+
+# --- Fedora / RHEL (dnf) ---
+# "dnf:gcc"             = "latest"
+# "dnf:gcc-c++"         = "latest"
+# "dnf:make"            = "latest"
+# "dnf:autoconf"        = "latest"
+# "dnf:m4"              = "latest"
+# "dnf:ncurses-devel"   = "latest"
+# "dnf:openssl-devel"   = "latest"
+
+# --- Arch Linux (pacman) ---
+# "pacman:base-devel"   = "latest"
+# "pacman:gcc"          = "latest"
+# "pacman:make"         = "latest"
+# "pacman:autoconf"     = "latest"
+# "pacman:m4"           = "latest"
+# "pacman:ncurses"      = "latest"
+# "pacman:openssl"      = "latest"
