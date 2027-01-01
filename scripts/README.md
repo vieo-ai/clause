@@ -2,14 +2,14 @@
 
 > **Subsystem Role:** OS Command Processing & Automation Subsystem
 
-The `scripts` directory contains the executable command routers and Nushell modules that power the `clause` CLI interface.
+The `scripts` directory contains the executable command routers and Nushell modules that power the `cx` / `clause` CLI interface.
 
 ---
 
 ## Directory Function
 
-* **Command Routing:** Defines structured Nushell commands (e.g., `cx pkg:add`, `cx plugin pull`, `cx test`) as clean, typed function modules.
-* **Bootstrap Installers:** Provisions `pwsh`, `nu`, `mise`, sterilized `scoop`, confined `brew`, and `wsl` strictly inside `.home/`.
+* **Command Routing:** Defines structured Nushell commands (e.g., `cx drv`, `cx svc:*`, `cx pkg:add`, `cx plugin pull`, `cx bundle`, `cx doctor`, `cx test`) as clean, typed function modules.
+* **Bootstrap Installers:** Provisions `nu`, `mise`, sterilized `scoop`, and confined `brew` strictly inside `.home/`.
 
 ---
 
@@ -19,7 +19,7 @@ The `scripts` directory contains the executable command routers and Nushell modu
 scripts/
 └── cli/
     ├── nu/
-    │   ├── commands/       # Subcommands (pkg/, banner.nu, boot_check.nu, bundle.nu, plugin.nu, test.nu)
+    │   ├── commands/       # Subcommands (pkg/, svc/, banner.nu, bundle.nu, doctor.nu, drv.nu, plugin.nu, test.nu)
     │   ├── config/         # Nushell config.nu & env.nu
     │   ├── core/           # boot.nu & toml_pin.nu
     │   └── mod.nu          # Root command router
