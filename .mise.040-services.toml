@@ -1,0 +1,25 @@
+# ==============================================================================
+# CLAUSE OS - SERVICES & DAEMONS OVERLAY (MISE_ENV=040-services)
+# ==============================================================================
+# Band: 040-049 | User Insertion Slots: .mise.041-*.toml .. .mise.049-*.toml
+#
+# Owns the Pitchfork daemon supervisor (`pitchfork`) and [daemons.*] service
+# definitions managed by `cx svc:status`, `cx svc:up`, `cx svc:down`, and `cx svc:logs`.
+#
+# Tip: Drop specialized service stacks into .mise.041-postgres.toml,
+#      .mise.042-redis.toml, or .mise.045-xamp.toml.
+
+[tools]
+pitchfork = "2.39.0"
+
+# --- Example Daemon Definitions (uncomment or copy into .mise.041-*.toml) ---
+# [daemons.api]
+# run = "nu -c 'print \"API daemon listening on localhost:8080\"'"
+# ready_http = "http://localhost:8080/healthz"
+# auto_start = false
+
+# [daemons.worker]
+# depends = ["api"]
+# run = "my-worker --port 8081"
+# ready_cmd = "true"
+# auto_start = false
