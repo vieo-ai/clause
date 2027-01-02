@@ -1,0 +1,41 @@
+# ==============================================================================
+# CLAUSE OS - REMOTE BOOTSTRAP & FLEET OVERLAY (MISE_ENV=070-remote)
+# ==============================================================================
+# Band: 070-079 | User Insertion Slots: .mise.071-*.toml .. .mise.079-*.toml
+#
+# Owns agentless SSH provisioning (`mise bootstrap remote`) for bare-metal
+# POSIX hosts (Linux / macOS), self-hosted CI runners, and fleet nodes.
+#
+# Guardrails:
+#   1. ALWAYS exclude `.home` and `*.local.toml` so `mise bootstrap remote`
+#      never uploads local binaries, caches, or SSH/Git identity state.
+#   2. `install_mise = false` (default) keeps remote hosts free of an
+#      unmanaged global `mise` binary that would trip Stage 0's host-hygiene
+#      redline when `cx.sh` boots on self-hosted runners.
+#   3. Use `mise_env` to target explicit ClauseOS overlay bands (e.g.,
+#      `["010-host", "020-packages", "040-services"]`), since `MISE_ENV` is
+#      otherwise cleared on the remote target.
+#   4. Windows SSH targets are not supported by `mise bootstrap remote`.
+
+# [bootstrap.remote]
+# exclude = [".home", ".mise.local.toml", ".mise.*.local.toml"]
+# install_mise = false
+# mise_env = ["010-host", "020-packages"]
+
+# --- Example Self-Hosted Runner & Fleet Targets ---
+# [bootstrap.remote.hosts.ci-linux-01]
+# host = "runner@10.0.10.21"
+# tags = ["ci", "linux", "runner"]
+# mise_env = ["010-host", "020-packages"]
+# sudo = true
+
+# [bootstrap.remote.hosts.ci-macos-01]
+# host = "runner@10.0.10.22"
+# tags = ["ci", "macos", "runner"]
+# mise_env = ["020-packages"]
+
+# [bootstrap.remote.hosts.edge-node-01]
+# host = "ops@10.0.20.11"
+# tags = ["fleet", "services"]
+# mise_env = ["010-host", "020-packages", "040-services"]
+# sudo = true
