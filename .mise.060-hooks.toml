@@ -1,0 +1,21 @@
+# ==============================================================================
+# CLAUSE OS - LIFECYCLE HOOKS BASE OVERLAY (MISE_ENV=060-hooks)
+# ==============================================================================
+# Band: 060-069 | User Insertion Slots: .mise.061-*.toml .. .mise.069-*.toml
+#
+# Owns Mise directory and tool lifecycle [hooks] (`enter`, `leave`, `cd`,
+# `preinstall`, `postinstall`).
+#
+# Guardrail: `[secrets.fnox]` grants are scoped to `[tasks.*]` and are NOT
+# injected into `[hooks]`. Keep hook commands fast and deterministic so
+# `cx` boot and directory transitions stay snappy.
+
+[hooks]
+# --- Directory Lifecycle Hooks ---
+# enter = "nu -c 'print \"Entered ClauseOS workspace\"'"
+# leave = "nu -c 'print \"Leaving ClauseOS workspace\"'"
+# cd    = "nu -c 'print $\"Changed directory to ($env.PWD)\"'"
+
+# --- Tool Installation Lifecycle Hooks ---
+# preinstall  = "nu -c 'print \"Preparing tool install inside .home/...\"'"
+# postinstall = "nu -c 'mise reshim'"
